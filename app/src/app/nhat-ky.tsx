@@ -1,11 +1,12 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigation, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { AppState, Pressable, View } from 'react-native';
+import { AppState, Pressable, Text, View } from 'react-native';
 
 import { api, call } from '@/api/client';
 import { errorText } from '@/api/errors';
 import { useSession } from '@/auth/session';
+import { DetailModal } from '@/components/DetailModal';
 import { Icon, SLOT_LABEL } from '@/components/domain';
 import { MacroPieLedger } from '@/components/MacroPieLedger';
 import { Button, Card, Columns, Empty, ErrorBox, Loading, Notice, Row, Screen, Section, T } from '@/components/ui';
@@ -23,7 +24,7 @@ import {
 } from '@/lib/mealLog';
 import { goTab } from '@/lib/nav';
 import { MEAL_LABEL, qk, useProfile } from '@/lib/queries';
-import { radius, space, TOUCH, useLayout, useTheme } from '@/theme';
+import { font, radius, space, TOUCH, useLayout, useScaled, useTheme } from '@/theme';
 
 const WD = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
@@ -44,6 +45,8 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
   const router = useRouter();
   const nav = useNavigation() as { addListener?: (ev: string, cb: () => void) => () => void };
   const { isMobile } = useLayout();
+  const k = useScaled();
+  const [macroOpen, setMacroOpen] = useState(false);
   const [offset, setOffset] = useState(0);
   const [nowTs, setNowTs] = useState(() => Date.now());
   const week = isoWeekKey(new Date(nowTs + offset * 7 * 86400000));
@@ -240,71 +243,67 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
   const leftCol = showContent ? (
     <View style={{ gap: space.lg }}>
       {offset === 0 ? (
-        <Card testID="journal-today-summary" variant="ledger" style={{ gap: space.md }}>
-          <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'nowrap' }} gap={space.sm}>
-            <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-              <T v="label" tone="accent">
-                Hôm nay
-              </T>
-              <T v="h2" accessibilityRole="header">
-                Bạn đã ăn hôm nay
-              </T>
+        <View
+          testID="journal-today-summary"
+          style={{ borderRadius: k(22), padding: k(16), gap: k(12), backgroundColor: c.surfaceCard, borderWidth: 1, borderColor: c.hairline }}>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: k(8) }}>
+            <View style={{ flexShrink: 1 }}>
+              <Text style={{ fontFamily: font.semibold, fontSize: k(13), color: c.accent }}>Hôm nay</Text>
+              <Text accessibilityRole="header" style={{ fontFamily: font.displaySemibold, fontSize: k(32), lineHeight: k(38), color: c.text }}>
+                {todayTotalKcal}
+                <Text style={{ fontFamily: font.medium, fontSize: k(15), color: c.muted }}> kcal</Text>
+              </Text>
             </View>
-            <T v={isMobile ? 'h1' : 'huge'} tabular tone="accent" style={{ flexShrink: 0 }}>
-              {todayTotalKcal} kcal
-            </T>
-          </Row>
-
+            <Pressable
+              testID="journal-macro-detail"
+              accessibilityRole="button"
+              accessibilityLabel="Xem chi tiết tinh bột, đạm, béo hôm nay"
+              onPress={() => setMacroOpen(true)}
+              hitSlop={6}
+              style={({ pressed }) => ({
+                height: k(36),
+                paddingHorizontal: k(12),
+                borderRadius: 999,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: pressed ? c.accentSoft : c.surfaceAlt,
+              })}>
+              <Text style={{ fontFamily: font.semibold, fontSize: k(13), color: c.text }}>Chi tiết</Text>
+            </Pressable>
+          </View>
           {todayTarget != null ? (
-            <View style={{ gap: 6 }}>
-              <View style={{ height: 8, borderRadius: radius.sm, backgroundColor: c.surfaceAlt, overflow: 'hidden' }}>
+            <View style={{ gap: k(6) }}>
+              <View style={{ height: k(8), borderRadius: 999, backgroundColor: c.surfaceAlt, overflow: 'hidden' }}>
                 <View
                   style={{
                     width: `${todayPct}%`,
-                    height: 8,
-                    borderRadius: radius.sm,
+                    height: '100%',
+                    borderRadius: 999,
                     backgroundColor: todayDiff != null && todayDiff < -todayTarget * 0.1 ? c.warn : c.herb,
                   }}
                 />
               </View>
-              <Row style={{ justifyContent: 'space-between' }}>
-                <T v="small" tone="muted" tabular>
-                  Mục tiêu: {Math.round(todayTarget)} kcal ({todayPct}%)
-                </T>
-                <T v="small" tone={todayDiff != null && todayDiff >= 0 ? 'herb' : 'warn'} tabular>
-                  {todayDiff != null
-                    ? todayDiff >= 0
-                      ? `Còn lại ${todayDiff} kcal`
-                      : `Vượt ${Math.abs(todayDiff)} kcal`
-                    : ''}
-                </T>
-              </Row>
+              <Text style={{ fontFamily: font.medium, fontSize: k(13), color: todayDiff != null && todayDiff >= 0 ? c.herb : c.warn }}>
+                {todayDiff != null ? (todayDiff >= 0 ? `Còn lại ${todayDiff} kcal` : `Vượt ${Math.abs(todayDiff)} kcal`) : ''}
+                <Text style={{ color: c.muted }}> · mục tiêu {Math.round(todayTarget)}</Text>
+              </Text>
             </View>
-          ) : (
-            <T v="small" tone="muted">
-              Đặt mục tiêu năng lượng trong Cài đặt để theo dõi phần còn lại mỗi ngày.
-            </T>
-          )}
-
-          {showTodayMacroLedger ? (
-            <MacroPieLedger
-              title="Tinh bột · Đạm · Chất béo"
-              proteinG={todayCombinedMacros.protein_g}
-              carbsG={todayCombinedMacros.carbs_g}
-              fatG={todayCombinedMacros.fat_g}
-              fiberG={todayCombinedMacros.fiber_g}
-              totalKcal={todayTotalKcal}
-              massG={null}
-              context="daily"
-            />
-          ) : (
-            <View testID="journal-today-macro-note" style={{ backgroundColor: c.surfaceAlt, borderRadius: radius.sm, padding: space.md }}>
-              <T v="small" tone="muted">
-                Chi tiết Tinh bột, Đạm, Béo hiển thị cho các bữa ghi từ mục Quét món hoặc Nấu nhanh.
-              </T>
-            </View>
-          )}
-        </Card>
+          ) : null}
+          <View style={{ flexDirection: 'row', gap: k(16) }}>
+            {[
+              ['Tinh bột', todayCombinedMacros.carbs_g, c.macroChart.carb],
+              ['Đạm', todayCombinedMacros.protein_g, c.macroChart.protein],
+              ['Béo', todayCombinedMacros.fat_g, c.macroChart.lipid],
+            ].map(([label, g, color]) => (
+              <View key={label as string} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color as string }} />
+                <Text style={{ fontFamily: font.medium, fontSize: k(13), color: c.muted }}>
+                  {label as string} {Math.round((g as number | null) ?? 0)}g
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
       ) : null}
 
       <View
@@ -734,6 +733,31 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
       {q.isLoading && !quickEntries.length ? <Loading /> : null}
       {q.error ? <ErrorBox message={errorText(q.error)} onRetry={() => q.refetch()} /> : null}
 
+      <DetailModal visible={macroOpen} onClose={() => setMacroOpen(false)} kicker="Hôm nay" title={`${todayTotalKcal} kcal`} testID="journal-macro-modal">
+        {showTodayMacroLedger ? (
+          <MacroPieLedger
+            title="Tinh bột · Đạm · Chất béo"
+            proteinG={todayCombinedMacros.protein_g}
+            carbsG={todayCombinedMacros.carbs_g}
+            fatG={todayCombinedMacros.fat_g}
+            fiberG={todayCombinedMacros.fiber_g}
+            totalKcal={todayTotalKcal}
+            massG={null}
+            context="daily"
+          />
+        ) : (
+          <View testID="journal-today-macro-note">
+            <T v="small" tone="muted">
+              Tinh bột, đạm, béo có cho các bữa ghi từ Quét món hoặc Nấu nhanh.
+            </T>
+          </View>
+        )}
+        {todayTarget == null ? (
+          <T v="small" tone="muted">
+            Đặt mục tiêu năng lượng trong Hồ sơ & cài đặt để xem phần còn lại mỗi ngày.
+          </T>
+        ) : null}
+      </DetailModal>
       {showContent ? <Columns split={[7, 5]} left={leftCol} right={rightCol} /> : null}
     </>
   );

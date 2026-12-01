@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
-import { useLocalSearchParams, useNavigation } from 'expo-router';
+import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -225,10 +225,14 @@ export default function RecipeDetail() {
           </Text>
         </View>
       ) : null}
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text accessibilityRole="header" style={[styles.h, { fontSize: k(24), color: c.text }]}>
-          Nguyên liệu
-        </Text>
+      <Text accessibilityRole="header" style={[styles.h, { fontSize: k(24), color: c.text }]}>
+        Nguyên liệu
+      </Text>
+      <View style={[styles.servings, { borderRadius: k(18), paddingLeft: k(16), paddingRight: k(6), paddingVertical: k(6), backgroundColor: c.surfaceCard, borderColor: c.hairline }]}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={{ fontFamily: font.medium, fontSize: k(12), color: c.muted }}>Khẩu phần</Text>
+          <Text style={{ fontFamily: font.semibold, fontSize: k(16), color: c.text }}>cho {activeServings} người</Text>
+        </View>
         <Stepper
           label="Số người ăn"
           hideLabel
@@ -266,11 +270,12 @@ export default function RecipeDetail() {
                   <Pressable
                     testID={`recipe-shop-${i.ingredient_id}`}
                     accessibilityRole="button"
-                    accessibilityLabel={`Thêm ${i.name_vi} vào Đi chợ`}
+                    accessibilityLabel={`Thêm ${short} g ${i.name_vi} vào danh sách Đi chợ`}
                     onPress={() => addShopItem.mutate({ ingredient_id: i.ingredient_id, qty_g: short })}
                     hitSlop={6}
-                    style={[styles.cartBtn, { width: k(30), height: k(30), backgroundColor: c.warnSoft }]}>
-                    <Icon name="cart" size={16} color={c.warn} />
+                    style={({ pressed }) => [styles.cartBtn, { height: k(28), paddingHorizontal: k(8), backgroundColor: pressed ? c.warn : c.warnSoft }]}>
+                    <Icon name="cart" size={14} color={c.warn} />
+                    <Text style={{ fontFamily: font.semibold, fontSize: k(12), color: c.warn }}>Đi chợ</Text>
                   </Pressable>
                 )
               ) : null}
@@ -281,6 +286,34 @@ export default function RecipeDetail() {
           );
         })}
       </View>
+      {lots.data ? (
+        <View style={{ flexDirection: 'row', gap: k(12), flexWrap: 'wrap' }}>
+          {[
+            [c.herb, 'có trong tủ'],
+            [c.warn, 'còn thiếu'],
+            [c.border, 'gia vị sẵn'],
+          ].map(([color, label]) => (
+            <View key={label} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} />
+              <Text style={{ fontFamily: font.regular, fontSize: k(12), color: c.muted }}>{label}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+      {Object.keys(shopAddedIds).length || batchShopDone ? (
+        <Pressable
+          testID="recipe-shop-added"
+          accessibilityRole="button"
+          accessibilityLabel="Đã thêm vào danh sách Đi chợ. Xem danh sách"
+          onPress={() => router.push('/di-cho')}
+          style={({ pressed }) => [styles.added, { borderRadius: k(14), padding: k(12), backgroundColor: c.herbSoft, opacity: pressed ? 0.8 : 1 }]}>
+          <Icon name="check" size={18} color={c.herb} />
+          <Text style={{ flex: 1, fontFamily: font.semibold, fontSize: k(14), color: c.herb }}>
+            Đã thêm {Object.keys(shopAddedIds).length} món vào Đi chợ
+          </Text>
+          <Text style={{ fontFamily: font.bold, fontSize: k(14), color: c.herb }}>Xem →</Text>
+        </Pressable>
+      ) : null}
       {missingToShop.length > 0 ? (
         <Button
           label={`+ ${missingToShop.length} đồ thiếu vào Đi chợ`}
@@ -290,8 +323,6 @@ export default function RecipeDetail() {
           loading={addAllMissing.isPending}
           onPress={() => addAllMissing.mutate(missingToShop)}
         />
-      ) : batchShopDone ? (
-        <T v="small" tone="herb">Đã thêm đồ thiếu vào Đi chợ.</T>
       ) : null}
     </View>
   );
@@ -474,7 +505,9 @@ const styles = StyleSheet.create({
   h: { fontFamily: font.displaySemibold, letterSpacing: -0.3 },
   strip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1 },
   detailBtn: { borderRadius: 999, alignItems: 'center', justifyContent: 'center', marginLeft: 4 },
-  cartBtn: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  cartBtn: { borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
+  added: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  servings: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1 },
   stepNo: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   tag: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },

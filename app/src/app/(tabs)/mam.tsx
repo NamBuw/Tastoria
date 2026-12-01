@@ -10,7 +10,7 @@ import { useSession } from '@/auth/session';
 import { recipePhotoFor } from '@/components/Brand';
 import { DetailModal, DetailRow, StatGrid } from '@/components/DetailModal';
 import { fmtBowls, FreshBadge, Icon, KcalBar, SLOT_LABEL } from '@/components/domain';
-import { BroadsheetLedgerFrame, Button, Card, Chip, Columns, Empty, ErrorBox, Loading, Notice, Row, Screen, Section, Segmented, Sheet, Skeleton, Stepper, T, UnderlineTabs } from '@/components/ui';
+import { Button, Card, Chip, Columns, Empty, ErrorBox, Loading, Notice, Row, Screen, Section, Segmented, Sheet, Skeleton, Stepper, T, UnderlineTabs } from '@/components/ui';
 import { useIdempotencyKey } from '@/lib/idempotency';
 import { addQuickMealLog, defaultMealSlot } from '@/lib/mealLog';
 import { currentMeal, MEAL_LABEL, qk, useLatestPlan, useLots, useReference, useSettings } from '@/lib/queries';
@@ -309,6 +309,10 @@ function QuickCookPanel({
 }
 
 const styles = StyleSheet.create({
+  summary: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1 },
+  pillBtn: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  dish: { flexDirection: 'row', alignItems: 'center', borderWidth: 1 },
+  slotPill: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
   tile: { overflow: 'hidden', borderWidth: 1 },
   badge: { position: 'absolute', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
 });
@@ -563,6 +567,8 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
   const swappedOut = plan.items.filter((i) => i.status === 'swapped_out');
   const lots = useLots();
   const [persons, setPersons] = useState(plan.persons);
+  const [kcalOpen, setKcalOpen] = useState(false);
+  const k = useScaled();
   const regroup = useCreatePlan(plan.meal);
 
   const refresh = (p?: Plan) => {
@@ -627,15 +633,35 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
 
   const pinnedNames = (lots.data?.items ?? []).filter((l) => plan.pinned_lot_ids.includes(l.id)).map((l) => l.ingredient_name_vi);
 
-  const kcalPanel = (
-    <BroadsheetLedgerFrame title="Dự toán năng lượng bữa ăn" accentTone="border" innerStyle={{ padding: space.md, gap: space.sm }}>
-      <KcalBar low={plan.kcal_low} high={plan.kcal_high} target={plan.e_target_kcal} />
-      <T tabular>
-        {plan.rice_bowls_per_person
-          ? `Gợi ý ${fmtBowls(plan.rice_bowls_per_person)} bát cơm mỗi người.`
-          : 'Chưa có mục tiêu năng lượng nên chưa gợi ý số bát cơm.'}
-      </T>
-    </BroadsheetLedgerFrame>
+  const kcalLow = plan.kcal_low != null ? Math.round(plan.kcal_low) : null;
+  const kcalHigh = plan.kcal_high != null ? Math.round(plan.kcal_high) : null;
+  const canEdit = plan.status === 'proposed' || plan.status === 'accepted';
+
+  const summary = (
+    <View style={[styles.summary, { borderRadius: k(20), padding: k(14), backgroundColor: c.surfaceCard, borderColor: c.hairline }]}>
+      <View style={{ flex: 1, alignItems: 'center' }}>
+        <Text style={{ fontFamily: font.displaySemibold, fontSize: k(20), color: c.accent }}>
+          {kcalLow != null && kcalHigh != null ? `${kcalLow}–${kcalHigh}` : '—'}
+        </Text>
+        <Text style={{ fontFamily: font.medium, fontSize: k(11), color: c.muted }}>kcal / người</Text>
+      </View>
+      <View style={{ width: 1, alignSelf: 'stretch', backgroundColor: c.hairline }} />
+      <View style={{ flex: 1, alignItems: 'center' }}>
+        <Text style={{ fontFamily: font.displaySemibold, fontSize: k(20), color: c.text }}>
+          {plan.rice_bowls_per_person ? fmtBowls(plan.rice_bowls_per_person) : '—'}
+        </Text>
+        <Text style={{ fontFamily: font.medium, fontSize: k(11), color: c.muted }}>bát cơm / người</Text>
+      </View>
+      <Pressable
+        testID="plan-kcal-detail"
+        accessibilityRole="button"
+        accessibilityLabel="Xem chi tiết năng lượng bữa ăn"
+        onPress={() => setKcalOpen(true)}
+        hitSlop={6}
+        style={({ pressed }) => [styles.pillBtn, { height: k(36), paddingHorizontal: k(12), backgroundColor: pressed ? c.accentSoft : c.surfaceAlt }]}>
+        <Text style={{ fontFamily: font.semibold, fontSize: k(13), color: c.text }}>Chi tiết</Text>
+      </Pressable>
+    </View>
   );
 
   const actionGroup = (
@@ -643,7 +669,7 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
       {overTime ? (
         <Notice tone="warn">
           <T tabular>
-            Cần khoảng {Math.round(overTime.makespan)} phút, trễ hơn {overTime.over} phút so với giờ bạn chọn. Vẫn nấu?
+            Cần khoảng {Math.round(overTime.makespan)} phút, trễ {overTime.over} phút so với giờ dọn. Vẫn nấu?
           </T>
           <Button label="Vẫn nấu" onPress={() => cook.mutate(true)} loading={cook.isPending} />
           <Button label="Đổi món khác" kind="ghost" onPress={() => setOverTime(null)} />
@@ -654,212 +680,153 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
       <Button
         label={plan.status === 'proposed' ? 'Bắt đầu nấu' : 'Tiếp tục nấu'}
         testID="start-cooking"
+        icon={<Icon name="flame" size={20} color={c.onAccent} />}
         onPress={() => cook.mutate(false)}
         loading={cook.isPending}
+        style={{ minHeight: k(54), borderRadius: k(16) }}
       />
-      <Button label="Đổi mâm khác" kind="secondary" onPress={onNew} testID="new-plan" />
+      <Button label="Đổi mâm khác" kind="ghost" onPress={onNew} testID="new-plan" />
     </>
   );
 
-  const slotColumn = (
-    <View style={{ gap: space.lg }}>
-      <Card variant="ledger" style={{ padding: 0, gap: 0, overflow: 'hidden' }}>
-        <Row
-          style={{
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            paddingHorizontal: space.lg,
-            paddingVertical: space.md,
-            backgroundColor: c.surfaceAlt,
-            borderBottomWidth: 1,
-            borderBottomColor: c.hairline,
-          }}>
-          <T v="label" style={{ color: c.herb, fontFamily: font.semibold }}>Mâm cơm {ordered.length} món</T>
-          <T v="small" tone="muted" tabular>
-            {plan.rice_bowls_per_person ? `Cơm ${fmtBowls(plan.rice_bowls_per_person)} bát / người` : 'Cơm trắng ăn kèm'}
-          </T>
-        </Row>
-        {ordered.map((i) => {
-          const dishPhoto = recipePhotoFor(i.recipe_name_vi, i.slot);
-          return (
-            <View
-              key={i.id}
-              style={{
-                gap: space.md,
-                padding: space.lg,
-                borderTopWidth: 1,
-                borderTopColor: c.hairline,
-              }}>
-              <Pressable
-                testID={`tray-dish-${i.slot}`}
-                accessibilityRole="button"
-                accessibilityLabel={`${SLOT_LABEL[i.slot]}: ${i.recipe_name_vi}`}
-                onPress={() => {
-                  setDish(i);
-                  setMode('menu');
-                }}
-                style={({ pressed }) => ({ opacity: pressed ? 0.78 : 1 })}>
-                <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }} gap={space.md}>
-                  <Row gap={space.md} style={{ flex: 1, minWidth: 0, flexWrap: 'nowrap' }}>
-                    {dishPhoto ? (
-                      <Image
-                        source={dishPhoto}
-                        contentFit="cover"
-                        style={{ width: 56, height: 56, borderRadius: radius.sm, backgroundColor: c.surfaceAlt }}
-                        accessibilityLabel={i.recipe_name_vi}
-                      />
-                    ) : (
-                      <View
-                        style={{
-                          width: 56,
-                          height: 56,
-                          borderRadius: radius.sm,
-                          backgroundColor: c.accentSoft,
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}>
-                        <T v="label" tone="accent">
-                          {SLOT_LABEL[i.slot]}
-                        </T>
-                      </View>
-                    )}
-                    <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                      <T v="small" tone="herb" style={{ fontFamily: font.semibold }}>
-                        Món {SLOT_LABEL[i.slot].toLowerCase()}
-                      </T>
-                      <T v="title" style={{ fontFamily: font.semibold }} numberOfLines={2}>
-                        {i.recipe_name_vi}
-                      </T>
-                      {i.substitutions.length ? <T v="small" tone="muted">Đã thay nguyên liệu</T> : null}
-                    </View>
-                  </Row>
-                  {i.kcal_per_person != null ? (
-                    <View style={{ backgroundColor: c.surfaceAlt, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.sm }}>
-                      <T v="small" tone="text" tabular>
-                        {Math.round(i.kcal_per_person)} kcal
-                      </T>
-                    </View>
-                  ) : null}
-                </Row>
-              </Pressable>
-              <Row gap={space.xs}>
-                <Button
-                  label="Xem công thức"
-                  kind="ghost"
-                  compact
-                  onPress={() => router.push({ pathname: '/mon/[id]', params: { id: i.recipe_id, plan: plan.id, item: i.id } })}
-                  style={{ paddingHorizontal: space.sm }}
-                />
-                {plan.status === 'proposed' || plan.status === 'accepted' ? (
-                  <>
-                    <Button
-                      label="Đổi món"
-                      kind="secondary"
-                      compact
-                      onPress={() => {
-                        setDish(i);
-                        setMode('swap');
-                      }}
-                      style={{ paddingHorizontal: space.sm }}
-                    />
-                    <Button
-                      label="Thiếu gì?"
-                      kind="secondary"
-                      compact
-                      onPress={() => {
-                        setDish(i);
-                        setMode('missing');
-                      }}
-                      style={{ paddingHorizontal: space.sm }}
-                    />
-                  </>
-                ) : null}
-              </Row>
+  const dishes = (
+    <View style={{ gap: k(12) }}>
+      {ordered.map((i) => {
+        const dishPhoto = recipePhotoFor(i.recipe_name_vi, i.slot);
+        return (
+          <Pressable
+            key={i.id}
+            testID={`tray-dish-${i.slot}`}
+            accessibilityRole="button"
+            accessibilityLabel={`${SLOT_LABEL[i.slot]}: ${i.recipe_name_vi}`}
+            onPress={() => {
+              setDish(i);
+              setMode('menu');
+            }}
+            style={({ pressed }) => [
+              styles.dish,
+              { borderRadius: k(22), padding: k(10), gap: k(14), backgroundColor: c.surfaceCard, borderColor: c.hairline, transform: [{ scale: pressed ? 0.98 : 1 }] },
+            ]}>
+            <View style={{ width: k(92), height: k(92), borderRadius: k(16), overflow: 'hidden', backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+              {dishPhoto ? (
+                <Image source={dishPhoto} contentFit="cover" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+              ) : (
+                <Icon name="pot" size={30} color={c.accent} />
+              )}
             </View>
-          );
-        })}
-      </Card>
-
-      <Row gap={space.sm}>
-        {plan.reason_vi ? (
-          <View
-            testID="plan-reason"
-            style={{ backgroundColor: c.okSoft, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm, maxWidth: '100%', flexShrink: 1 }}>
-            <T v="small" tone="herb" style={{ flexShrink: 1 }}>{plan.reason_vi}</T>
-          </View>
-        ) : null}
-        {plan.ranker_version_id != null ? (
-          <View
-            style={{
-              backgroundColor: c.infoSoft,
-              borderRadius: radius.md,
-              paddingHorizontal: space.md,
-              paddingVertical: space.sm,
-              maxWidth: '100%',
-              flexShrink: 1,
-            }}>
-            <Row gap={space.xs} style={{ flexWrap: 'nowrap', maxWidth: '100%' }}>
-              <Icon name="sliders" size={16} color={c.info} />
-              <T v="small" tone="info" style={{ fontWeight: '600', flexShrink: 1 }}>
-                Hợp khẩu vị nhà bạn
-              </T>
-            </Row>
-          </View>
-        ) : null}
-      </Row>
-
-      <View style={{ borderTopWidth: 1, borderTopColor: c.hairline, paddingTop: space.md, gap: space.sm }}>
-        <Stepper label="Số người ăn" value={persons} onChange={setPersons} min={1} max={6} testID="plan-persons" />
-        {persons !== plan.persons ? (
-          <Button
-            label={`Tính lại mâm cho ${persons} người`}
-            kind="secondary"
-            testID="plan-regroup"
-            loading={regroup.isPending}
-            onPress={() =>
-              regroup.mutate({
-                meal: plan.meal,
-                persons,
-                max_minutes: plan.max_minutes,
-                coeater_allergen_codes: plan.coeater_allergen_codes,
-                pinned_lot_ids: plan.pinned_lot_ids,
-              })
-            }
-          />
-        ) : null}
-        {regroup.error ? <ErrorBox message={errorText(regroup.error)} /> : null}
-      </View>
-
-      {pinnedNames.length ? <T tone="muted">Đang ưu tiên dùng: {pinnedNames.join(', ')}</T> : null}
-      {swappedOut.length ? <T v="small" tone="muted">Đã bỏ qua: {swappedOut.map((i) => i.recipe_name_vi).join(', ')}</T> : null}
-
-      <Section title="Giờ dọn mâm">
-        <Segmented options={[[0, 'Nấu luôn'], [30, 'Sau 30 phút'], [60, 'Sau 1 giờ']]} value={serveIn} onChange={setServeIn} />
-      </Section>
+            <View style={{ flex: 1, minWidth: 0, gap: k(6) }}>
+              <View style={[styles.slotPill, { backgroundColor: c.herbSoft }]}>
+                <Text style={{ fontFamily: font.bold, fontSize: k(11), color: c.herb }}>Món {SLOT_LABEL[i.slot].toLowerCase()}</Text>
+              </View>
+              <Text numberOfLines={2} style={{ fontFamily: font.semibold, fontSize: k(17), lineHeight: k(22), color: c.text }}>
+                {i.recipe_name_vi}
+              </Text>
+              <Text style={{ fontFamily: font.medium, fontSize: k(12), color: c.muted }}>
+                {i.kcal_per_person != null ? `${Math.round(i.kcal_per_person)} kcal` : ''}
+                {i.substitutions.length ? ' · đã thay nguyên liệu' : ''}
+              </Text>
+            </View>
+            {canEdit ? <Icon name="chevron-right" size={20} color={c.muted} /> : null}
+          </Pressable>
+        );
+      })}
     </View>
   );
 
-  return (
-    <View style={{ gap: space.lg }} testID="plan-view">
-      <View style={{ gap: 2 }}>
-        <T v="h1" accessibilityRole="header">
-          {MEAL_LABEL[plan.meal]} cho {plan.persons} người
-        </T>
-        <T tone="muted">
-          {plan.status === 'accepted' ? 'Đã chọn mâm, sẵn sàng hướng dẫn từng bước.' : 'Chạm một món để xem công thức, đổi món hoặc xem đồ thiếu.'}
-        </T>
+  const settings = (
+    <View style={{ gap: k(12) }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: k(12) }}>
+        <Text style={{ fontFamily: font.semibold, fontSize: k(15), color: c.text }}>{persons} người ăn</Text>
+        <Stepper label="Số người ăn" hideLabel value={persons} onChange={setPersons} min={1} max={6} testID="plan-persons" />
       </View>
+      {persons !== plan.persons ? (
+        <Button
+          label={`Tính lại mâm cho ${persons} người`}
+          kind="secondary"
+          testID="plan-regroup"
+          loading={regroup.isPending}
+          onPress={() =>
+            regroup.mutate({
+              meal: plan.meal,
+              persons,
+              max_minutes: plan.max_minutes,
+              coeater_allergen_codes: plan.coeater_allergen_codes,
+              pinned_lot_ids: plan.pinned_lot_ids,
+            })
+          }
+        />
+      ) : null}
+      {regroup.error ? <ErrorBox message={errorText(regroup.error)} /> : null}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(8), flexWrap: 'wrap' }}>
+        <Text style={{ fontFamily: font.semibold, fontSize: k(15), color: c.text, marginRight: k(4) }}>Dọn mâm</Text>
+        {(
+          [
+            [0, 'Nấu luôn'],
+            [30, '+30 phút'],
+            [60, '+1 giờ'],
+          ] as const
+        ).map(([m, lbl]) => (
+          <Chip key={m} label={lbl} selected={serveIn === m} onPress={() => setServeIn(m)} />
+        ))}
+      </View>
+    </View>
+  );
+
+  const notes = [
+    plan.reason_vi,
+    plan.ranker_version_id != null ? 'Hợp khẩu vị nhà bạn' : null,
+    pinnedNames.length ? `Ưu tiên: ${pinnedNames.join(', ')}` : null,
+  ].filter((x): x is string => Boolean(x));
+
+  return (
+    <View style={{ gap: k(space.lg) }} testID="plan-view">
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: k(8) }}>
+        <Text accessibilityRole="header" style={{ fontFamily: font.displaySemibold, fontSize: k(24), color: c.text }}>
+          {MEAL_LABEL[plan.meal]} · {plan.persons} người
+        </Text>
+        {plan.status === 'accepted' ? <Text style={{ fontFamily: font.semibold, fontSize: k(13), color: c.herb }}>Đã chọn ✓</Text> : null}
+      </View>
+
+      {notes.length ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: k(6) }} testID={plan.reason_vi ? 'plan-reason' : undefined}>
+          {notes.map((n) => (
+            <View key={n} style={[styles.slotPill, { backgroundColor: c.okSoft, paddingVertical: k(4), paddingHorizontal: k(10) }]}>
+              <Text style={{ fontFamily: font.semibold, fontSize: k(12), color: c.herb }}>{n}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
 
       <Columns
         split={[7, 5]}
-        left={slotColumn}
+        left={dishes}
         right={
           <>
-            {kcalPanel}
+            {summary}
+            {settings}
             {actionGroup}
           </>
         }
       />
+      {swappedOut.length ? (
+        <Text style={{ fontFamily: font.regular, fontSize: k(12), color: c.muted }}>Đã bỏ qua: {swappedOut.map((i) => i.recipe_name_vi).join(', ')}</Text>
+      ) : null}
+
+      <DetailModal
+        visible={kcalOpen}
+        onClose={() => setKcalOpen(false)}
+        kicker={`${MEAL_LABEL[plan.meal]} · ${plan.persons} người`}
+        title="Năng lượng bữa ăn"
+        testID="plan-kcal-modal">
+        <KcalBar low={plan.kcal_low} high={plan.kcal_high} target={plan.e_target_kcal} />
+        {ordered.map((i) => (
+          <DetailRow key={i.id} label={i.recipe_name_vi} value={i.kcal_per_person != null ? `${Math.round(i.kcal_per_person)} kcal` : '—'} />
+        ))}
+        <DetailRow
+          label="Cơm trắng"
+          value={plan.rice_bowls_per_person ? `${fmtBowls(plan.rice_bowls_per_person)} bát / người` : 'Chưa có mục tiêu calo'}
+        />
+      </DetailModal>
 
       <Sheet
         visible={!!dish}

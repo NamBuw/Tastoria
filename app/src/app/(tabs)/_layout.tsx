@@ -37,9 +37,6 @@ export default function TabsLayout() {
               <Tabs.Screen name="quet-tab" options={{ title: 'Quét & Ghi' }} />
               <Tabs.Screen name="kho" options={{ title: 'Tủ lạnh' }} />
               <Tabs.Screen name="ho-so" options={{ title: 'Hồ sơ' }} />
-              {/* Hidden routes are only reached by links, so they stay lazy. */}
-              <Tabs.Screen name="nhat-ky" options={{ href: null, title: 'Nhật ký ăn uống', lazy: true }} />
-              <Tabs.Screen name="di-cho" options={{ href: null, title: 'Đi chợ', lazy: true }} />
             </Tabs>
           </View>
         </View>

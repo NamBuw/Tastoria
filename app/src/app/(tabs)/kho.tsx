@@ -5,17 +5,15 @@ import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } fr
 
 import { api, call, type Schemas } from '@/api/client';
 import { errorText } from '@/api/errors';
-import { useSession } from '@/auth/session';
 import { DetailModal, DetailRow } from '@/components/DetailModal';
 import { BADGE_LABEL, FreshBadge, Icon } from '@/components/domain';
 import { AddLotSheet, daysAgoIso, PurchaseDate, QuantityEditor } from '@/components/pantryForms';
-import { Button, Chip, Empty, ErrorBox, Loading, Notice, Row, Screen, Section, Sheet, T, UnderlineTabs } from '@/components/ui';
+import { Button, Chip, Empty, ErrorBox, Loading, Notice, Row, Screen, Section, Sheet, T } from '@/components/ui';
 import { useCatalog } from '@/lib/catalog';
 import { formatFriendlyQty, groupLotsByIngredient, type GroupedPantryItem, type Ingredient, type Lot } from '@/lib/pantryDisplay';
-import { fetchAllPages, qk, useLots } from '@/lib/queries';
+import { useLots, useShoppingItems } from '@/lib/queries';
 import { font, gridColumns, space, useLayout, useScaled, useTheme } from '@/theme';
 
-import { ShoppingListBody } from './di-cho';
 
 type Qty = Schemas['QuantityInput'];
 type FilterKey = 'all' | 'dung_ngay' | 'dung_som' | 'tuoi' | 'kiem_tra' | 'not_seen';
@@ -93,7 +91,6 @@ const GroupCard = memo(function GroupCard({
 /** Tủ lạnh & Đi chợ (UC14 + UC18): nguyên liệu gộp gọn theo tên, đơn vị đời thường, và danh sách đi chợ cùng chỗ. */
 export default function Pantry() {
   const router = useRouter();
-  const { status } = useSession();
   const catalog = useCatalog();
   const { columnWidth } = useLayout();
   const k = useScaled();
@@ -103,17 +100,9 @@ export default function Pantry() {
   const tileW = Math.floor((columnWidth - k(12) * (cols - 1)) / cols);
   const [detail, setDetail] = useState<GroupedPantryItem | null>(null);
   const [checkOpen, setCheckOpen] = useState(false);
-  const [subTab, setSubTab] = useState<'fridge' | 'shopping'>('fridge');
   const [sort, setSort] = useState<'urgency' | 'created_at'>('urgency');
   const lots = useLots(sort);
-  const shopping = useQuery({
-    queryKey: qk.shopping,
-    enabled: status === 'signedIn',
-    queryFn: () =>
-      fetchAllPages((cursor) =>
-        call(api.GET('/shopping-items', { params: { query: { status: ['open', 'bought'], cursor, limit: 100 } } })),
-      ),
-  });
+  const shopping = useShoppingItems();
   const [filter, setFilter] = useState<FilterKey>('all');
   const [search, setSearch] = useState('');
   const [adding, setAdding] = useState(false);
@@ -174,15 +163,23 @@ export default function Pantry() {
         />
       </Row>
 
-      <UnderlineTabs
-        label="Chế độ xem"
-        options={[
-          ['fridge', `Trong tủ (${grouped.length})`, 'pantry-tab-fridge'],
-          ['shopping', `Cần đi chợ${openShopCount ? ` (${openShopCount})` : ''}`, 'pantry-tab-shopping'],
-        ]}
-        value={subTab}
-        onChange={setSubTab}
-      />
+      <Pressable
+        testID="pantry-open-shopping"
+        accessibilityRole="button"
+        accessibilityLabel={openShopCount ? `Đi chợ: ${openShopCount} món cần mua` : 'Mở danh sách đi chợ'}
+        onPress={() => router.push('/di-cho')}
+        style={({ pressed }) => [styles.shopBtn, { borderRadius: k(20), padding: k(14), gap: k(14), backgroundColor: c.surfaceCard, borderColor: c.hairline, transform: [{ scale: pressed ? 0.98 : 1 }] }]}>
+        <View style={[styles.dotDisc, { width: k(46), height: k(46), backgroundColor: c.warnSoft }]}>
+          <Icon name="cart" size={24} color={c.warn} />
+        </View>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={{ fontFamily: font.bold, fontSize: k(18), color: c.text }}>Đi chợ</Text>
+          <Text style={{ fontFamily: font.medium, fontSize: k(14), color: openShopCount ? c.warn : c.muted }}>
+            {openShopCount ? `${openShopCount} món cần mua` : 'Danh sách đang trống'}
+          </Text>
+        </View>
+        <Icon name="chevron-right" size={22} color={c.muted} />
+      </Pressable>
 
       <View style={[styles.search, { height: k(48), borderRadius: k(16), backgroundColor: c.surfaceCard, borderColor: c.hairline, paddingHorizontal: k(14) }]}>
         <Icon name="search" size={18} color={c.muted} />
@@ -254,38 +251,6 @@ export default function Pantry() {
       }
     />
   ) : null;
-
-  if (subTab === 'shopping') {
-    return (
-      <Screen testID="screen-pantry">
-        <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-          <View style={{ flexShrink: 1, gap: 2 }}>
-            <T v="huge" accessibilityRole="header">
-              Tủ lạnh &amp; Đi chợ
-            </T>
-            <T v="small" tone="muted" tabular>
-              {openShopCount ? `Còn ${openShopCount} món cần mua` : 'Danh sách đi chợ'}
-            </T>
-          </View>
-          <Button
-            label="Quay lại Tủ lạnh"
-            kind="secondary"
-            onPress={() => setSubTab('fridge')}
-          />
-        </Row>
-        <UnderlineTabs
-          label="Chế độ xem"
-          options={[
-            ['fridge', `Trong tủ (${grouped.length})`, 'pantry-tab-fridge'],
-            ['shopping', `Cần đi chợ${openShopCount ? ` (${openShopCount})` : ''}`, 'pantry-tab-shopping'],
-          ]}
-          value={subTab}
-          onChange={setSubTab}
-        />
-        <ShoppingListBody showPageTitle={false} />
-      </Screen>
-    );
-  }
 
   return (
     <Screen testID="screen-pantry" scroll={false}>
@@ -503,4 +468,5 @@ const styles = StyleSheet.create({
   dotDisc: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   search: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1 },
   banner: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  shopBtn: { flexDirection: 'row', alignItems: 'center', borderWidth: 1 },
 });

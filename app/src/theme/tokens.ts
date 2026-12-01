@@ -115,7 +115,7 @@ export const light: Palette = {
   glaze: '#1D4ED8',
   rice: '#FFFFFF',
   shadow: 'transparent',
-  fresh: { tuoi: '#23633A', dung_som: '#B45309', dung_ngay: '#B91C1C', kiem_tra: '#57534E', chua_ro: '#57534E' },
+  fresh: { tuoi: '#23633A', dung_som: '#A14A07', dung_ngay: '#B91C1C', kiem_tra: '#57534E', chua_ro: '#57534E' },
   freshSoft: { tuoi: '#E6F4EC', dung_som: '#FEF3C7', dung_ngay: '#FEE2E2', kiem_tra: '#F3EFE9', chua_ro: '#F3EFE9' },
   macro: { kcal: '#B53827', protein: '#B53827', carb: '#8F4D00', fat: '#23633A', fiber: '#3D6B0B' },
   macroChart: { carb: '#D97706', protein: '#B53827', lipid: '#23633A', fiber: '#3D6B0B' },

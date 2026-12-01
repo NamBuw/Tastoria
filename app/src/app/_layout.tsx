@@ -132,6 +132,8 @@ function Shell() {
           <Stack.Screen name="kham-pha" options={{ title: '', headerBackTitle: 'Quay lại' }} />
           <Stack.Screen name="quan-tri" options={{ title: 'Quản trị hệ thống' }} />
           <Stack.Screen name="cai-dat" options={{ title: 'Cài đặt' }} />
+          <Stack.Screen name="di-cho" options={{ title: 'Đi chợ' }} />
+          <Stack.Screen name="nhat-ky" options={{ title: 'Nhật ký ăn uống' }} />
           <Stack.Screen name="khao-sat" options={{ title: 'Khảo sát gu món ăn' }} />
           <Stack.Screen name="dat-lai-mat-khau" options={{ title: 'Đặt lại mật khẩu' }} />
           <Stack.Screen name="xac-minh-email" options={{ title: 'Xác minh email' }} />

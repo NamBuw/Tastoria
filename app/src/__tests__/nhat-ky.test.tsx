@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
 import { api } from '@/api/client';
-import Journal from '@/app/(tabs)/nhat-ky';
+import Journal from '@/app/nhat-ky';
 import { addQuickMealLog, listQuickMealLogs, localDateString } from '@/lib/mealLog';
 
 import { okRes, renderWithProviders, setWindowWidth } from './test-utils';
@@ -78,9 +78,14 @@ describe('nhat-ky (Journal with Quick-Logs & Today Summary)', () => {
     await renderWithProviders(<Journal />);
 
     expect(await screen.findByTestId('journal-today-summary')).toBeTruthy();
-    expect(screen.getByTestId('macro-pie-chart')).toBeTruthy();
-    expect(screen.getAllByText('510 kcal').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/510/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/Còn lại 1490 kcal/)).toBeTruthy();
+    // The macro pie opens in the detail card.
+    expect(screen.queryByTestId('macro-pie-chart')).toBeNull();
+    await fireEvent.press(screen.getByTestId('journal-macro-detail'));
+    expect(await screen.findByTestId('macro-pie-chart')).toBeTruthy();
+    expect(screen.getAllByText('510 kcal').length).toBeGreaterThanOrEqual(1);
+    await fireEvent.press(screen.getAllByLabelText('Đóng')[0]);
 
     expect(screen.getByTestId('journal-quick-logs')).toBeTruthy();
     expect(screen.getByText('Phở bò tái chín')).toBeTruthy();
@@ -120,8 +125,9 @@ describe('nhat-ky (Journal with Quick-Logs & Today Summary)', () => {
     await renderWithProviders(<Journal />);
 
     expect(await screen.findByTestId('journal-today-summary')).toBeTruthy();
-    expect(screen.getAllByText('590 kcal').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByTestId('journal-today-macro-note')).toBeTruthy();
+    expect(screen.getAllByText(/590/).length).toBeGreaterThanOrEqual(1);
+    await fireEvent.press(screen.getByTestId('journal-macro-detail'));
+    expect(await screen.findByTestId('journal-today-macro-note')).toBeTruthy();
     expect(screen.queryByText('0 g')).toBeNull();
   });
 

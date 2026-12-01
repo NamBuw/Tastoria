@@ -18,7 +18,7 @@ import { useCatalog } from '@/lib/catalog';
 import { isoWeekKey, localDateString, useQuickMealLogs } from '@/lib/mealLog';
 import { getProgress } from '@/lib/onboarding';
 import { formatFriendlyQty, type GroupedPantryItem, groupLotsByIngredient } from '@/lib/pantryDisplay';
-import { currentMeal, MEAL_LABEL, qk, useLatestPlan, useLots, useProfile } from '@/lib/queries';
+import { currentMeal, MEAL_LABEL, qk, useLatestPlan, useLots, useProfile, useShoppingItems } from '@/lib/queries';
 import { font, radius, useLayout, useScaled, useTheme } from '@/theme';
 
 const SLOT_ORDER = { man: 0, rau: 1, canh: 2 } as const;
@@ -46,6 +46,7 @@ export default function Home() {
     enabled: status === 'signedIn',
   });
   const quickLogsQ = useQuickMealLogs(week);
+  const shoppingQ = useShoppingItems();
   const [checked, setChecked] = useState(false);
   const [starterBusy, setStarterBusy] = useState<string | null>(null);
   const [starterMsg, setStarterMsg] = useState<string | null>(null);
@@ -200,12 +201,31 @@ export default function Home() {
     </View>
   );
 
+  const shopCount = (shoppingQ.data?.items ?? []).filter((x) => x.status === 'open').length;
   const actions = (
+    <View style={{ gap: k(10) }}>
     <View style={{ flexDirection: 'row', gap: k(10) }}>
       <QuickAction primary icon="camera" label="Chụp món" testID="home-scan-calorie" onPress={goLog} />
       <QuickAction icon="pot" label="Nấu nhanh" testID="home-quick-cook" onPress={() => router.push('/mam')} />
       <QuickAction icon="bag" label="Thêm đồ" testID="home-scan-haul" onPress={() => router.push({ pathname: '/quet', params: { mode: 'haul' } })} />
       <QuickAction icon="sliders" label="Kiểm kê" testID="home-scan-fridge" onPress={() => router.push({ pathname: '/quet', params: { mode: 'fridge' } })} />
+    </View>
+      {shopCount ? (
+        <Pressable
+          testID="home-shopping"
+          accessibilityRole="button"
+          accessibilityLabel={`Danh sách đi chợ: ${shopCount} món cần mua`}
+          onPress={() => router.push('/di-cho')}
+          style={({ pressed }) => [styles.shop, { borderRadius: k(16), padding: k(12), backgroundColor: c.surfaceCard, borderColor: c.hairline, opacity: pressed ? 0.8 : 1 }]}>
+          <View style={[styles.actionDisc, { width: k(34), height: k(34), backgroundColor: c.warnSoft }]}>
+            <Icon name="cart" size={18} color={c.warn} />
+          </View>
+          <Text style={{ flex: 1, fontFamily: font.semibold, fontSize: k(15), color: c.text }}>
+            Đi chợ <Text style={{ color: c.muted, fontFamily: font.regular }}>· {shopCount} món cần mua</Text>
+          </Text>
+          <Icon name="chevron-right" size={18} color={c.muted} />
+        </Pressable>
+      ) : null}
     </View>
   );
 
@@ -421,6 +441,7 @@ const styles = StyleSheet.create({
   stripMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center' },
   plus: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   action: { flex: 1, minWidth: 0, alignItems: 'center', borderWidth: 1 },
+  shop: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1 },
   actionDisc: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   count: { minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
   allFresh: { flexDirection: 'row', alignItems: 'center', gap: 8 },
