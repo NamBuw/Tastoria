@@ -14,6 +14,7 @@ import {
   Button,
   Card,
   Checkbox,
+  Columns,
   ErrorBox,
   Field,
   HairlineSegmented,
@@ -1248,96 +1249,105 @@ export default function Scan() {
             </T>
           ) : null}
 
-          {images.length > 0 ? (
-            <Row gap={space.md}>
-              {images.map((img, i) => (
-                <Card key={img.uri} style={{ padding: space.sm, gap: space.xs }}>
-                  <Image
-                    source={{ uri: img.uri }}
-                    style={{ width: 164, height: 164, borderRadius: radius.sm, backgroundColor: c.surfaceAlt }}
-                    contentFit="cover"
-                    accessibilityLabel={`Ảnh ${i + 1}`}
-                  />
-                  <Button
-                    kind="ghost"
-                    label="Bỏ ảnh"
-                    icon={<Icon name="trash" size={16} color={c.accent} />}
-                    onPress={() => setImages((s) => s.filter((x) => x !== img))}
-                  />
+          <Columns
+            split={[6, 5]}
+            left={
+              <>
+              {images.length > 0 ? (
+                <Row gap={space.md}>
+                  {images.map((img, i) => (
+                    <Card key={img.uri} style={{ padding: space.sm, gap: space.xs }}>
+                      <Image
+                        source={{ uri: img.uri }}
+                        style={{ width: 164, height: 164, borderRadius: radius.sm, backgroundColor: c.surfaceAlt }}
+                        contentFit="cover"
+                        accessibilityLabel={`Ảnh ${i + 1}`}
+                      />
+                      <Button
+                        kind="ghost"
+                        label="Bỏ ảnh"
+                        icon={<Icon name="trash" size={16} color={c.accent} />}
+                        onPress={() => setImages((s) => s.filter((x) => x !== img))}
+                      />
+                    </Card>
+                  ))}
+                </Row>
+              ) : (
+                <Card
+                  style={{
+                    backgroundColor: c.surfaceCard,
+                    borderStyle: 'dashed',
+                    borderWidth: 1.5,
+                    borderColor: c.borderDashed,
+                    padding: space.xl,
+                    gap: space.md,
+                    alignItems: 'center',
+                  }}>
+                  <Icon name="camera" size={30} color={c.accent} />
+                  <View style={{ gap: space.sm, alignSelf: 'stretch' }}>
+                    <T v="title" style={{ textAlign: 'center' }}>
+                      Mẹo chụp ảnh nhận diện chính xác
+                    </T>
+                    <T tone="muted">
+                      1. Đặt thực phẩm rõ mặt trước, hạn chế túi nilon mờ đục.{'\n'}
+                      2. Giữ máy ảnh song song với ngăn tủ hoặc mặt bàn.{'\n'}
+                      3. Sau khi quét, bạn luôn có thể chạm vào khung vùng chọn để sửa tên hoặc số lượng.
+                    </T>
+                  </View>
                 </Card>
-              ))}
-            </Row>
-          ) : (
-            <Card
-              style={{
-                backgroundColor: c.surfaceCard,
-                borderStyle: 'dashed',
-                borderWidth: 1.5,
-                borderColor: c.borderDashed,
-                padding: space.xl,
-                gap: space.md,
-                alignItems: 'center',
-              }}>
-              <Icon name="camera" size={30} color={c.accent} />
-              <View style={{ gap: space.sm, alignSelf: 'stretch' }}>
-                <T v="title" style={{ textAlign: 'center' }}>
-                  Mẹo chụp ảnh nhận diện chính xác
-                </T>
-                <T tone="muted">
-                  1. Đặt thực phẩm rõ mặt trước, hạn chế túi nilon mờ đục.{'\n'}
-                  2. Giữ máy ảnh song song với ngăn tủ hoặc mặt bàn.{'\n'}
-                  3. Sau khi quét, bạn luôn có thể chạm vào khung vùng chọn để sửa tên hoặc số lượng.
-                </T>
-              </View>
-            </Card>
-          )}
+              )}
+              </>
+            }
+            right={
+              <>
+              {images.length < 2 ? (
+                <Row gap={space.sm} style={{ flexWrap: 'nowrap' }}>
+                  <Button label="Chụp ảnh" onPress={() => add(true)} disabled={busy} testID="scan-camera" style={{ flex: 1, minHeight: 52 }} />
+                  <Button
+                    label="Chọn ảnh có sẵn"
+                    kind="secondary"
+                    onPress={() => add(false)}
+                    disabled={busy}
+                    testID="scan-library"
+                    style={{ flex: 1, minHeight: 52 }}
+                  />
+                </Row>
+              ) : null}
 
-          {images.length < 2 ? (
-            <Row gap={space.sm} style={{ flexWrap: 'nowrap' }}>
-              <Button label="Chụp ảnh" onPress={() => add(true)} disabled={busy} testID="scan-camera" style={{ flex: 1, minHeight: 52 }} />
+              {photoConsent ? (
+                <Checkbox
+                  checked={contribute}
+                  onChange={setContribute}
+                  label="Góp ảnh ẩn danh giúp cải thiện độ chính xác"
+                  sub={<T v="small" tone="muted">Không tích: ảnh gốc bị xoá sau 30 ngày.</T>}
+                />
+              ) : (
+                <T v="small" tone="muted">
+                  Ảnh gốc bị xoá sau 30 ngày theo chính sách lưu trữ.
+                </T>
+              )}
+              {err instanceof Error && err.message === 'camera' ? (
+                <ErrorBox message="Chưa có quyền dùng máy ảnh. Bật trong cài đặt của máy, hoặc chọn ảnh có sẵn." />
+              ) : err ? (
+                <ErrorBox message={errorText(err)} />
+              ) : null}
               <Button
-                label="Chọn ảnh có sẵn"
-                kind="secondary"
-                onPress={() => add(false)}
-                disabled={busy}
-                testID="scan-library"
-                style={{ flex: 1, minHeight: 52 }}
+                label="Gửi ảnh để nhận diện"
+                testID="scan-send"
+                onPress={send}
+                loading={busy}
+                disabled={!images.length}
+                style={{ minHeight: 52 }}
               />
-            </Row>
-          ) : null}
-
-          {photoConsent ? (
-            <Checkbox
-              checked={contribute}
-              onChange={setContribute}
-              label="Góp ảnh ẩn danh giúp cải thiện độ chính xác"
-              sub={<T v="small" tone="muted">Không tích: ảnh gốc bị xoá sau 30 ngày.</T>}
-            />
-          ) : (
-            <T v="small" tone="muted">
-              Ảnh gốc bị xoá sau 30 ngày theo chính sách lưu trữ.
-            </T>
-          )}
-          {err instanceof Error && err.message === 'camera' ? (
-            <ErrorBox message="Chưa có quyền dùng máy ảnh. Bật trong cài đặt của máy, hoặc chọn ảnh có sẵn." />
-          ) : err ? (
-            <ErrorBox message={errorText(err)} />
-          ) : null}
-          <Button
-            label="Gửi ảnh để nhận diện"
-            testID="scan-send"
-            onPress={send}
-            loading={busy}
-            disabled={!images.length}
-            style={{ minHeight: 52 }}
+              </>
+            }
           />
         </>
       ) : null}
 
       {section === 'calorie' ? (
         <View style={{ gap: space.md }} testID="scan-calorie-panel">
-          {calorieInputCol}
-          {calorieResultCol}
+          <Columns split={[5, 7]} left={calorieInputCol} right={calorieResultCol} />
         </View>
       ) : null}
 

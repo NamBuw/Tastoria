@@ -12,7 +12,7 @@ import { Button, Card, Chip, Empty, ErrorBox, Field, Loading, Notice, Row, Scree
 import { useCatalog } from '@/lib/catalog';
 import { formatFriendlyQty, groupLotsByIngredient, type GroupedPantryItem, type Ingredient, type Lot } from '@/lib/pantryDisplay';
 import { fetchAllPages, qk, useLots } from '@/lib/queries';
-import { radius, space, useTheme } from '@/theme';
+import { radius, space, useLayout, useTheme } from '@/theme';
 
 import { ShoppingListBody } from './di-cho';
 
@@ -112,8 +112,9 @@ export default function Pantry() {
   const router = useRouter();
   const { status } = useSession();
   const catalog = useCatalog();
-  // One calm list on every size: the content column is at most 680 wide (see contentColumn).
-  const cols = 1;
+  // One list in portrait (column ≤ 680); two side by side on landscape tablets (see isWideLayout).
+  const { isWide } = useLayout();
+  const cols = isWide ? 2 : 1;
   const [subTab, setSubTab] = useState<'fridge' | 'shopping'>('fridge');
   const [sort, setSort] = useState<'urgency' | 'created_at'>('urgency');
   const lots = useLots(sort);

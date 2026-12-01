@@ -4,6 +4,7 @@ import { DefaultTheme, Stack, ThemeProvider as NavThemeProvider, useRouter, useS
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ApiError } from '@/api/client';
@@ -13,6 +14,7 @@ import { startOutbox } from '@/lib/outbox';
 import { font, ThemeProvider, useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => { });
+
 
 /** Header-less pages on the sand canvas: dark status bar text. Everything else sits under the plum bar or a photo. */
 const LIGHT_PAGES = new Set(['onboarding', 'quen-mat-khau']);
@@ -109,13 +111,19 @@ function Shell() {
             headerTransparent: false,
             headerLargeTitle: false,
             headerBlurEffect: undefined,
-            contentStyle: { backgroundColor: 'transparent' },
+            contentStyle: { backgroundColor: c.bg },
             headerBackTitle: 'Quay lại',
+            // Native page transitions: iOS push with parallax and swipe-back from anywhere on the screen;
+            // Android gets the same right-to-left slide instead of the default fade-up.
+            animation: Platform.OS === 'android' ? 'ios_from_right' : 'default',
+            gestureEnabled: true,
+            fullScreenGestureEnabled: true,
+            animationMatchesGesture: true,
           }}>
           <Stack.Screen name="index" options={{ headerShown: false }} />
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-          <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: 'fade' }} />
+          <Stack.Screen name="(auth)" options={{ headerShown: false, animation: 'fade' }} />
+          <Stack.Screen name="onboarding" options={{ headerShown: false, animation: 'fade' }} />
           <Stack.Screen name="quet/index" options={{ title: '', headerBackTitle: 'Quay lại' }} />
           <Stack.Screen name="quet/[id]" options={{ title: '', headerBackTitle: 'Quay lại' }} />
           <Stack.Screen name="nau/[id]" options={{ title: '', headerBackTitle: 'Quay lại' }} />

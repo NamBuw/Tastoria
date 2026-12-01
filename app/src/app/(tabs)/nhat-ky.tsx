@@ -8,7 +8,7 @@ import { errorText } from '@/api/errors';
 import { useSession } from '@/auth/session';
 import { Icon, SLOT_LABEL } from '@/components/domain';
 import { MacroPieLedger } from '@/components/MacroPieLedger';
-import { Button, Card, Empty, ErrorBox, Loading, Notice, Row, Screen, Section, T } from '@/components/ui';
+import { Button, Card, Columns, Empty, ErrorBox, Loading, Notice, Row, Screen, Section, T } from '@/components/ui';
 import { hamiltonMacroShares } from '@/lib/caloriePlate';
 import {
   addQuickMealLog,
@@ -734,12 +734,7 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
       {q.isLoading && !quickEntries.length ? <Loading /> : null}
       {q.error ? <ErrorBox message={errorText(q.error)} onRetry={() => q.refetch()} /> : null}
 
-      {showContent ? (
-        <>
-          {leftCol}
-          {rightCol}
-        </>
-      ) : null}
+      {showContent ? <Columns split={[7, 5]} left={leftCol} right={rightCol} /> : null}
     </>
   );
 }

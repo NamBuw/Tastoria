@@ -2,7 +2,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import React from 'react';
 
 import { activeTab, BottomNav, maskEmail, NAV_ITEMS, NavRail } from '@/components/AppNav';
-import { contentColumn } from '@/theme';
+import { contentColumn, showsRail, uiScale } from '@/theme';
 
 import { renderWithProviders } from './test-utils';
 
@@ -72,5 +72,26 @@ describe('contentColumn', () => {
 
   it('centres a 680 column on iPad Pro', () => {
     expect(contentColumn(1024, true)).toEqual({ left: 172, right: 172 });
+  });
+});
+
+describe('device sizing', () => {
+  it('scales phones against iPhone 16 and tablets against iPad mini, the same in both orientations', () => {
+    expect(uiScale(393, 852)).toBe(1);
+    expect(uiScale(375, 667)).toBe(0.86);
+    expect(uiScale(667, 375)).toBe(0.86);
+    expect(uiScale(440, 956)).toBe(1.08);
+    expect(uiScale(744, 1133)).toBe(1);
+    expect(uiScale(1024, 1366)).toBe(1.12);
+  });
+
+  it('shows the rail on tablets and on any phone turned sideways', () => {
+    expect(showsRail(390, 844)).toBe(false);
+    expect(showsRail(667, 375)).toBe(true);
+    expect(showsRail(744, 1133)).toBe(true);
+  });
+
+  it('starts content past the rail on a sideways phone', () => {
+    expect(contentColumn(667, true)).toEqual({ left: 116, right: 16 });
   });
 });

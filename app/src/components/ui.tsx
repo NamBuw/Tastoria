@@ -20,7 +20,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { font, radius, size, space, TOUCH, useContentColumn, useLayout, useTheme } from '@/theme';
+import { font, radius, size, space, TOUCH, useContentColumn, useLayout, useTheme, useUiScale } from '@/theme';
 
 import { Icon } from './domain';
 
@@ -36,6 +36,20 @@ const VARIANTS: Record<Variant, TextStyle> = {
   h1: { fontSize: size.xl, lineHeight: 32, fontFamily: font.displaySemibold, letterSpacing: -0.4 },
   huge: { fontSize: size.huge, lineHeight: 42, fontFamily: font.displaySemibold, letterSpacing: -0.6 },
 };
+
+/**
+ * Text style scaled by the device factor (see `uiScale`): font size and line height of the variant and of
+ * any override, so a small phone shows more and a 13" tablet does not look sparse.
+ */
+function scaleText(style: StyleProp<TextStyle>, s: number): TextStyle {
+  const flat = (StyleSheet.flatten(style) ?? {}) as TextStyle;
+  if (s === 1) return flat;
+  return {
+    ...flat,
+    ...(typeof flat.fontSize === 'number' ? { fontSize: Math.round(flat.fontSize * s * 2) / 2 } : null),
+    ...(typeof flat.lineHeight === 'number' ? { lineHeight: Math.round(flat.lineHeight * s) } : null),
+  };
+}
 
 type Tone =
   | 'text'
@@ -60,6 +74,7 @@ export function T({
   ...p
 }: TextProps & { v?: Variant; tone?: Tone; tabular?: boolean; 'aria-level'?: 1 | 2 | 3 | 4 | 5 | 6 }) {
   const { c } = useTheme();
+  const s = useUiScale();
   const isHeader = p.accessibilityRole === 'header';
   const defaultLevel = isHeader ? (v === 'h1' || v === 'huge' ? 1 : v === 'h2' ? 2 : 3) : undefined;
   const level = ariaLevel ?? defaultLevel;
@@ -68,12 +83,7 @@ export function T({
     <Text
       {...p}
       {...webAria}
-      style={[
-        VARIANTS[v],
-        { color: c[tone] },
-        tabular ? { fontVariant: ['tabular-nums'] } : null,
-        style,
-      ]}
+      style={scaleText([VARIANTS[v], { color: c[tone] }, tabular ? { fontVariant: ['tabular-nums'] } : null, style], s)}
     />
   );
 }
@@ -97,16 +107,20 @@ export function Screen({
 }) {
   const { c } = useTheme();
   const col = useContentColumn();
+  const s = useUiScale();
   const gutters = { paddingLeft: col.left, paddingRight: col.right };
   const inner = (
-    <View testID="screen-inner" style={[styles.inner, !scroll ? { flex: 1 } : null]}>
+    <View testID="screen-inner" style={[styles.inner, { gap: Math.round(space.xl * s) }, !scroll ? { flex: 1 } : null]}>
       {children}
     </View>
   );
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: 'transparent' }} testID={testID}>
       {scroll ? (
-        <ScrollView key={scrollKey} contentContainerStyle={[styles.scroll, gutters]} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          key={scrollKey}
+          contentContainerStyle={[styles.scroll, { paddingTop: Math.round(space.xl * s) }, gutters]}
+          keyboardShouldPersistTaps="handled">
           {inner}
         </ScrollView>
       ) : (
@@ -118,6 +132,38 @@ export function Screen({
         </View>
       ) : null}
     </SafeAreaView>
+  );
+}
+
+/**
+ * Two blocks side by side on landscape tablets and wide windows (see `isWideLayout`), stacked
+ * otherwise. `split` is the flex ratio of the two columns.
+ */
+export function Columns({
+  left,
+  right,
+  split = [1, 1],
+  testID,
+}: {
+  left: ReactNode;
+  right: ReactNode;
+  split?: readonly [number, number];
+  testID?: string;
+}) {
+  const { isWide } = useLayout();
+  if (!isWide) {
+    return (
+      <>
+        {left}
+        {right}
+      </>
+    );
+  }
+  return (
+    <View testID={testID} style={{ flexDirection: 'row', gap: space.xl, alignItems: 'flex-start' }}>
+      <View style={{ flex: split[0], minWidth: 0, gap: space.xl }}>{left}</View>
+      <View style={{ flex: split[1], minWidth: 0, gap: space.xl }}>{right}</View>
+    </View>
   );
 }
 
@@ -133,12 +179,14 @@ export function Card({
   variant?: 'default' | 'ledger';
 }) {
   const { c } = useTheme();
+  const s = useUiScale();
   return (
     <View
       testID={testID}
       style={[
         styles.card,
         {
+          padding: Math.round(space.lg * s),
           backgroundColor: c.surfaceCard,
           borderColor: variant === 'ledger' ? c.border : c.hairline,
           borderWidth: variant === 'ledger' ? 1.5 : 1,
@@ -278,6 +326,8 @@ export function Button({
   accessibilityLabel?: string;
 }) {
   const { c } = useTheme();
+  const s = useUiScale();
+  const k = (n: number) => Math.round(n * s);
   const off = disabled || loading;
   const bg =
     off && (kind === 'primary' || kind === 'danger')
@@ -313,8 +363,10 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         styles.btn,
+        { minHeight: k(TOUCH), paddingHorizontal: k(space.lg) },
         big && styles.btnBig,
-        compact && { minHeight: 38, paddingHorizontal: space.md, paddingVertical: 6 },
+        big && { minHeight: k(68) },
+        compact && { minHeight: k(38), paddingHorizontal: k(space.md), paddingVertical: 6 },
         {
           backgroundColor:
             pressed && !off && kind === 'primary'
@@ -332,13 +384,18 @@ export function Button({
       <View style={{ alignItems: big && icon ? 'flex-start' : 'center', flexShrink: 1 }}>
         <Text
           style={[
-            big ? VARIANTS.title : VARIANTS.label,
-            { color: fg, textAlign: 'center', fontSize: compact ? size.sm : size.md, lineHeight: compact ? 20 : 24 },
+            scaleText(
+              [
+                big ? VARIANTS.title : VARIANTS.label,
+                { color: fg, textAlign: 'center', fontSize: compact ? size.sm : size.md, lineHeight: compact ? 20 : 24 },
+              ],
+              s,
+            ),
             labelStyle,
           ]}>
           {label}
         </Text>
-        {sub ? <Text style={[VARIANTS.small, { color: fg }]}>{sub}</Text> : null}
+        {sub ? <Text style={scaleText([VARIANTS.small, { color: fg }], s)}>{sub}</Text> : null}
       </View>
       {!loading ? iconRight : null}
     </Pressable>
@@ -347,13 +404,14 @@ export function Button({
 
 export function LinkButton({ label, onPress, testID }: { label: string; onPress: () => void; testID?: string }) {
   const { c } = useTheme();
+  const s = useUiScale();
   return (
     <Pressable
       testID={testID}
       accessibilityRole="link"
       onPress={onPress}
       style={{ minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: space.xs }}>
-      <Text style={[VARIANTS.label, { color: c.accent }]}>{label}</Text>
+      <Text style={scaleText([VARIANTS.label, { color: c.accent }], s)}>{label}</Text>
     </Pressable>
   );
 }
@@ -376,6 +434,7 @@ export function Chip({
   disabled?: boolean;
 }) {
   const { c } = useTheme();
+  const s = useUiScale();
   return (
     <Pressable
       testID={testID}
@@ -386,6 +445,8 @@ export function Chip({
       style={({ pressed }) => [
         styles.chip,
         {
+          minHeight: Math.round(40 * s),
+          paddingHorizontal: Math.round(space.md * s),
           backgroundColor: selected ? c.accentSoft : c.surface,
           borderColor: selected ? c.accent : c.hairline,
           borderWidth: 1,
@@ -394,7 +455,7 @@ export function Chip({
       ]}>
       {selected ? <Icon name="check" size={16} color={c.accent} /> : null}
       {left}
-      <Text style={[selected ? VARIANTS.label : VARIANTS.body, { color: selected ? c.accent : c.text, flexShrink: 1 }]}>
+      <Text style={scaleText([selected ? VARIANTS.label : VARIANTS.body, { color: selected ? c.accent : c.text, flexShrink: 1 }], s)}>
         {label}
       </Text>
     </Pressable>
@@ -428,6 +489,7 @@ export function Segmented<V extends string | number | boolean | null>({
 
 export function Radio({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
   const { c } = useTheme();
+  const s = useUiScale();
   return (
     <Pressable
       onPress={onPress}
@@ -440,7 +502,7 @@ export function Radio({ label, selected, onPress }: { label: string; selected: b
       <View style={[styles.radioDot, { borderColor: selected ? c.accent : c.border }]}>
         {selected ? <View style={[styles.radioInner, { backgroundColor: c.accent }]} /> : null}
       </View>
-      <Text style={[selected ? VARIANTS.label : VARIANTS.body, { color: c.text, flexShrink: 1 }]}>{label}</Text>
+      <Text style={scaleText([selected ? VARIANTS.label : VARIANTS.body, { color: c.text, flexShrink: 1 }], s)}>{label}</Text>
     </Pressable>
   );
 }
@@ -457,6 +519,7 @@ export function UnderlineTabs<V extends string>({
   label?: string;
 }) {
   const { c } = useTheme();
+  const s = useUiScale();
   return (
     <View
       accessibilityRole="tablist"
@@ -487,7 +550,7 @@ export function UnderlineTabs<V extends string>({
               marginBottom: -1,
               opacity: pressed ? 0.75 : 1,
             })}>
-            <Text style={[active ? VARIANTS.label : VARIANTS.body, { color: active ? c.text : c.muted }]}>
+            <Text style={scaleText([active ? VARIANTS.label : VARIANTS.body, { color: active ? c.text : c.muted }], s)}>
               {lbl}
             </Text>
           </Pressable>
@@ -512,6 +575,7 @@ export function PillTabs<V extends string>({
   tone?: 'espresso' | 'accent';
 }) {
   const { c } = useTheme();
+  const s = useUiScale();
   const fill = tone === 'accent' ? c.accent : c.espresso;
   return (
     <View
@@ -541,7 +605,7 @@ export function PillTabs<V extends string>({
               flexShrink: 1,
               flexBasis: tone === 'accent' ? 'auto' : 0,
               minWidth: 0,
-              minHeight: 46,
+              minHeight: Math.round(46 * s),
               paddingHorizontal: tone === 'accent' ? space.md : space.sm,
               borderRadius: tone === 'accent' ? radius.sm : radius.pill,
               alignItems: 'center',
@@ -550,7 +614,7 @@ export function PillTabs<V extends string>({
             })}>
             <Text
               numberOfLines={1}
-              style={[VARIANTS.label, { color: active ? c.onEspresso : c.muted, textAlign: 'center' }]}>
+              style={scaleText([VARIANTS.label, { color: active ? c.onEspresso : c.muted, textAlign: 'center' }], s)}>
               {lbl}
             </Text>
           </Pressable>
@@ -742,6 +806,7 @@ export function Field({
   ...p
 }: TextInputProps & { label: string; error?: string; hint?: string }) {
   const { c } = useTheme();
+  const s = useUiScale();
   const labelId = useId();
   return (
     <View style={{ gap: space.xs }}>
@@ -755,7 +820,13 @@ export function Field({
         {...p}
         style={[
           styles.input,
-          { borderColor: error ? c.danger : c.hairline, color: c.text, backgroundColor: c.surface },
+          {
+            minHeight: Math.round(48 * s),
+            fontSize: Math.round(size.md * s),
+            borderColor: error ? c.danger : c.hairline,
+            color: c.text,
+            backgroundColor: c.surface,
+          },
           style,
         ]}
       />

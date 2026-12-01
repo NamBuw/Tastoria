@@ -5,7 +5,7 @@ import Svg, { Circle, G, Path } from 'react-native-svg';
 
 import { font, radius, size as typeSize, space, useTheme } from '@/theme';
 
-import { SVG_HIDDEN } from './domain';
+import { SVG_HIDDEN } from './a11y';
 import { T } from './ui';
 
 export const SLOGAN = 'Cơm nhà mỗi ngày';

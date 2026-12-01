@@ -9,11 +9,11 @@ import { errorText } from '@/api/errors';
 import { useSession } from '@/auth/session';
 import { recipePhotoFor } from '@/components/Brand';
 import { fmtBowls, FreshBadge, Icon, KcalBar, SLOT_LABEL } from '@/components/domain';
-import { BroadsheetLedgerFrame, Button, Card, Chip, Empty, ErrorBox, Loading, Notice, Row, Screen, Section, Segmented, Sheet, Stepper, T, UnderlineTabs } from '@/components/ui';
+import { BroadsheetLedgerFrame, Button, Card, Chip, Columns, Empty, ErrorBox, Loading, Notice, Row, Screen, Section, Segmented, Sheet, Stepper, T, UnderlineTabs } from '@/components/ui';
 import { useIdempotencyKey } from '@/lib/idempotency';
 import { addQuickMealLog, defaultMealSlot } from '@/lib/mealLog';
 import { currentMeal, MEAL_LABEL, qk, useLatestPlan, useLots, useReference, useSettings } from '@/lib/queries';
-import { font, radius, space, useTheme } from '@/theme';
+import { font, radius, space, useLayout, useTheme } from '@/theme';
 
 type Plan = Schemas['MealPlan'];
 type Item = Schemas['MealPlanItem'];
@@ -99,6 +99,9 @@ function QuickCookPanel({
   const qc = useQueryClient();
   const { user } = useSession();
   const { c } = useTheme();
+  // Landscape tablets show the quick dishes as a two-up grid.
+  const { isWide, columnWidth } = useLayout();
+  const cardWidth = isWide ? Math.floor((columnWidth - space.md) / 2) : undefined;
   const [slot, setSlot] = useState<'all' | 'man' | 'rau' | 'canh'>('all');
   const [maxMin, setMaxMin] = useState<number | undefined>(30);
   const [onlyEnough, setOnlyEnough] = useState(false);
@@ -205,7 +208,7 @@ function QuickCookPanel({
         />
       ) : null}
 
-      <View style={{ gap: space.md }}>
+      <View style={{ gap: space.md, flexDirection: isWide ? 'row' : 'column', flexWrap: isWide ? 'wrap' : 'nowrap' }}>
         {sortedRecipes.map((r) => {
           const ratio = r.pantry_match_ratio;
           const pct = ratio != null ? Math.round(ratio * 100) : null;
@@ -213,7 +216,7 @@ function QuickCookPanel({
           const photo = recipePhotoFor(r.name_vi, r.slot);
           const logged = Boolean(loggedIds[r.id]);
           return (
-            <Card key={r.id} style={{ gap: space.md }}>
+            <Card key={r.id} style={{ gap: space.md, width: cardWidth }}>
               <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', alignItems: 'center' }} gap={space.md}>
                 <Row gap={space.md} style={{ flex: 1, minWidth: 0, flexWrap: 'nowrap' }}>
                   {photo ? (
@@ -828,9 +831,16 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
         </T>
       </View>
 
-      {slotColumn}
-      {kcalPanel}
-      {actionGroup}
+      <Columns
+        split={[7, 5]}
+        left={slotColumn}
+        right={
+          <>
+            {kcalPanel}
+            {actionGroup}
+          </>
+        }
+      />
 
       <Sheet
         visible={!!dish}

@@ -15,10 +15,11 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { font, space, TABLET_MIN, TOUCH, useTheme } from '@/theme';
+import { font, space, TABLET_MIN, TOUCH, uiScale, useTheme } from '@/theme';
 
 import { BrandWordmark } from './Brand';
-import { Icon, type IconName, SVG_HIDDEN } from './domain';
+import { SVG_HIDDEN } from './a11y';
+import { Icon, type IconName } from './domain';
 
 /** Width of the form card on the reference tablet (iPad mini, 744×1133), and of the hero copy above it. */
 const CARD_MAX = 480;
@@ -30,19 +31,20 @@ const CARD_TALL = 600;
 
 /**
  * Layout of the auth screens for a window size.
- * - Phones: photo band on top, card below, drawn at 1×.
+ * - Upright phones: photo band on top, card below, at the device factor (see `uiScale`).
  * - Tablet portrait: same stack, scaled from iPad mini (744×1133) so every tablet keeps its proportions
  *   (about 1.37× on iPad Pro 13").
- * - Landscape (wider than tall from TABLET_MIN): photo on the left half, form on the right half, scaled by
+ * - Landscape (any device wider than tall, phones included): photo on the left half, form on the right half, scaled by
  *   the height so the whole card, submit button included, fits on screen.
  */
 export function authLayout(width: number, height: number): { split: boolean; scale: number } {
-  if (width < TABLET_MIN) return { split: false, scale: 1 };
   const split = width > height * 1.1;
+  // Upright phones: the stacked layout at the device factor (iPhone SE a little smaller, Pro Max larger).
+  if (width < TABLET_MIN && !split) return { split: false, scale: uiScale(width, height) };
   const raw = split
     ? Math.min((width / 2 - 64) / CARD_MAX, (height - 64) / CARD_TALL)
     : Math.min(width / 744, height / 1000);
-  const scale = Math.max(split ? 0.8 : 1, Math.min(1.4, raw));
+  const scale = Math.max(split ? 0.72 : 1, Math.min(1.4, raw));
   return { split, scale: Math.round(scale * 100) / 100 };
 }
 
@@ -88,7 +90,7 @@ export function AuthShell({
   const tablet = width >= TABLET_MIN;
   const { split, scale: s } = authLayout(width, height);
   const k = (n: number) => Math.round(n * s);
-  const titleSize = tablet ? k(26) : 30;
+  const titleSize = k(tablet ? 26 : 30);
 
   const photoLayer = (
     <>
@@ -104,12 +106,12 @@ export function AuthShell({
         {
           maxWidth: k(CARD_MAX),
           gap: k(space.md),
-          paddingTop: split ? k(space.xxl) : insets.top + (tablet ? k(56) : 36),
+          paddingTop: split ? k(space.xxl) : insets.top + k(tablet ? 56 : 36),
           paddingBottom: split ? k(space.xxl) : k(30),
-          paddingHorizontal: tablet ? k(28) : space.xl,
+          paddingHorizontal: k(tablet ? 28 : space.xl),
         },
       ]}>
-      <BrandWordmark size={tablet ? k(30) : 34} />
+      <BrandWordmark size={k(tablet ? 30 : 34)} />
       <Text accessibilityRole="header" style={[styles.heroTitle, { fontSize: titleSize, lineHeight: Math.round(titleSize * 1.2), marginTop: k(4) }]}>
         {heroTitle}
       </Text>
@@ -129,7 +131,7 @@ export function AuthShell({
             borderRadius: k(26),
             backgroundColor: c.surfaceCard,
             borderColor: c.hairline,
-            padding: tablet ? k(28) : space.xl,
+            padding: k(tablet ? 28 : space.xl),
           },
         ]}>
         <Text accessibilityRole="header" style={[styles.cardTitle, { color: c.text, fontSize: k(26), lineHeight: k(32), letterSpacing: 1.4 * s }]}>
@@ -198,8 +200,8 @@ export function AuthShell({
                   styles.formSide,
                   {
                     justifyContent: tablet ? 'center' : 'flex-start',
-                    paddingTop: tablet ? k(space.xxl) : space.xl,
-                    paddingBottom: Math.max(insets.bottom, 0) + (tablet ? k(space.xxl * 2) : space.xxl),
+                    paddingTop: k(tablet ? space.xxl : space.xl),
+                    paddingBottom: Math.max(insets.bottom, 0) + k(tablet ? space.xxl * 2 : space.xxl),
                   },
                 ]}>
                 {card}

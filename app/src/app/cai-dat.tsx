@@ -20,7 +20,7 @@ import {
   validateBodyDraft,
   type BodyDraft,
 } from '@/components/profileForms';
-import { Button, Card, ErrorBox, Field, Loading, Notice, Row, Screen, Segmented, Stepper, T } from '@/components/ui';
+import { Button, Card, Columns, ErrorBox, Field, Loading, Notice, Row, Screen, Segmented, Stepper, T } from '@/components/ui';
 import { qk, useConsents, useProfile, useSettings } from '@/lib/queries';
 import { radius, space, TOUCH, useTheme } from '@/theme';
 
@@ -126,25 +126,36 @@ export function SettingsBody({ embedded = false, openKey = null }: { embedded?: 
         </Card>
       ) : null}
 
-      {renderSectionGroup('Bếp & Dinh dưỡng', ['profile', 'allergen', 'favs', 'kitchen'])}
-      {renderSectionGroup('Tài khoản & Bảo mật', ['verify-email', 'password', 'sessions', 'mfa'])}
-      {renderSectionGroup('Quyền riêng tư & Dữ liệu', ['consent', 'export', 'dsr'])}
+      <Columns
+        split={[1, 1]}
+        left={
+          <>
+          {renderSectionGroup('Bếp & Dinh dưỡng', ['profile', 'allergen', 'favs', 'kitchen'])}
+          {renderSectionGroup('Tài khoản & Bảo mật', ['verify-email', 'password', 'sessions', 'mfa'])}
+          </>
+        }
+        right={
+          <>
+          {renderSectionGroup('Quyền riêng tư & Dữ liệu', ['consent', 'export', 'dsr'])}
 
-      {GROUPS.filter(([k]) => k === 'delete').map(([k, title, Body]) => (
-        <Card key={k} style={{ padding: 0, gap: 0, overflow: 'hidden', borderColor: c.danger, borderWidth: 1 }}>
-          <Group
-            k={k}
-            title={title}
-            danger
-            open={open === k}
-            toggle={() => setOpen(open === k ? null : k)}>
-            <Body />
-          </Group>
-        </Card>
-      ))}
-      <Button label="Làm khảo sát khẩu vị món ăn" kind="secondary" onPress={() => router.push('/khao-sat')} />
-      <Button label="Đăng xuất" kind="secondary" testID="sign-out" onPress={() => signOut(false)} />
-      <Button label="Đăng xuất mọi thiết bị" kind="ghost" onPress={() => signOut(true)} />
+          {GROUPS.filter(([k]) => k === 'delete').map(([k, title, Body]) => (
+            <Card key={k} style={{ padding: 0, gap: 0, overflow: 'hidden', borderColor: c.danger, borderWidth: 1 }}>
+              <Group
+                k={k}
+                title={title}
+                danger
+                open={open === k}
+                toggle={() => setOpen(open === k ? null : k)}>
+                <Body />
+              </Group>
+            </Card>
+          ))}
+          <Button label="Làm khảo sát khẩu vị món ăn" kind="secondary" onPress={() => router.push('/khao-sat')} />
+          <Button label="Đăng xuất" kind="secondary" testID="sign-out" onPress={() => signOut(false)} />
+          <Button label="Đăng xuất mọi thiết bị" kind="ghost" onPress={() => signOut(true)} />
+          </>
+        }
+      />
     </>
   );
 }

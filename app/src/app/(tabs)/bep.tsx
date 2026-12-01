@@ -10,7 +10,7 @@ import { useSession } from '@/auth/session';
 import { recipePhotoFor } from '@/components/Brand';
 import { FreshBadge, Icon, type IconName, SLOT_LABEL } from '@/components/domain';
 import { QUICK_STAPLES } from '@/components/pantryForms';
-import { BroadsheetLedgerFrame, Button, Card, Chip, ErrorBox, Loading, Rise, Row, Screen, Section, Skeleton, T } from '@/components/ui';
+import { BroadsheetLedgerFrame, Button, Card, Chip, Columns, ErrorBox, Loading, Rise, Row, Screen, Section, Skeleton, T } from '@/components/ui';
 import { useCatalog } from '@/lib/catalog';
 import { isoWeekKey, localDateString, useQuickMealLogs } from '@/lib/mealLog';
 import { getProgress } from '@/lib/onboarding';
@@ -389,10 +389,21 @@ export default function Home() {
           {MEAL_LABEL[meal]} hôm nay
         </T>
       </View>
-      {todayNutritionCard}
-      {mealHero}
-      {scanTiles}
-      {priorityOrStarterSection}
+      <Columns
+        split={[6, 5]}
+        left={
+          <>
+            {todayNutritionCard}
+            {mealHero}
+          </>
+        }
+        right={
+          <>
+            {scanTiles}
+            {priorityOrStarterSection}
+          </>
+        }
+      />
     </Screen>
   );
 }

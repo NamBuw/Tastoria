@@ -127,7 +127,7 @@ export default function ConfirmScan() {
   const router = useRouter();
   const qc = useQueryClient();
   const { c } = useTheme();
-  const { isDesktop: desktop } = useLayout();
+  const { isWide: desktop } = useLayout();
   const ref = useReference();
   const catalog = useCatalog();
   const lots = useLots();

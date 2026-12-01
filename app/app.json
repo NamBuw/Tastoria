@@ -3,7 +3,7 @@
     "name": "Mỹ Vị",
     "slug": "tastoria",
     "version": "0.1.6",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "tastoria",
     "userInterfaceStyle": "light",

@@ -22,7 +22,7 @@ import { radius, space, TOUCH, useLayout, useTheme } from '@/theme';
 export default function RecipeDetail() {
   const { id, plan, item } = useLocalSearchParams<{ id: string; plan?: string; item?: string }>();
   const { c } = useTheme();
-  const { isDesktop } = useLayout();
+  const { isWide: isDesktop } = useLayout();
   const { user } = useSession();
   const qc = useQueryClient();
   const nav = useNavigation();

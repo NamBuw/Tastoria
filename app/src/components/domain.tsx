@@ -1,10 +1,11 @@
 import { Image } from 'expo-image';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import type { Schemas } from '@/api/client';
-import { font, radius, space, TOUCH, useTheme } from '@/theme';
+import { font, radius, space, TOUCH, useTheme, useUiScale } from '@/theme';
 
+import { SVG_HIDDEN } from './a11y';
 import { recipePhotoFor } from './Brand';
 import { T } from './ui';
 
@@ -304,11 +305,10 @@ export type IconName =
   | 'chevron-down'
   | 'chevron-up';
 
-/** Hide decorative SVG from assistive tech; the native-only props are not valid DOM attributes on web. */
-export const SVG_HIDDEN =
-  Platform.OS === 'web' ? ({ 'aria-hidden': true } as object) : { accessibilityElementsHidden: true, importantForAccessibility: 'no' as const };
+export { SVG_HIDDEN };
 
-export function Icon({ name, color, size: s = 24 }: { name: IconName; color: string; size?: number }) {
+export function Icon({ name, color, size: base = 24 }: { name: IconName; color: string; size?: number }) {
+  const s = Math.round(base * useUiScale());
   const p = { stroke: color, strokeWidth: 1.8, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
     <Svg width={s} height={s} viewBox="0 0 24 24" {...SVG_HIDDEN}>
