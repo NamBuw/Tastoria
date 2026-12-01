@@ -18,10 +18,10 @@ import {
   Field,
   HairlineSegmented,
   Notice,
+  PillTabs,
   ReceiptCheckRow,
   Row,
   Screen,
-  Segmented,
   T,
   UnderlineTabs,
 } from '@/components/ui';
@@ -48,7 +48,7 @@ import {
 } from '@/lib/mealLog';
 import { goTab } from '@/lib/nav';
 import { useHasConsent, useProfile } from '@/lib/queries';
-import { radius, space, useLayout, useTheme } from '@/theme';
+import { radius, space, useTheme } from '@/theme';
 
 type ScanSection = 'ingredients' | 'calorie' | 'barcode';
 type Portion = Schemas['MealCalorieEstimateOut']['portion'];
@@ -124,7 +124,6 @@ function resolveBarcodeActiveNutrition(
 /** Quét (UC12 + UC22): Quét nguyên liệu tủ lạnh, Nhận diện & đo calo món ăn, và Quét mã vạch. */
 export default function Scan() {
   const { c } = useTheme();
-  const { isDesktop } = useLayout();
   const { user } = useSession();
   const qc = useQueryClient();
   const profile = useProfile();
@@ -1197,21 +1196,12 @@ export default function Scan() {
                   Đã ghi {loggedCalEntry.title_vi} ({loggedCalEntry.kcal} kcal, bữa {MEAL_SLOT_LABEL[loggedCalEntry.meal_slot]}) vào Nhật ký hôm nay.
                 </T>
                 <Row gap={space.xs}>
-                  <Button label="Xem Nhật ký" kind="secondary" compact onPress={() => goTab('/nhat-ky')} />
+                  <Button label="Xem Nhật ký" kind="secondary" compact onPress={() => goTab({ pathname: '/ho-so', params: { tab: 'nhat-ky' } })} />
                   <Button label="Hoàn tác" kind="ghost" compact onPress={() => void undoCalorieLog()} />
                 </Row>
               </View>
             ) : null}
           </View>
-        </Card>
-      ) : isDesktop && !calErr ? (
-        <Card style={{ padding: space.xl, gap: space.sm, backgroundColor: c.surfaceAlt }}>
-          <T v="h2" accessibilityRole="header">
-            Chụp bữa ăn hoặc chọn món
-          </T>
-          <T tone="muted">
-            Chụp bữa ăn hoặc chọn nhanh một món ở cột bên trái để xem dinh dưỡng bữa ăn, chỉnh suất Nhỏ, Vừa, Lớn, thêm gia vị kèm rồi lưu vào Nhật ký.
-          </T>
         </Card>
       ) : null}
 
@@ -1224,35 +1214,18 @@ export default function Scan() {
   );
 
   return (
-    <Screen
-      testID="screen-scan"
-      variant={section === 'calorie' && isDesktop ? 'workspace' : 'focused'}
-      footer={
-        section === 'ingredients' ? (
-          <Button label="Gửi ảnh để nhận diện" testID="scan-send" onPress={send} loading={busy} disabled={!images.length} />
-        ) : undefined
-      }>
-      <View style={{ gap: 2 }}>
-        <T v="huge" accessibilityRole="header">
-          {section === 'ingredients' ? 'Quét nguyên liệu' : section === 'calorie' ? 'Tính calo bữa ăn' : 'Quét mã vạch'}
-        </T>
-        <T tone="muted">
-          {section === 'ingredients'
-            ? mode === 'fridge'
-              ? 'Mở cửa tủ lạnh, chụp đủ sáng từng ngăn để rà soát xem món nào còn hay đã hết (tối đa 2 ảnh).'
-              : 'Chụp đồ vừa mua hoặc từng món riêng lẻ — chỉ thêm mới, không đánh dấu "chưa thấy" lên đồ sẵn có trong tủ.'
-            : section === 'calorie'
-              ? 'Chụp đĩa cơm, tô phở hoặc chọn món quen để xem calo và ghi nhanh vào Nhật ký.'
-              : 'Chụp ảnh mã vạch hoặc nhập dãy số trên bao bì mì gói, sữa, bánh kẹo để xem calo.'}
-        </T>
-      </View>
+    <Screen testID="screen-scan">
+      <T v="huge" accessibilityRole="header">
+        Quét &amp; Ghi
+      </T>
 
-      <UnderlineTabs
+      <PillTabs
+        tone="accent"
         label="Chế độ quét"
         options={[
-          ['ingredients', 'Nguyên liệu'],
-          ['calorie', 'Món ăn & Calo'],
-          ['barcode', 'Mã vạch'],
+          ['ingredients', 'Nguyên liệu', 'scan-section-ingredients'],
+          ['calorie', 'Món ăn & Calo', 'scan-section-calorie'],
+          ['barcode', 'Mã vạch', 'scan-section-barcode'],
         ]}
         value={section}
         onChange={setSection}
@@ -1260,14 +1233,20 @@ export default function Scan() {
 
       {section === 'ingredients' ? (
         <>
-          <Segmented
+          <UnderlineTabs
+            label="Cách quét nguyên liệu"
             options={[
-              ['haul', 'Thêm đồ mới / đồ lẻ'],
-              ['fridge', 'Kiểm kê toàn tủ lạnh'],
+              ['haul', 'Thêm đồ mới / đồ lẻ', 'scan-mode-haul'],
+              ['fridge', 'Kiểm kê toàn tủ lạnh', 'scan-mode-fridge'],
             ]}
             value={mode}
             onChange={setMode}
           />
+          {mode === 'fridge' ? (
+            <T v="small" tone="muted" style={{ marginTop: -space.md }}>
+              Mở cửa tủ lạnh, chụp đủ sáng từng ngăn để rà soát món nào còn hay đã hết (tối đa 2 ảnh).
+            </T>
+          ) : null}
 
           {images.length > 0 ? (
             <Row gap={space.md}>
@@ -1289,20 +1268,21 @@ export default function Scan() {
               ))}
             </Row>
           ) : (
-            <Card style={{ backgroundColor: c.surface, padding: space.xl, gap: space.md }}>
-              <View
-                style={{
-                  width: 52,
-                  height: 52,
-                  borderRadius: radius.md,
-                  backgroundColor: c.accentSoft,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}>
-                <Icon name="camera" size={24} color={c.accent} />
-              </View>
-              <View style={{ gap: 4 }}>
-                <T v="title">Mẹo chụp ảnh nhận diện chính xác</T>
+            <Card
+              style={{
+                backgroundColor: c.surfaceCard,
+                borderStyle: 'dashed',
+                borderWidth: 1.5,
+                borderColor: c.borderDashed,
+                padding: space.xl,
+                gap: space.md,
+                alignItems: 'center',
+              }}>
+              <Icon name="camera" size={30} color={c.accent} />
+              <View style={{ gap: space.sm, alignSelf: 'stretch' }}>
+                <T v="title" style={{ textAlign: 'center' }}>
+                  Mẹo chụp ảnh nhận diện chính xác
+                </T>
                 <T tone="muted">
                   1. Đặt thực phẩm rõ mặt trước, hạn chế túi nilon mờ đục.{'\n'}
                   2. Giữ máy ảnh song song với ngăn tủ hoặc mặt bàn.{'\n'}
@@ -1313,16 +1293,17 @@ export default function Scan() {
           )}
 
           {images.length < 2 ? (
-            <View style={{ gap: space.sm }}>
+            <Row gap={space.sm} style={{ flexWrap: 'nowrap' }}>
+              <Button label="Chụp ảnh" onPress={() => add(true)} disabled={busy} testID="scan-camera" style={{ flex: 1, minHeight: 52 }} />
               <Button
-                label="Chụp ảnh"
-                icon={<Icon name="camera" color={busy ? c.muted : c.onAccent} />}
-                onPress={() => add(true)}
+                label="Chọn ảnh có sẵn"
+                kind="secondary"
+                onPress={() => add(false)}
                 disabled={busy}
-                testID="scan-camera"
+                testID="scan-library"
+                style={{ flex: 1, minHeight: 52 }}
               />
-              <Button label="Chọn ảnh có sẵn" kind="secondary" onPress={() => add(false)} disabled={busy} testID="scan-library" />
-            </View>
+            </Row>
           ) : null}
 
           {photoConsent ? (
@@ -1342,22 +1323,21 @@ export default function Scan() {
           ) : err ? (
             <ErrorBox message={errorText(err)} />
           ) : null}
+          <Button
+            label="Gửi ảnh để nhận diện"
+            testID="scan-send"
+            onPress={send}
+            loading={busy}
+            disabled={!images.length}
+            style={{ minHeight: 52 }}
+          />
         </>
       ) : null}
 
       {section === 'calorie' ? (
         <View style={{ gap: space.md }} testID="scan-calorie-panel">
-          {isDesktop ? (
-            <View style={{ flexDirection: 'row', gap: space.xl, alignItems: 'flex-start' }}>
-              <View style={{ flex: 5, minWidth: 0 }}>{calorieInputCol}</View>
-              <View style={{ flex: 7, minWidth: 0 }}>{calorieResultCol}</View>
-            </View>
-          ) : (
-            <>
-              {calorieInputCol}
-              {calorieResultCol}
-            </>
-          )}
+          {calorieInputCol}
+          {calorieResultCol}
         </View>
       ) : null}
 
@@ -1539,7 +1519,7 @@ export default function Scan() {
                       Đã ghi {loggedBcEntry.title_vi} ({loggedBcEntry.kcal} kcal, bữa {MEAL_SLOT_LABEL[loggedBcEntry.meal_slot]}) vào Nhật ký hôm nay.
                     </T>
                     <Row gap={space.xs}>
-                      <Button label="Xem Nhật ký" kind="secondary" compact onPress={() => goTab('/nhat-ky')} />
+                      <Button label="Xem Nhật ký" kind="secondary" compact onPress={() => goTab({ pathname: '/ho-so', params: { tab: 'nhat-ky' } })} />
                       <Button label="Hoàn tác" kind="ghost" compact onPress={() => void undoBarcodeLog()} />
                     </Row>
                   </View>

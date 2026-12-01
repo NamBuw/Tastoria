@@ -29,12 +29,21 @@ const WD = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
 /** Nhật ký ăn uống (UC22): theo dõi calo/ngày, món đã ghi, và lịch sử nấu ăn. */
 export default function Journal() {
+  return (
+    <Screen testID="screen-journal">
+      <JournalBody />
+    </Screen>
+  );
+}
+
+/** Week of meals, macros and cooked trays. `embedded` drops the page title for the Hồ sơ tab. */
+export function JournalBody({ embedded = false }: { embedded?: boolean }) {
   const { c } = useTheme();
   const { status, user } = useSession();
   const qc = useQueryClient();
   const router = useRouter();
   const nav = useNavigation() as { addListener?: (ev: string, cb: () => void) => () => void };
-  const { isDesktop, isMobile } = useLayout();
+  const { isMobile } = useLayout();
   const [offset, setOffset] = useState(0);
   const [nowTs, setNowTs] = useState(() => Date.now());
   const week = isoWeekKey(new Date(nowTs + offset * 7 * 86400000));
@@ -646,12 +655,14 @@ export default function Journal() {
   ) : null;
 
   return (
-    <Screen testID="screen-journal">
-      <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }} gap={space.sm}>
+    <>
+      <Row style={{ justifyContent: 'space-between', alignItems: embedded ? 'center' : 'flex-start', flexWrap: 'nowrap' }} gap={space.md}>
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-          <T v="huge" accessibilityRole="header">
-            Nhật ký ăn uống
-          </T>
+          {embedded ? null : (
+            <T v="huge" accessibilityRole="header">
+              Nhật ký ăn uống
+            </T>
+          )}
           <T tone="muted">Theo dõi calo, tinh bột · đạm · béo từng ngày trong tuần.</T>
         </View>
         <Button
@@ -724,18 +735,11 @@ export default function Journal() {
       {q.error ? <ErrorBox message={errorText(q.error)} onRetry={() => q.refetch()} /> : null}
 
       {showContent ? (
-        isDesktop ? (
-          <View style={{ flexDirection: 'row', gap: space.xl, alignItems: 'flex-start' }}>
-            <View style={{ flex: 7, minWidth: 0 }}>{leftCol}</View>
-            <View style={{ flex: 5, minWidth: 0 }}>{rightCol}</View>
-          </View>
-        ) : (
-          <>
-            {leftCol}
-            {rightCol}
-          </>
-        )
+        <>
+          {leftCol}
+          {rightCol}
+        </>
       ) : null}
-    </Screen>
+    </>
   );
 }

@@ -1,10 +1,25 @@
 /**
  * "Mỹ Vị" — Warm, clean, high-contrast everyday Vietnamese kitchen palette.
- * Warm off-white canvas (#FAF8F5), crisp white cards (#FFFFFF), espresso ink (#1C1917),
- * warm terracotta accent (#B53827), and fresh herb green (#23633A).
+ * Sand canvas (#EFE5D8), cream cards (#FBF8F1), espresso ink (#1C1917), plum app bar (#7A1E2B),
+ * espresso navigation (#3B2A20), warm terracotta accent (#B53827), and fresh herb green (#23633A).
  */
 export type Palette = {
   bg: string;
+  /** App bar (top band on tab screens). */
+  brand: string;
+  onBrand: string;
+  /** Coral dot after the "Mỹ Vị" wordmark on dark grounds. */
+  brandDot: string;
+  /** Active tab / segment fill. */
+  espresso: string;
+  onEspresso: string;
+  /** Avatar and secondary warm-brown ink. */
+  beige: string;
+  /** Auth screen backdrop gradient (top → bottom). */
+  authTop: string;
+  authBottom: string;
+  /** Text input outline on auth cards. */
+  inputLine: string;
   surface: string;
   surfaceCard: string;
   surfaceAlt: string;
@@ -52,14 +67,23 @@ export type Palette = {
 };
 
 export const light: Palette = {
-  bg: '#FAF8F5',
-  surface: '#FFFFFF',
-  surfaceCard: '#FFFFFF',
-  surfaceAlt: '#F3EFE9',
+  bg: '#EFE5D8',
+  brand: '#7A1E2B',
+  onBrand: '#FFFFFF',
+  brandDot: '#F9A18B',
+  espresso: '#3B2A20',
+  onEspresso: '#FFFFFF',
+  beige: '#86694A',
+  authTop: '#EADBC8',
+  authBottom: '#E2CCB4',
+  inputLine: '#CBC3B6',
+  surface: '#FBF8F1',
+  surfaceCard: '#FBF8F1',
+  surfaceAlt: '#EAE0D0',
   text: '#1C1917',
   muted: '#57534E',
   border: '#8A8178',
-  hairline: '#E7E2DA',
+  hairline: '#E0D4C2',
   borderDashed: '#9B9289',
   accent: '#B53827',
   onAccent: '#FFFFFF',

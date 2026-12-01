@@ -1,10 +1,11 @@
 import { Image } from 'expo-image';
 import { type ReactNode } from 'react';
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
 
 import { font, radius, size as typeSize, space, useTheme } from '@/theme';
 
+import { SVG_HIDDEN } from './domain';
 import { T } from './ui';
 
 export const SLOGAN = 'Cơm nhà mỗi ngày';
@@ -26,6 +27,18 @@ export function PaperBackground({
     <View testID={testID} style={[{ flex: 1, backgroundColor: c.bg }, style]}>
       {children}
     </View>
+  );
+}
+
+/** "Mỹ Vị." on a dark ground (app bar, auth hero): serif, white, coral full stop. */
+export function BrandWordmark({ size: fs = 30, color }: { size?: number; color?: string }) {
+  const { c } = useTheme();
+  return (
+    <Text
+      accessibilityLabel="Mỹ Vị"
+      style={{ fontFamily: font.displaySemibold, fontSize: fs, lineHeight: Math.round(fs * 1.25), letterSpacing: -0.4, color: color ?? c.onBrand }}>
+      Mỹ Vị<Text style={{ color: c.brandDot }}>.</Text>
+    </Text>
   );
 }
 
@@ -283,7 +296,7 @@ export function StarAniseMark({ size: s = 16, color }: { size?: number; color?: 
   const cx = 12;
   const cy = 12;
   return (
-    <Svg width={s} height={s} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no">
+    <Svg width={s} height={s} viewBox="0 0 24 24" {...SVG_HIDDEN}>
       <G stroke={strokeColor} strokeWidth={1.35} fill="none" strokeLinecap="round" strokeLinejoin="round">
         {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
           <Path
@@ -310,7 +323,7 @@ function DividerRuleSide({ borderColor, hairlineColor }: { borderColor: string; 
 
 function DividerFretTick({ color }: { color: string }) {
   return (
-    <Svg width={12} height={10} viewBox="0 0 12 10" accessibilityElementsHidden importantForAccessibility="no">
+    <Svg width={12} height={10} viewBox="0 0 12 10" {...SVG_HIDDEN}>
       <Path d="M1 2h9v6H5V5h2" stroke={color} strokeWidth={1.1} fill="none" strokeLinecap="square" />
     </Svg>
   );

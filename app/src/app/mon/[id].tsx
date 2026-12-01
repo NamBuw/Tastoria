@@ -384,7 +384,7 @@ export default function RecipeDetail() {
               Đã ghi {loggedEntry.title_vi} ({loggedEntry.kcal} kcal, bữa {MEAL_SLOT_LABEL[loggedEntry.meal_slot]}) vào Nhật ký.
             </T>
             <Row gap={space.xs}>
-              <Button label="Xem Nhật ký" kind="secondary" compact onPress={() => goTab('/nhat-ky')} />
+              <Button label="Xem Nhật ký" kind="secondary" compact onPress={() => goTab({ pathname: '/ho-so', params: { tab: 'nhat-ky' } })} />
               <Button
                 label="Hoàn tác"
                 kind="ghost"

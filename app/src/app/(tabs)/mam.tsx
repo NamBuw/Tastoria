@@ -13,7 +13,7 @@ import { BroadsheetLedgerFrame, Button, Card, Chip, Empty, ErrorBox, Loading, No
 import { useIdempotencyKey } from '@/lib/idempotency';
 import { addQuickMealLog, defaultMealSlot } from '@/lib/mealLog';
 import { currentMeal, MEAL_LABEL, qk, useLatestPlan, useLots, useReference, useSettings } from '@/lib/queries';
-import { font, radius, space, useLayout, useTheme } from '@/theme';
+import { font, radius, space, useTheme } from '@/theme';
 
 type Plan = Schemas['MealPlan'];
 type Item = Schemas['MealPlanItem'];
@@ -528,7 +528,6 @@ function ShoppingRow({
 
 function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
   const { c } = useTheme();
-  const { isDesktop } = useLayout();
   const router = useRouter();
   const qc = useQueryClient();
   const [dish, setDish] = useState<Item | null>(null);
@@ -638,13 +637,6 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
       />
       <Button label="Đổi mâm khác" kind="secondary" onPress={onNew} testID="new-plan" />
     </>
-  );
-
-  const traySummaryCol = (
-    <View style={{ gap: space.lg }}>
-      {kcalPanel}
-      {actionGroup}
-    </View>
   );
 
   const slotColumn = (
@@ -836,18 +828,9 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
         </T>
       </View>
 
-      {isDesktop ? (
-        <View style={{ flexDirection: 'row', gap: space.xl, alignItems: 'flex-start' }}>
-          <View style={{ flex: 5, minWidth: 0 }}>{traySummaryCol}</View>
-          <View style={{ flex: 7, minWidth: 0 }}>{slotColumn}</View>
-        </View>
-      ) : (
-        <>
-          {slotColumn}
-          {kcalPanel}
-          {actionGroup}
-        </>
-      )}
+      {slotColumn}
+      {kcalPanel}
+      {actionGroup}
 
       <Sheet
         visible={!!dish}

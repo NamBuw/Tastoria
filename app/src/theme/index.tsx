@@ -35,8 +35,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       meta.name = 'theme-color';
       document.head.appendChild(meta);
     }
-    meta.content = c.bg;
-  }, [c.bg]);
+    meta.content = c.brand;
+  }, [c.bg, c.brand]);
 
   const value = useMemo<Theme>(() => ({ c, scheme }), [c]);
   return <ThemeCtx.Provider value={value}>{children}</ThemeCtx.Provider>;

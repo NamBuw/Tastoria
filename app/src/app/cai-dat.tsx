@@ -6,7 +6,7 @@ import { Platform, Pressable, View } from 'react-native';
 import { api, API_URL, ApiError, call, refreshSession, setSession, type Schemas } from '@/api/client';
 import { errorText, fieldErrors } from '@/api/errors';
 import { useSession } from '@/auth/session';
-import { maskEmail } from '@/components/AppShell';
+import { maskEmail } from '@/components/AppNav';
 import { Icon } from '@/components/domain';
 import { PolicyCard } from '@/components/PolicyCard';
 import {
@@ -26,11 +26,23 @@ import { radius, space, TOUCH, useTheme } from '@/theme';
 
 /** Cài đặt (UC03, UC05–UC08, UC10, UC11). */
 export default function Settings() {
+  return (
+    <Screen testID="screen-settings">
+      <SettingsBody />
+    </Screen>
+  );
+}
+
+/**
+ * Grouped, collapsible settings. `embedded` drops the page title (the Hồ sơ tab shows its own
+ * profile header); `openKey` opens one group on first render, e.g. "profile" from the Sửa button.
+ */
+export function SettingsBody({ embedded = false, openKey = null }: { embedded?: boolean; openKey?: string | null }) {
   const { user, signOut } = useSession();
   const { c } = useTheme();
   const qc = useQueryClient();
   const router = useRouter();
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(openKey);
   const isStaff = user?.role === 'admin' || user?.role === 'ml_operator';
   const cachedProfile = qc.getQueryData<Schemas['Profile']>(qk.profile);
   const cachedSettings = qc.getQueryData<Schemas['UserSettings']>(qk.settings);
@@ -86,13 +98,15 @@ export default function Settings() {
   };
 
   return (
-    <Screen testID="screen-settings" variant="focused">
-      <View style={{ gap: 4 }}>
-        <T v="h1" accessibilityRole="header">
-          Cài đặt
-        </T>
-        <T tone="muted">Tài khoản: {user?.email ? maskEmail(user.email) : ''}</T>
-      </View>
+    <>
+      {embedded ? null : (
+        <View style={{ gap: 4 }}>
+          <T v="h1" accessibilityRole="header">
+            Cài đặt
+          </T>
+          <T tone="muted">Tài khoản: {user?.email ? maskEmail(user.email) : ''}</T>
+        </View>
+      )}
 
       {isStaff ? (
         <Card style={{ borderColor: c.info, backgroundColor: c.infoSoft, gap: space.sm }}>
@@ -131,7 +145,7 @@ export default function Settings() {
       <Button label="Làm khảo sát khẩu vị món ăn" kind="secondary" onPress={() => router.push('/khao-sat')} />
       <Button label="Đăng xuất" kind="secondary" testID="sign-out" onPress={() => signOut(false)} />
       <Button label="Đăng xuất mọi thiết bị" kind="ghost" onPress={() => signOut(true)} />
-    </Screen>
+    </>
   );
 }
 
@@ -176,13 +190,13 @@ function Group({
           <T v="title" tone={danger ? 'danger' : 'text'}>
             {title}
           </T>
-          {summary && !isOpen ? (
+          {summary ? (
             <T v="small" tone="muted" numberOfLines={1}>
               {summary}
             </T>
           ) : null}
         </View>
-        <Icon name={isOpen ? 'minus' : 'plus'} size={20} color={danger ? c.danger : c.accent} />
+        <Icon name={isOpen ? 'chevron-up' : 'chevron-down'} size={20} color={c.muted} />
       </Pressable>
       {isOpen ? <View style={{ paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.md }}>{children}</View> : null}
     </View>

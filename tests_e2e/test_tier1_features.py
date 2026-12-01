@@ -1247,27 +1247,20 @@ def test_T1_UI_04_app_web_login_httponly_cookie_and_navigation(
     assert refresh_cookies, "Expected HttpOnly tastoria_refresh cookie after web login"
     assert refresh_cookies[0]["httpOnly"] is True
 
-    # Verify 5-item streamlined sidebar + utility items & retired kham-pha sidebar entry
-    page.get_by_test_id("desktop-sidebar-rail").wait_for(state="visible", timeout=15000)
+    # Verify the plum app bar and the floating 5-tab rail (Hôm nay · Nấu ăn · Quét · Tủ lạnh · Hồ sơ)
+    page.get_by_test_id("app-top-bar").wait_for(state="visible", timeout=15000)
+    page.get_by_test_id("nav-rail").wait_for(state="visible", timeout=15000)
     bep_text = page.locator("body").inner_text()
     assert "Mỹ Vị" in bep_text
     assert_no_brand_leak(bep_text, context="T1_UI_04:/bep")
     assert_no_ai_separators(bep_text, context="T1_UI_04:/bep")
 
-    for nav_tid in (
-        "sidebar-nav-bep",
-        "sidebar-nav-quet",
-        "sidebar-nav-mam",
-        "sidebar-nav-kho",
-        "sidebar-nav-nhat-ky",
-        "sidebar-nav-di-cho",
-        "sidebar-nav-cai-dat",
-    ):
-        assert page.get_by_test_id(nav_tid).is_visible(), f"Expected sidebar nav {nav_tid} visible"
-    assert page.get_by_test_id("sidebar-nav-kham-pha").count() == 0, "Retired sidebar-nav-kham-pha must not render"
+    for nav_tid in ("nav-bep", "nav-mam", "nav-quet", "nav-kho", "nav-ho-so"):
+        assert page.get_by_test_id(nav_tid).is_visible(), f"Expected rail tab {nav_tid} visible"
+    assert page.get_by_test_id("nav-nhat-ky").count() == 0, "Nhật ký lives inside the Hồ sơ tab, not the rail"
 
-    # Navigate /bep -> home-open-explore-desktop -> /kham-pha -> explore-recipe-card -> /mon/[id]
-    explore_btn = page.get_by_test_id("home-open-explore-desktop")
+    # Navigate /bep -> top-search -> /kham-pha -> explore-recipe-card -> /mon/[id]
+    explore_btn = page.get_by_test_id("top-search")
     explore_btn.wait_for(state="visible", timeout=15000)
     explore_btn.click()
     page.get_by_test_id("screen-explore").wait_for(state="visible", timeout=15000)

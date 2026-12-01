@@ -8,12 +8,14 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ApiError } from '@/api/client';
 import { SessionProvider, useSession } from '@/auth/session';
-import { AppShell } from '@/components/AppShell';
 import { PaperBackground } from '@/components/Brand';
 import { startOutbox } from '@/lib/outbox';
 import { font, ThemeProvider, useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => { });
+
+/** Header-less pages on the sand canvas: dark status bar text. Everything else sits under the plum bar or a photo. */
+const LIGHT_PAGES = new Set(['onboarding', 'quen-mat-khau']);
 
 /** Routes reachable without an account. */
 const PUBLIC = new Set(['dang-nhap', 'dang-ky', 'quen-mat-khau', 'dat-lai-mat-khau', 'xac-minh-email', 'khao-sat']);
@@ -95,35 +97,37 @@ function Shell() {
 
   return (
     <PaperBackground testID="app-root">
-      <StatusBar style="dark" />
+      <StatusBar style={LIGHT_PAGES.has(first) ? 'dark' : 'light'} />
       <NavThemeProvider value={navTheme}>
-        <AppShell>
-          <Stack
-            screenOptions={{
-              headerStyle: { backgroundColor: c.surface },
-              headerTintColor: c.accent,
-              headerTitleStyle: { fontFamily: font.semibold, color: c.text },
-              headerShadowVisible: false,
-              contentStyle: { backgroundColor: 'transparent' },
-              headerBackTitle: 'Quay lại',
-            }}>
-            <Stack.Screen name="index" options={{ headerShown: false }} />
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-            <Stack.Screen name="onboarding" options={{ headerShown: false }} />
-            <Stack.Screen name="quet/index" options={{ title: '', headerBackTitle: 'Quay lại' }} />
-            <Stack.Screen name="quet/[id]" options={{ title: '', headerBackTitle: 'Quay lại' }} />
-            <Stack.Screen name="nau/[id]" options={{ title: '', headerBackTitle: 'Quay lại' }} />
-            <Stack.Screen name="nau-xong/[id]" options={{ title: 'Nấu xong' }} />
-            <Stack.Screen name="mon/[id]" options={{ title: 'Món' }} />
-            <Stack.Screen name="kham-pha" options={{ title: '', headerBackTitle: 'Quay lại' }} />
-            <Stack.Screen name="quan-tri" options={{ title: 'Quản trị hệ thống' }} />
-            <Stack.Screen name="cai-dat" options={{ title: 'Cài đặt' }} />
-            <Stack.Screen name="khao-sat" options={{ title: 'Khảo sát gu món ăn' }} />
-            <Stack.Screen name="dat-lai-mat-khau" options={{ title: 'Đặt lại mật khẩu' }} />
-            <Stack.Screen name="xac-minh-email" options={{ title: 'Xác minh email' }} />
-          </Stack>
-        </AppShell>
+        <Stack
+          screenOptions={{
+            // One fixed plum bar on every screen: never transparent, never collapsing while content scrolls.
+            headerStyle: { backgroundColor: c.brand },
+            headerTintColor: c.onBrand,
+            headerTitleStyle: { fontFamily: font.semibold, color: c.onBrand },
+            headerShadowVisible: false,
+            headerTransparent: false,
+            headerLargeTitle: false,
+            headerBlurEffect: undefined,
+            contentStyle: { backgroundColor: 'transparent' },
+            headerBackTitle: 'Quay lại',
+          }}>
+          <Stack.Screen name="index" options={{ headerShown: false }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+          <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+          <Stack.Screen name="quet/index" options={{ title: '', headerBackTitle: 'Quay lại' }} />
+          <Stack.Screen name="quet/[id]" options={{ title: '', headerBackTitle: 'Quay lại' }} />
+          <Stack.Screen name="nau/[id]" options={{ title: '', headerBackTitle: 'Quay lại' }} />
+          <Stack.Screen name="nau-xong/[id]" options={{ title: 'Nấu xong' }} />
+          <Stack.Screen name="mon/[id]" options={{ title: 'Món' }} />
+          <Stack.Screen name="kham-pha" options={{ title: '', headerBackTitle: 'Quay lại' }} />
+          <Stack.Screen name="quan-tri" options={{ title: 'Quản trị hệ thống' }} />
+          <Stack.Screen name="cai-dat" options={{ title: 'Cài đặt' }} />
+          <Stack.Screen name="khao-sat" options={{ title: 'Khảo sát gu món ăn' }} />
+          <Stack.Screen name="dat-lai-mat-khau" options={{ title: 'Đặt lại mật khẩu' }} />
+          <Stack.Screen name="xac-minh-email" options={{ title: 'Xác minh email' }} />
+        </Stack>
       </NavThemeProvider>
     </PaperBackground>
   );

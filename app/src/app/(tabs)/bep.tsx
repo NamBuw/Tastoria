@@ -16,7 +16,7 @@ import { isoWeekKey, localDateString, useQuickMealLogs } from '@/lib/mealLog';
 import { getProgress } from '@/lib/onboarding';
 import { formatFriendlyQty, groupLotsByIngredient } from '@/lib/pantryDisplay';
 import { currentMeal, MEAL_LABEL, qk, useLatestPlan, useLots, useProfile } from '@/lib/queries';
-import { font, radius, space, TOUCH, useLayout, useTheme } from '@/theme';
+import { font, radius, space, useLayout, useTheme } from '@/theme';
 
 const SLOT_ORDER = { man: 0, rau: 1, canh: 2 } as const;
 
@@ -27,7 +27,7 @@ export default function Home() {
   const qc = useQueryClient();
   const nav = useNavigation() as { addListener?: (ev: string, cb: () => void) => () => void };
   const { c } = useTheme();
-  const { isDesktop, isMobile, isTinyPhone } = useLayout();
+  const { isTinyPhone } = useLayout();
   const { user, status } = useSession();
   const catalog = useCatalog();
   const profile = useProfile();
@@ -75,10 +75,10 @@ export default function Home() {
     () => groupedLots.filter((g) => ['dung_ngay', 'dung_som', 'kiem_tra'].includes(g.freshness_label)),
     [groupedLots],
   );
-  const isStaff = user?.role === 'admin' || user?.role === 'ml_operator';
   const active = plan.data ? plan.data.items.filter((i) => i.status === 'active') : [];
   const ordered = [...active].sort((a, b) => SLOT_ORDER[a.slot] - SLOT_ORDER[b.slot]);
-  const dateLine = `${['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'][today.getDay()]}, ${today.getDate()} tháng ${today.getMonth() + 1}`;
+  const pad2 = (n: number) => String(n).padStart(2, '0');
+  const dateLine = `${['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'][today.getDay()]}, ${pad2(today.getDate())}/${pad2(today.getMonth() + 1)}`;
 
   // Compute live kcal eaten today cleanly (deduplicated against server journal)
   const todayStr = localDateString(today);
@@ -151,6 +151,15 @@ export default function Home() {
           Chưa đặt mục tiêu calo/ngày — cài đặt bất cứ lúc nào nếu bạn muốn theo dõi cân nặng.
         </T>
       )}
+      <Pressable
+        accessibilityRole="link"
+        testID="home-open-journal"
+        onPress={() => router.push({ pathname: '/ho-so', params: { tab: 'nhat-ky' } })}
+        style={({ pressed }) => ({ alignSelf: 'flex-start', minHeight: 36, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+        <T v="label" tone="accent">
+          Xem nhật ký ăn uống →
+        </T>
+      </Pressable>
     </Card>
   );
 
@@ -337,45 +346,6 @@ export default function Home() {
         </Card>
       ) : null}
       {soon.length ? (
-        isDesktop ? (
-          <View style={{ gap: space.md }}>
-            {Array.from({ length: Math.ceil(soon.slice(0, 6).length / 2) }, (_, rowIdx) => {
-              const pair = soon.slice(0, 6).slice(rowIdx * 2, rowIdx * 2 + 2);
-              return (
-                <View key={`soon-row-${rowIdx}`} style={{ flexDirection: 'row', gap: space.md }}>
-                  {pair.map((g) => (
-                    <Pressable
-                      key={g.ingredient_id}
-                      accessibilityRole="button"
-                      onPress={() => router.push('/kho')}
-                      style={{
-                        backgroundColor: c.surface,
-                        borderColor: c.hairline,
-                        borderWidth: 1,
-                        borderRadius: radius.md,
-                        padding: space.md,
-                        flex: 1,
-                        flexBasis: 0,
-                        minWidth: 0,
-                        gap: 8,
-                      }}>
-                      <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-                        <T v="title" numberOfLines={1} style={{ flexShrink: 1 }}>
-                          {g.ingredient_name_vi}
-                        </T>
-                        <T v="small" tone="muted" tabular>
-                          {formatFriendlyQty(g.balance_g_min, g.balance_g_max, catalog.ingredients.get(g.ingredient_id))}
-                        </T>
-                      </Row>
-                      <FreshBadge value={g.freshness_label} small />
-                    </Pressable>
-                  ))}
-                  {pair.length === 1 ? <View style={{ flex: 1, flexBasis: 0, minWidth: 0 }} pointerEvents="none" /> : null}
-                </View>
-              );
-            })}
-          </View>
-        ) : (
           <View style={{ gap: space.sm }}>
             {soon.slice(0, 4).map((g) => (
               <Pressable
@@ -405,125 +375,24 @@ export default function Home() {
               </Pressable>
             ))}
           </View>
-        )
       ) : null}
     </Section>
   );
 
-  const exploreShortcut = (
-    <Card style={{ gap: space.md }}>
-      <View style={{ gap: 4 }}>
-        <T v="title">Kho công thức cơm nhà</T>
-        <T v="body" tone="muted">
-          Tìm món theo nguyên liệu có sẵn, thời gian nấu 15–45 phút và dinh dưỡng từng khẩu phần.
-        </T>
-      </View>
-      <Row>
-        <Button
-          kind="secondary"
-          label="Khám phá món ăn"
-          testID="home-open-explore-desktop"
-          iconRight={<Icon name="arrow-right" size={16} color={c.text} />}
-          onPress={() => router.push('/kham-pha' as Href)}
-        />
-      </Row>
-    </Card>
-  );
-
   return (
     <Screen testID="screen-home">
-      {isMobile ? (
-        <Row style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'nowrap' }} gap={space.sm}>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <T v="small" tone="muted">{dateLine}</T>
-            <T v="h1" accessibilityRole="header">{MEAL_LABEL[meal]} hôm nay</T>
-          </View>
-          <Row gap={space.xs} style={{ flexWrap: 'nowrap' }}>
-            {isStaff ? (
-              <Button
-                kind="secondary"
-                compact
-                label="Quản trị"
-                testID="home-open-admin"
-                icon={<Icon name="shield" size={16} color={c.info} />}
-                onPress={() => router.push('/quan-tri' as Href)}
-              />
-            ) : null}
-            <Button
-              kind="secondary"
-              compact
-              label="Khám phá"
-              testID="home-open-explore"
-              icon={<Icon name="compass" size={16} color={c.accent} />}
-              onPress={() => router.push('/kham-pha' as Href)}
-            />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Cài đặt"
-              testID="open-settings"
-              onPress={() => router.push('/cai-dat')}
-              style={({ pressed }) => ({
-                width: TOUCH,
-                height: TOUCH,
-                borderRadius: radius.sm,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: pressed ? c.surfaceAlt : c.surfaceCard,
-                borderWidth: 1,
-                borderColor: c.hairline,
-              })}>
-              <Icon name="gear" color={c.text} size={20} />
-            </Pressable>
-          </Row>
-        </Row>
-      ) : null}
-
-      {isDesktop ? (
-        <View style={{ gap: space.xl }}>
-          <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
-            <View style={{ gap: 4 }}>
-              <T v="small" tone="muted">
-                {dateLine}
-              </T>
-              <T v="huge" accessibilityRole="header">
-                {MEAL_LABEL[meal]} hôm nay
-              </T>
-            </View>
-            <Row gap={space.sm}>
-              <View style={{ backgroundColor: c.surface, borderColor: c.hairline, borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: space.md, paddingVertical: 8, maxWidth: '100%', flexShrink: 1 }}>
-                <T v="small" tabular>
-                  Tủ lạnh: <T v="label" tabular>{groupedLots.length} món</T> · Sắp hỏng: <T v="label" tone="accent" tabular>{soon.length}</T>
-                </T>
-              </View>
-              <Button
-                kind="secondary"
-                label="Cài đặt"
-                testID="open-settings"
-                icon={<Icon name="gear" size={18} color={c.text} />}
-                onPress={() => router.push('/cai-dat')}
-              />
-            </Row>
-          </Row>
-          <View style={{ flexDirection: 'row', gap: space.xl, alignItems: 'flex-start' }}>
-            <View style={{ flex: 7, minWidth: 0, gap: space.xl }}>
-              {todayNutritionCard}
-              {mealHero}
-              {priorityOrStarterSection}
-            </View>
-            <View style={{ flex: 5, minWidth: 0, gap: space.xl }}>
-              {scanTiles}
-              {exploreShortcut}
-            </View>
-          </View>
-        </View>
-      ) : (
-        <>
-          {todayNutritionCard}
-          {mealHero}
-          {scanTiles}
-          {priorityOrStarterSection}
-        </>
-      )}
+      <View style={{ gap: 2 }}>
+        <T v="small" tone="muted">
+          {dateLine}
+        </T>
+        <T v="huge" accessibilityRole="header">
+          {MEAL_LABEL[meal]} hôm nay
+        </T>
+      </View>
+      {todayNutritionCard}
+      {mealHero}
+      {scanTiles}
+      {priorityOrStarterSection}
     </Screen>
   );
 }
@@ -555,7 +424,7 @@ function ActionTile({
         flex: 1,
         minWidth: 140,
         minHeight: primary ? 88 : 112,
-        borderRadius: radius.md,
+        borderRadius: radius.lg,
         padding: space.lg,
         gap: space.sm,
         justifyContent: 'space-between',
@@ -564,27 +433,27 @@ function ActionTile({
         borderColor: primary ? c.accent : c.hairline,
         transform: [{ scale: pressed ? 0.98 : 1 }],
       })}>
-      <Row gap={space.sm} style={{ flexWrap: 'nowrap' }}>
+      <View style={{ flexDirection: primary ? 'row' : 'column', alignItems: primary ? 'center' : 'flex-start', gap: primary ? space.md : space.md }}>
         <View
           style={{
-            width: 36,
-            height: 36,
-            borderRadius: radius.sm,
+            width: primary ? 44 : 36,
+            height: primary ? 44 : 36,
+            borderRadius: radius.md,
             alignItems: 'center',
             justifyContent: 'center',
             backgroundColor: primary ? c.accentDisplay : c.accentSoft,
           }}>
-          <Icon name={icon} color={primary ? c.onAccent : c.accent} size={20} />
+          <Icon name={icon} color={primary ? c.onAccent : c.accent} size={primary ? 22 : 20} />
         </View>
-        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-          <T v="title" style={{ color: fg }}>
+        <View style={{ flex: primary ? 1 : undefined, minWidth: 0, gap: primary ? 2 : space.xs }}>
+          <T v="title" style={{ color: fg, fontSize: primary ? 18 : 17 }}>
             {title}
           </T>
           <T v="small" style={{ color: fg }} tone={primary ? 'onAccent' : 'muted'}>
             {sub}
           </T>
         </View>
-      </Row>
+      </View>
     </Pressable>
   );
 }

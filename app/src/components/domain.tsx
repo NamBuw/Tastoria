@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import type { Schemas } from '@/api/client';
@@ -20,7 +20,16 @@ export const FRESH_LABEL: Record<Freshness, string> = {
   chua_ro: 'chưa rõ độ tươi',
 };
 
-/** Accessible status badge combining indicator and plain text (WCAG 1.4.1). */
+/** Short badge text, sentence case, as on the pantry and home cards. */
+const BADGE_LABEL: Record<Freshness, string> = {
+  tuoi: 'Tươi',
+  dung_som: 'Nên dùng sớm',
+  dung_ngay: 'Dùng ngay',
+  kiem_tra: 'Cần kiểm tra',
+  chua_ro: 'Chưa rõ',
+};
+
+/** Freshness pill: tinted ground, coloured text; the words carry the status (WCAG 1.4.1). */
 export function FreshBadge({
   value,
   small,
@@ -31,29 +40,20 @@ export function FreshBadge({
   testID?: string;
 }) {
   const { c } = useTheme();
-  const color = c.fresh[value];
   return (
     <View
       testID={testID}
       style={[
         styles.badge,
         {
-          backgroundColor: c.freshSoft[value],
-          paddingHorizontal: small ? 8 : 10,
-          paddingVertical: small ? 3 : 4,
+          backgroundColor: value === 'kiem_tra' || value === 'chua_ro' ? c.surfaceAlt : c.freshSoft[value],
+          paddingHorizontal: small ? 10 : 12,
+          paddingVertical: small ? 2 : 4,
         },
       ]}
       accessibilityLabel={`Độ tươi: ${FRESH_LABEL[value]}`}>
-      <View
-        style={[
-          styles.dot,
-          value === 'kiem_tra' || value === 'chua_ro'
-            ? { borderWidth: 1.5, borderColor: color, backgroundColor: 'transparent' }
-            : { backgroundColor: color },
-        ]}
-      />
-      <Text style={{ fontFamily: font.semibold, fontSize: small ? 12 : 14, lineHeight: small ? 16 : 20, color, flexShrink: 1 }}>
-        {FRESH_LABEL[value]}
+      <Text style={{ fontFamily: font.semibold, fontSize: small ? 13 : 14, lineHeight: small ? 18 : 20, color: c.fresh[value], flexShrink: 1 }}>
+        {BADGE_LABEL[value]}
       </Text>
     </View>
   );
@@ -294,12 +294,24 @@ export type IconName =
   | 'eye-off'
   | 'flame'
   | 'menu'
-  | 'alert-triangle';
+  | 'alert-triangle'
+  | 'bell'
+  | 'user'
+  | 'pot'
+  | 'mail'
+  | 'lock'
+  | 'lock-check'
+  | 'chevron-down'
+  | 'chevron-up';
+
+/** Hide decorative SVG from assistive tech; the native-only props are not valid DOM attributes on web. */
+export const SVG_HIDDEN =
+  Platform.OS === 'web' ? ({ 'aria-hidden': true } as object) : { accessibilityElementsHidden: true, importantForAccessibility: 'no' as const };
 
 export function Icon({ name, color, size: s = 24 }: { name: IconName; color: string; size?: number }) {
   const p = { stroke: color, strokeWidth: 1.8, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
-    <Svg width={s} height={s} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no">
+    <Svg width={s} height={s} viewBox="0 0 24 24" {...SVG_HIDDEN}>
       {name === 'home' && <Path {...p} d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />}
       {name === 'box' && <Path {...p} d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM4 10h16M8 6.5v1M8 13v2" />}
       {name === 'tray' && <Path {...p} d="M3 13a9 9 0 0 1 18 0M4 13h16M10 4.5a2 2 0 0 1 4 0M6 17h12" />}
@@ -323,6 +335,8 @@ export function Icon({ name, color, size: s = 24 }: { name: IconName; color: str
       {name === 'arrow-up-right' && <Path {...p} d="M7 17L17 7M9 7h8v8" />}
       {name === 'chevron-left' && <Path {...p} d="M15 6l-6 6 6 6" />}
       {name === 'chevron-right' && <Path {...p} d="M9 6l6 6-6 6" />}
+      {name === 'chevron-down' && <Path {...p} d="M6 9l6 6 6-6" />}
+      {name === 'chevron-up' && <Path {...p} d="M6 15l6-6 6 6" />}
       {name === 'compass' && <Path {...p} d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5.5-5.5 2 2-5.5z" />}
       {name === 'shield' && <Path {...p} d="M12 3l7 3v5.5c0 4.5-3 7.8-7 9.5-4-1.7-7-5-7-9.5V6z" />}
       {name === 'sliders' && <Path {...p} d="M4 7h16M4 17h16M9 4v6M15 14v6" />}
@@ -341,11 +355,18 @@ export function Icon({ name, color, size: s = 24 }: { name: IconName; color: str
       )}
       {name === 'menu' && <Path {...p} d="M4 7h16M4 12h16M4 17h16" />}
       {name === 'alert-triangle' && <Path {...p} d="M12 4L3 19h18zM12 10v4M12 16.8h.01" />}
+      {name === 'bell' && <Path {...p} d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 1.5h-15zM10 20.5a2.2 2.2 0 0 0 4 0" />}
+      {name === 'user' && <Path {...p} d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5a7.5 7.5 0 0 1 15 0" />}
+      {name === 'pot' && <Path {...p} d="M4 9.5h16M5.5 9.5v4a5 5 0 0 0 5 5h3a5 5 0 0 0 5-5v-4M3 12h2.5M18.5 12H21M12 5.5V7M10.5 5.5h3" />}
+      {name === 'mail' && <Path {...p} d="M4.5 6h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 7l8 6 8-6" />}
+      {name === 'lock' && <Path {...p} d="M7 11h10a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" />}
+      {name === 'lock-check' && (
+        <Path {...p} d="M7 11h10a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M9.8 15.4l1.6 1.6 2.9-3" />
+      )}
     </Svg>
   );
 }
 
 const styles = StyleSheet.create({
-  badge: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: radius.sm, alignSelf: 'flex-start', maxWidth: '100%', flexShrink: 1 },
-  dot: { width: 8, height: 8, borderRadius: radius.pill },
+  badge: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.pill, alignSelf: 'flex-start', maxWidth: '100%', flexShrink: 1 },
 });

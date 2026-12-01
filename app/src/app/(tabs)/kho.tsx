@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { memo, useCallback, useMemo, useState } from 'react';
-import { FlatList, Pressable, useWindowDimensions, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, View } from 'react-native';
 
 import { api, call, type Schemas } from '@/api/client';
 import { errorText } from '@/api/errors';
 import { useSession } from '@/auth/session';
-import { FreshBadge, Icon } from '@/components/domain';
+import { FreshBadge } from '@/components/domain';
 import { AddLotSheet, daysAgoIso, PurchaseDate, QuantityEditor } from '@/components/pantryForms';
 import { Button, Card, Chip, Empty, ErrorBox, Field, Loading, Notice, Row, Screen, Section, Sheet, T, UnderlineTabs } from '@/components/ui';
 import { useCatalog } from '@/lib/catalog';
@@ -109,12 +109,11 @@ const GroupCard = memo(function GroupCard({
 
 /** Tủ lạnh & Đi chợ (UC14 + UC18): nguyên liệu gộp gọn theo tên, đơn vị đời thường, và danh sách đi chợ cùng chỗ. */
 export default function Pantry() {
-  const { c } = useTheme();
   const router = useRouter();
   const { status } = useSession();
   const catalog = useCatalog();
-  const { width } = useWindowDimensions();
-  const cols = width >= 1024 ? 3 : width >= 768 ? 2 : 1;
+  // One calm list on every size: the content column is at most 680 wide (see contentColumn).
+  const cols = 1;
   const [subTab, setSubTab] = useState<'fridge' | 'shopping'>('fridge');
   const [sort, setSort] = useState<'urgency' | 'created_at'>('urgency');
   const lots = useLots(sort);
@@ -159,35 +158,25 @@ export default function Pantry() {
 
   const header = (
     <View style={{ gap: space.md, marginBottom: space.md }}>
-      <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-        <View style={{ flexShrink: 1, gap: 2 }}>
-          <T v="huge" accessibilityRole="header">
-            Tủ lạnh &amp; Đi chợ
+      <View style={{ gap: 2 }}>
+        <T v="huge" accessibilityRole="header">
+          Tủ lạnh &amp; Đi chợ
+        </T>
+        {lots.data ? (
+          <T v="small" tone="muted" tabular>
+            Đang có {filtered.length}/{grouped.length} nguyên liệu · {sort === 'urgency' ? 'sắp hỏng lên trước' : 'mới thêm trước'}
           </T>
-          {lots.data ? (
-            <T v="small" tone="muted" tabular>
-              Đang có {filtered.length}/{grouped.length} nguyên liệu · {sort === 'urgency' ? 'sắp hỏng lên trước' : 'mới thêm trước'}
-            </T>
-          ) : null}
-        </View>
-        <Row gap={space.sm}>
-          <Button
-            label="Quét ảnh"
-            kind="secondary"
-            testID="pantry-scan"
-            icon={<Icon name="camera" size={18} color={c.accent} />}
-            onPress={() => router.push({ pathname: '/quet', params: { mode: 'haul' } })}
-            style={{ paddingHorizontal: space.md }}
-          />
-          <Button
-            label="Thêm đồ"
-            kind="primary"
-            testID="pantry-add"
-            icon={<Icon name="plus" size={18} color={c.onAccent} />}
-            onPress={() => setAdding(true)}
-            style={{ paddingHorizontal: space.lg }}
-          />
-        </Row>
+        ) : null}
+      </View>
+      <Row gap={space.sm} style={{ flexWrap: 'nowrap' }}>
+        <Button
+          label="Quét ảnh"
+          kind="secondary"
+          testID="pantry-scan"
+          onPress={() => router.push({ pathname: '/quet', params: { mode: 'haul' } })}
+          style={{ flex: 1 }}
+        />
+        <Button label="Thêm đồ" kind="primary" testID="pantry-add" onPress={() => setAdding(true)} style={{ flex: 1 }} />
       </Row>
 
       <UnderlineTabs
@@ -200,8 +189,8 @@ export default function Pantry() {
         onChange={setSubTab}
       />
 
-      <Row style={{ alignItems: 'flex-end' }} gap={space.md}>
-        <View style={{ flex: 1, minWidth: 200 }}>
+      <View style={{ gap: space.md, alignItems: 'flex-start' }}>
+        <View style={{ alignSelf: 'stretch' }}>
           <Field
             label="Tìm nguyên liệu trong tủ"
             testID="pantry-search"
@@ -218,9 +207,9 @@ export default function Pantry() {
           onPress={() => setSort((s) => (s === 'urgency' ? 'created_at' : 'urgency'))}
           style={{ paddingHorizontal: space.md }}
         />
-      </Row>
+      </View>
 
-      <Row gap={space.sm}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
         {FILTERS.map((f) => (
           <Chip
             key={f.key}
@@ -230,7 +219,7 @@ export default function Pantry() {
             onPress={() => setFilter(f.key)}
           />
         ))}
-      </Row>
+      </ScrollView>
 
       {checkCount ? (
         <Notice tone="warn">

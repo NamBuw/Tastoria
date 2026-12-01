@@ -20,7 +20,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { containerMaxWidth, font, radius, size, space, TOUCH, useLayout, useTheme } from '@/theme';
+import { font, radius, size, space, TOUCH, useContentColumn, useLayout, useTheme } from '@/theme';
 
 import { Icon } from './domain';
 
@@ -86,40 +86,35 @@ export function Screen({
   footer,
   testID,
   scrollKey,
-  variant = 'workspace',
 }: {
   children: ReactNode;
   scroll?: boolean;
   footer?: ReactNode;
   testID?: string;
   scrollKey?: string;
+  /** Kept for call sites; every screen now uses the same column (max 680 on tablet and web). */
   variant?: 'workspace' | 'focused';
 }) {
   const { c } = useTheme();
-  const { width, padX } = useLayout();
-  const maxWidth = containerMaxWidth(width, variant);
+  const col = useContentColumn();
+  const gutters = { paddingLeft: col.left, paddingRight: col.right };
   const inner = (
-    <View
-      testID="screen-inner"
-      style={[styles.inner, maxWidth ? { maxWidth } : { maxWidth: '100%' }, !scroll ? { flex: 1 } : null]}>
+    <View testID="screen-inner" style={[styles.inner, !scroll ? { flex: 1 } : null]}>
       {children}
     </View>
   );
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: 'transparent' }} testID={testID}>
       {scroll ? (
-        <ScrollView
-          key={scrollKey}
-          contentContainerStyle={[styles.scroll, { paddingHorizontal: padX }]}
-          keyboardShouldPersistTaps="handled">
+        <ScrollView key={scrollKey} contentContainerStyle={[styles.scroll, gutters]} keyboardShouldPersistTaps="handled">
           {inner}
         </ScrollView>
       ) : (
-        <View style={[styles.scroll, { flex: 1, paddingHorizontal: padX }]}>{inner}</View>
+        <View style={[styles.scroll, { flex: 1 }, gutters]}>{inner}</View>
       )}
       {footer ? (
-        <View style={[styles.footer, { backgroundColor: c.surface, borderTopColor: c.hairline, paddingHorizontal: padX }]}>
-          <View style={[styles.footerInner, maxWidth ? { maxWidth } : { maxWidth: '100%' }]}>{footer}</View>
+        <View style={[styles.footer, { backgroundColor: c.surface, borderTopColor: c.hairline }, gutters]}>
+          <View style={styles.footerInner}>{footer}</View>
         </View>
       ) : null}
     </SafeAreaView>
@@ -237,7 +232,7 @@ export function Section({ title, children, right }: { title: string; children: R
   return (
     <View style={{ gap: space.md }}>
       <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', minHeight: 32 }}>
-        <T v="h2" accessibilityRole="header" style={{ flexShrink: 1 }}>
+        <T v="h2" accessibilityRole="header" style={{ flexShrink: 1, fontFamily: font.semibold, fontSize: 19, lineHeight: 26, letterSpacing: -0.2 }}>
           {title}
         </T>
         {right}
@@ -264,6 +259,7 @@ export function Button({
   sub,
   testID,
   style,
+  labelStyle,
   accessibilityLabel,
 }: {
   label: string;
@@ -278,6 +274,7 @@ export function Button({
   sub?: string;
   testID?: string;
   style?: StyleProp<ViewStyle>;
+  labelStyle?: StyleProp<TextStyle>;
   accessibilityLabel?: string;
 }) {
   const { c } = useTheme();
@@ -337,6 +334,7 @@ export function Button({
           style={[
             big ? VARIANTS.title : VARIANTS.label,
             { color: fg, textAlign: 'center', fontSize: compact ? size.sm : size.md, lineHeight: compact ? 20 : 24 },
+            labelStyle,
           ]}>
           {label}
         </Text>
@@ -490,6 +488,69 @@ export function UnderlineTabs<V extends string>({
               opacity: pressed ? 0.75 : 1,
             })}>
             <Text style={[active ? VARIANTS.label : VARIANTS.body, { color: active ? c.text : c.muted }]}>
+              {lbl}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Two or three equal pills in a cream track; the chosen one is filled espresso (Hồ sơ, Quét). */
+export function PillTabs<V extends string>({
+  options,
+  value,
+  onChange,
+  label,
+  tone = 'espresso',
+}: {
+  options: readonly (readonly [V, string, string?])[];
+  value: V;
+  onChange: (v: V) => void;
+  label?: string;
+  tone?: 'espresso' | 'accent';
+}) {
+  const { c } = useTheme();
+  const fill = tone === 'accent' ? c.accent : c.espresso;
+  return (
+    <View
+      accessibilityRole="tablist"
+      accessibilityLabel={label}
+      style={{
+        flexDirection: 'row',
+        padding: 5,
+        gap: 4,
+        borderRadius: tone === 'accent' ? radius.md : radius.pill,
+        borderWidth: 1,
+        borderColor: c.hairline,
+        backgroundColor: c.surfaceCard,
+      }}>
+      {options.map(([v, lbl, tid]) => {
+        const active = value === v;
+        return (
+          <Pressable
+            key={v}
+            testID={tid}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+            onPress={() => onChange(v)}
+            style={({ pressed }) => ({
+              // Espresso pills split the track evenly; red ones size to their words so none is cut off.
+              flexGrow: 1,
+              flexShrink: 1,
+              flexBasis: tone === 'accent' ? 'auto' : 0,
+              minWidth: 0,
+              minHeight: 46,
+              paddingHorizontal: tone === 'accent' ? space.md : space.sm,
+              borderRadius: tone === 'accent' ? radius.sm : radius.pill,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: active ? fill : pressed ? c.surfaceAlt : 'transparent',
+            })}>
+            <Text
+              numberOfLines={1}
+              style={[VARIANTS.label, { color: active ? c.onEspresso : c.muted, textAlign: 'center' }]}>
               {lbl}
             </Text>
           </Pressable>
@@ -951,9 +1012,9 @@ export function ProgressDots({ step, total, label }: { step: number; total: numb
 }
 
 const styles = StyleSheet.create({
-  scroll: { flexGrow: 1, paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.xxl },
+  scroll: { flexGrow: 1, paddingTop: space.xl, paddingBottom: space.xxl },
   inner: { width: '100%', alignSelf: 'center', gap: space.xl },
-  footer: { borderTopWidth: 1, paddingHorizontal: space.lg, paddingVertical: space.md },
+  footer: { borderTopWidth: 1, paddingVertical: space.md },
   footerInner: { width: '100%', alignSelf: 'center', gap: space.sm },
   card: { borderRadius: radius.lg, borderWidth: 1, padding: space.lg, gap: space.sm },
   btn: {
