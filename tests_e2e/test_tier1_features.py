@@ -1282,9 +1282,12 @@ def test_T1_UI_04_app_web_login_httponly_cookie_and_navigation(
           return Array.from(imgs).some(i => i.complete && i.naturalWidth > 0);
         }"""
     ), "Expected real hero <img> with naturalWidth > 0 on /mon/[id]"
+    recipe_text = page.get_by_test_id("screen-recipe").inner_text()
+    # Nutrition is a compact strip; the pie chart and ledger open in the detail card.
+    page.get_by_test_id("recipe-nutrition-detail").click()
     page.get_by_test_id("macro-pie-chart").wait_for(state="visible", timeout=15000)
     page.get_by_test_id("macro-nutrition-ledger").wait_for(state="visible", timeout=15000)
-    recipe_text = page.get_by_test_id("screen-recipe").inner_text()
+    page.get_by_test_id("detail-close").click()
     assert "Tài liệu nội bộ" not in recipe_text
     assert "Chi tiết dinh dưỡng mỗi người" not in recipe_text
     assert_no_brand_leak(recipe_text, context="T1_UI_04:/mon/[id]")

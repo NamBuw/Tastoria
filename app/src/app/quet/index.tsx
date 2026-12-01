@@ -8,6 +8,7 @@ import { Pressable, View } from 'react-native';
 import { api, ApiError, call, isCode, type Schemas } from '@/api/client';
 import { errorText } from '@/api/errors';
 import { useSession } from '@/auth/session';
+import { DetailModal, DetailRow } from '@/components/DetailModal';
 import { Icon } from '@/components/domain';
 import { MacroPieLedger } from '@/components/MacroPieLedger';
 import {
@@ -49,7 +50,7 @@ import {
 } from '@/lib/mealLog';
 import { goTab } from '@/lib/nav';
 import { useHasConsent, useProfile } from '@/lib/queries';
-import { radius, space, useTheme } from '@/theme';
+import { font, radius, space, useTheme } from '@/theme';
 
 type ScanSection = 'ingredients' | 'calorie' | 'barcode';
 type Portion = Schemas['MealCalorieEstimateOut']['portion'];
@@ -145,6 +146,7 @@ export default function Scan() {
   const [images, setImages] = useState<PreparedImage[]>([]);
   const [contribute, setContribute] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [tipsOpen, setTipsOpen] = useState(false);
   const [err, setErr] = useState<unknown>(null);
   const [notOpen, setNotOpen] = useState(false);
   const photoConsent = useHasConsent('photo_contribution');
@@ -1243,11 +1245,6 @@ export default function Scan() {
             value={mode}
             onChange={setMode}
           />
-          {mode === 'fridge' ? (
-            <T v="small" tone="muted" style={{ marginTop: -space.md }}>
-              Mở cửa tủ lạnh, chụp đủ sáng từng ngăn để rà soát món nào còn hay đã hết (tối đa 2 ảnh).
-            </T>
-          ) : null}
 
           <Columns
             split={[6, 5]}
@@ -1273,28 +1270,44 @@ export default function Scan() {
                   ))}
                 </Row>
               ) : (
-                <Card
-                  style={{
-                    backgroundColor: c.surfaceCard,
+                <View>
+                <Pressable
+                  testID="scan-dropzone"
+                  accessibilityRole="button"
+                  accessibilityLabel={mode === 'fridge' ? 'Chụp từng ngăn tủ' : 'Chụp đồ mới mua'}
+                  onPress={() => add(true)}
+                  disabled={busy}
+                  style={({ pressed }) => ({
+                    backgroundColor: pressed ? c.accentSoft : c.surfaceCard,
                     borderStyle: 'dashed',
                     borderWidth: 1.5,
                     borderColor: c.borderDashed,
-                    padding: space.xl,
+                    borderRadius: radius.xl,
+                    paddingVertical: space.xxl,
+                    paddingHorizontal: space.xl,
                     gap: space.md,
                     alignItems: 'center',
-                  }}>
-                  <Icon name="camera" size={30} color={c.accent} />
-                  <View style={{ gap: space.sm, alignSelf: 'stretch' }}>
-                    <T v="title" style={{ textAlign: 'center' }}>
-                      Mẹo chụp ảnh nhận diện chính xác
-                    </T>
-                    <T tone="muted">
-                      1. Đặt thực phẩm rõ mặt trước, hạn chế túi nilon mờ đục.{'\n'}
-                      2. Giữ máy ảnh song song với ngăn tủ hoặc mặt bàn.{'\n'}
-                      3. Sau khi quét, bạn luôn có thể chạm vào khung vùng chọn để sửa tên hoặc số lượng.
-                    </T>
+                  })}>
+                  <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+                    <Icon name="camera" size={34} color={c.accent} />
                   </View>
-                </Card>
+                  <T v="title" style={{ textAlign: 'center' }}>
+                    {mode === 'fridge' ? 'Chụp từng ngăn tủ' : 'Chụp đồ mới mua'}
+                  </T>
+                  <T v="small" tone="muted" style={{ textAlign: 'center' }}>
+                    {mode === 'fridge' ? 'Tối đa 2 ảnh · đủ sáng' : 'Rõ mặt trước · không bọc nilon mờ'}
+                  </T>
+                </Pressable>
+                  <Pressable
+                    testID="scan-tips"
+                    accessibilityRole="button"
+                    accessibilityLabel="Mẹo chụp ảnh"
+                    onPress={() => setTipsOpen(true)}
+                    hitSlop={8}
+                    style={{ position: 'absolute', top: space.md, right: space.md, width: 32, height: 32, borderRadius: 16, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+                    <T v="label" style={{ fontFamily: font.bold }}>i</T>
+                  </Pressable>
+                </View>
               )}
               </>
             }
@@ -1545,6 +1558,11 @@ export default function Scan() {
           ) : null}
         </View>
       ) : null}
+      <DetailModal visible={tipsOpen} onClose={() => setTipsOpen(false)} kicker="Quét nguyên liệu" title="Mẹo chụp chuẩn" testID="scan-tips-detail">
+        <DetailRow label="1" value="Đặt thực phẩm rõ mặt trước, tránh túi nilon mờ" />
+        <DetailRow label="2" value="Giữ máy song song với ngăn tủ hoặc mặt bàn" />
+        <DetailRow label="3" value="Sau khi quét, chạm vào khung để sửa tên hoặc số lượng" />
+      </DetailModal>
     </Screen>
   );
 }

@@ -22,7 +22,7 @@ export const FRESH_LABEL: Record<Freshness, string> = {
 };
 
 /** Short badge text, sentence case, as on the pantry and home cards. */
-const BADGE_LABEL: Record<Freshness, string> = {
+export const BADGE_LABEL: Record<Freshness, string> = {
   tuoi: 'Tươi',
   dung_som: 'Nên dùng sớm',
   dung_ngay: 'Dùng ngay',
@@ -303,7 +303,8 @@ export type IconName =
   | 'lock'
   | 'lock-check'
   | 'chevron-down'
-  | 'chevron-up';
+  | 'chevron-up'
+  | 'list';
 
 export { SVG_HIDDEN };
 
@@ -337,6 +338,7 @@ export function Icon({ name, color, size: base = 24 }: { name: IconName; color: 
       {name === 'chevron-right' && <Path {...p} d="M9 6l6 6-6 6" />}
       {name === 'chevron-down' && <Path {...p} d="M6 9l6 6 6-6" />}
       {name === 'chevron-up' && <Path {...p} d="M6 15l6-6 6 6" />}
+      {name === 'list' && <Path {...p} d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />}
       {name === 'compass' && <Path {...p} d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5.5-5.5 2 2-5.5z" />}
       {name === 'shield' && <Path {...p} d="M12 3l7 3v5.5c0 4.5-3 7.8-7 9.5-4-1.7-7-5-7-9.5V6z" />}
       {name === 'sliders' && <Path {...p} d="M4 7h16M4 17h16M9 4v6M15 14v6" />}

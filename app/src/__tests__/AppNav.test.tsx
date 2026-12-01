@@ -2,7 +2,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import React from 'react';
 
 import { activeTab, BottomNav, maskEmail, NAV_ITEMS, NavRail } from '@/components/AppNav';
-import { contentColumn, showsRail, uiScale } from '@/theme';
+import { contentColumn, gridColumns, showsRail, uiScale } from '@/theme';
 
 import { renderWithProviders } from './test-utils';
 
@@ -93,5 +93,14 @@ describe('device sizing', () => {
 
   it('starts content past the rail on a sideways phone', () => {
     expect(contentColumn(667, true)).toEqual({ left: 116, right: 16 });
+  });
+});
+
+describe('gridColumns', () => {
+  it('fills the width with tiles of a minimum size, within bounds', () => {
+    expect(gridColumns(358, 170, 12)).toBe(2);
+    expect(gridColumns(600, 170, 12)).toBe(3);
+    expect(gridColumns(1120, 170, 12)).toBe(4);
+    expect(gridColumns(300, 170, 12)).toBe(2);
   });
 });

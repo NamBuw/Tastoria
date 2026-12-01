@@ -1,22 +1,25 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
-import { type Href, useNavigation, useRouter } from 'expo-router';
+import { useNavigation, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { AppState, Pressable, View } from 'react-native';
+import { AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { api, call } from '@/api/client';
 import { errorText } from '@/api/errors';
 import { useSession } from '@/auth/session';
-import { recipePhotoFor } from '@/components/Brand';
-import { FreshBadge, Icon, type IconName, SLOT_LABEL } from '@/components/domain';
+import { SVG_HIDDEN } from '@/components/a11y';
+import { FOOD_PHOTOS, recipePhotoFor } from '@/components/Brand';
+import { DetailModal, DetailRow, StatGrid } from '@/components/DetailModal';
+import { BADGE_LABEL, Icon, type IconName } from '@/components/domain';
 import { QUICK_STAPLES } from '@/components/pantryForms';
-import { BroadsheetLedgerFrame, Button, Card, Chip, Columns, ErrorBox, Loading, Rise, Row, Screen, Section, Skeleton, T } from '@/components/ui';
+import { Button, Chip, Columns, ErrorBox, Screen, Skeleton, T } from '@/components/ui';
 import { useCatalog } from '@/lib/catalog';
 import { isoWeekKey, localDateString, useQuickMealLogs } from '@/lib/mealLog';
 import { getProgress } from '@/lib/onboarding';
-import { formatFriendlyQty, groupLotsByIngredient } from '@/lib/pantryDisplay';
+import { formatFriendlyQty, type GroupedPantryItem, groupLotsByIngredient } from '@/lib/pantryDisplay';
 import { currentMeal, MEAL_LABEL, qk, useLatestPlan, useLots, useProfile } from '@/lib/queries';
-import { font, radius, space, useLayout, useTheme } from '@/theme';
+import { font, radius, useLayout, useScaled, useTheme } from '@/theme';
 
 const SLOT_ORDER = { man: 0, rau: 1, canh: 2 } as const;
 
@@ -91,6 +94,8 @@ export default function Home() {
   const todayTarget = todayDay?.e_target_kcal ?? profile.data?.kcal_target ?? null;
   const todayPct = todayTarget && todayTarget > 0 ? Math.min(100, Math.round((todayTotalKcal / todayTarget) * 100)) : 0;
 
+  const k = useScaled();
+
   const quickAddStarter = async (name: string) => {
     setStarterBusy(name);
     setStarterMsg(null);
@@ -111,360 +116,314 @@ export default function Home() {
     }
   };
 
-  const todayNutritionCard = (
-    <Card testID="home-today-kcal" style={{ gap: space.sm }}>
-      <Row style={{ justifyContent: 'space-between', alignItems: 'center' }} gap={space.sm}>
-        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-          <T v="label">Hôm nay đã ăn</T>
-          <Row gap={space.xs} style={{ alignItems: 'baseline' }}>
-            <T v="h1" tabular tone="accent">
-              {todayTotalKcal} kcal
-            </T>
-            {todayTarget ? (
-              <T v="small" tone="muted" tabular>
-                / mục tiêu {Math.round(todayTarget)} kcal
-              </T>
-            ) : null}
-          </Row>
-        </View>
-        <Button
-          label="+ Ghi bữa"
-          kind="secondary"
-          compact
-          testID="home-quick-log-btn"
-          onPress={() => router.push({ pathname: '/quet', params: { tab: 'calorie' } })}
-        />
-      </Row>
-      {todayTarget ? (
-        <View style={{ height: 8, borderRadius: radius.pill, backgroundColor: c.surfaceAlt, overflow: 'hidden' }}>
-          <View
-            style={{
-              width: `${todayPct}%`,
-              height: 8,
-              borderRadius: radius.pill,
-              backgroundColor: todayTotalKcal > todayTarget * 1.1 ? c.warn : c.herb,
-            }}
-          />
-        </View>
-      ) : (
-        <T v="small" tone="muted">
-          Chưa đặt mục tiêu calo/ngày — cài đặt bất cứ lúc nào nếu bạn muốn theo dõi cân nặng.
-        </T>
-      )}
-      <Pressable
-        accessibilityRole="link"
-        testID="home-open-journal"
-        onPress={() => router.push({ pathname: '/ho-so', params: { tab: 'nhat-ky' } })}
-        style={({ pressed }) => ({ alignSelf: 'flex-start', minHeight: 36, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-        <T v="label" tone="accent">
-          Xem nhật ký ăn uống →
-        </T>
-      </Pressable>
-    </Card>
-  );
+  const [kcalOpen, setKcalOpen] = useState(false);
+  const [lotOpen, setLotOpen] = useState<GroupedPantryItem | null>(null);
+  const goLog = () => router.push({ pathname: '/quet', params: { tab: 'calorie' } });
+  const firstDish = ordered[0];
+  const heroPhoto = (firstDish ? recipePhotoFor(firstDish.recipe_name_vi, firstDish.slot) : null) ?? FOOD_PHOTOS.table;
+  const macros = [
+    { label: 'Tinh bột', value: todayDay?.carbs_g, tone: c.macroChart.carb },
+    { label: 'Đạm', value: todayDay?.protein_g, tone: c.macroChart.protein },
+    { label: 'Béo', value: todayDay?.fat_g, tone: c.macroChart.lipid },
+  ];
 
-  const mealHero = (
-    <View>
-      {plan.isLoading ? <Skeleton height={220} r={radius.lg} /> : null}
-      {plan.error ? <ErrorBox message={errorText(plan.error)} onRetry={() => plan.refetch()} /> : null}
-      {plan.data ? (
-        <Rise>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Mở ${MEAL_LABEL[meal].toLowerCase()}: ${ordered.map((i) => i.recipe_name_vi).join(', ')}`}
-            onPress={() => router.push('/mam')}
-            testID="home-latest-plan">
-            {({ pressed }) => (
-              <BroadsheetLedgerFrame
-                title={`${plan.data!.status === 'accepted' ? 'Mâm đã chọn' : 'Gợi ý mâm cơm'}, ${plan.data!.persons} người`}
-                rightText="Mở Nấu ăn →"
-                accentTone="herb"
-                style={{ transform: [{ scale: pressed ? 0.99 : 1 }] }}
-                innerStyle={{ padding: 0, gap: 0 }}>
-                <View>
-                  {ordered.map((i, idx) => {
-                    const dishPhoto = recipePhotoFor(i.recipe_name_vi, i.slot);
-                    return (
-                      <Row
-                        key={i.id}
-                        gap={space.md}
-                        style={{
-                          paddingHorizontal: space.lg,
-                          paddingVertical: space.md,
-                          borderTopWidth: idx > 0 ? 1 : 0,
-                          borderTopColor: c.hairline,
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          flexWrap: 'nowrap',
-                        }}>
-                        <Row gap={space.md} style={{ flex: 1, minWidth: 0, flexWrap: 'nowrap' }}>
-                          {dishPhoto ? (
-                            <Image
-                              source={dishPhoto}
-                              contentFit="cover"
-                              style={{ width: 52, height: 52, borderRadius: radius.sm, backgroundColor: c.surfaceAlt }}
-                              accessibilityLabel={i.recipe_name_vi}
-                            />
-                          ) : (
-                            <View
-                              style={{
-                                width: 52,
-                                height: 52,
-                                borderRadius: radius.sm,
-                                backgroundColor: c.accentSoft,
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                              }}>
-                              <T v="small" tone="accent" style={{ fontFamily: font.semibold }}>
-                                {SLOT_LABEL[i.slot]}
-                              </T>
-                            </View>
-                          )}
-                          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                            <T v="small" tone="herb" style={{ fontFamily: font.semibold }}>
-                              Món {SLOT_LABEL[i.slot].toLowerCase()}
-                            </T>
-                            <T v="title" style={{ fontFamily: font.semibold }} numberOfLines={2}>
-                              {i.recipe_name_vi}
-                            </T>
-                          </View>
-                        </Row>
-                        {i.kcal_per_person != null ? (
-                          <View style={{ backgroundColor: c.surfaceAlt, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.sm }}>
-                            <T v="small" tone="text" tabular>
-                              {Math.round(i.kcal_per_person)} kcal
-                            </T>
-                          </View>
-                        ) : null}
-                      </Row>
-                    );
-                  })}
-                  <Row
-                    style={{
-                      paddingHorizontal: space.lg,
-                      paddingVertical: space.sm,
-                      borderTopWidth: 1,
-                      borderTopColor: c.hairline,
-                      backgroundColor: c.surfaceAlt,
-                      justifyContent: 'space-between',
-                    }}>
-                    <T v="small" tone="muted">
-                      Mâm cơm {ordered.length} món
-                    </T>
-                    <T v="small" tone="muted" tabular>
-                      {plan.data!.rice_bowls_per_person != null
-                        ? `Cơm ${String(plan.data!.rice_bowls_per_person).replace('.', ',')} bát / người`
-                        : 'Ăn kèm cơm trắng'}
-                    </T>
-                  </Row>
-                </View>
-              </BroadsheetLedgerFrame>
-            )}
-          </Pressable>
-        </Rise>
-      ) : plan.data === null ? (
-        <Card style={{ gap: space.md }}>
-          <View style={{ gap: 4 }}>
-            <T v="h2" accessibilityRole="header">
-              {meal === 'lunch' ? 'Trưa nay ăn gì?' : 'Tối nay nấu gì?'}
-            </T>
-            <T tone="muted">
-              Xem ngay các món nấu nhanh trong 15–30 phút từ nguyên liệu đang có trong tủ, hoặc ghép đủ mâm cơm 3 món.
-            </T>
-          </View>
-          <Row gap={space.sm}>
-            <Button label="Nấu nhanh 1–2 món" testID="home-make-plan" onPress={() => router.push('/mam')} />
-            <Button
-              kind="secondary"
-              label="Tìm công thức"
-              onPress={() => router.push('/kham-pha' as Href)}
-            />
-          </Row>
-        </Card>
-      ) : null}
-    </View>
-  );
-
-  const scanTiles = (
-    <View style={{ gap: space.md }}>
-      <ActionTile
-        primary
-        title="Chụp món tính calo"
-        sub="Nhận diện món ăn, nhiều đĩa trên mâm, chỉnh suất & ghi Nhật ký"
-        icon="camera"
-        testID="home-scan-calorie"
-        onPress={() => router.push({ pathname: '/quet', params: { tab: 'calorie' } })}
-      />
-      <Row style={{ flexWrap: isTinyPhone ? 'wrap' : 'nowrap', alignItems: 'stretch' }} gap={space.md}>
-        <ActionTile
-          title="Thêm đồ tủ lạnh"
-          sub="Chụp đồ mới mua, tự điền tên & số lượng"
-          icon="bag"
-          testID="home-scan-haul"
-          onPress={() => router.push({ pathname: '/quet', params: { mode: 'haul' } })}
-        />
-        <ActionTile
-          title="Kiểm kê tủ lạnh"
-          sub="Chụp cả ngăn tủ để rà đồ sắp hỏng"
-          icon="sliders"
-          testID="home-scan-fridge"
-          onPress={() => router.push({ pathname: '/quet', params: { mode: 'fridge' } })}
-        />
-      </Row>
-    </View>
-  );
-
-  const priorityOrStarterSection = (
-    <Section
-      title={groupedLots.length === 0 ? 'Bắt đầu nhanh Tủ lạnh' : 'Sắp hỏng cần dùng trước'}
-      right={<Button kind="ghost" label="Mở Tủ lạnh" onPress={() => router.push('/kho')} style={{ paddingHorizontal: space.sm }} />}>
-      {lots.isLoading ? <Loading rows={1} /> : null}
-      {lots.error ? <ErrorBox message={errorText(lots.error)} onRetry={() => lots.refetch()} /> : null}
-      {lots.data && groupedLots.length === 0 ? (
-        <Card testID="home-starter-pantry" style={{ gap: space.md }}>
-          <T tone="muted">
-            Chạm chọn vài đồ quen thuộc đang có sẵn trong nhà để nhận ngay gợi ý món tối nay:
-          </T>
-          <Row gap={space.sm}>
-            {STARTER_POOL.map((name) => (
-              <Chip
-                key={name}
-                label={starterBusy === name ? `${name}…` : `+ ${name}`}
-                disabled={Boolean(starterBusy)}
-                onPress={() => void quickAddStarter(name)}
-              />
-            ))}
-          </Row>
-          {starterMsg ? <T v="small" tone="herb">{starterMsg}</T> : null}
-        </Card>
-      ) : null}
-      {lots.data && groupedLots.length > 0 && soon.length === 0 ? (
-        <Card style={{ backgroundColor: c.surfaceAlt }}>
-          <T tone="muted">
-            Tất cả {groupedLots.length} nguyên liệu trong tủ đều đang tươi mới.
-          </T>
-        </Card>
-      ) : null}
-      {soon.length ? (
-          <View style={{ gap: space.sm }}>
-            {soon.slice(0, 4).map((g) => (
-              <Pressable
-                key={g.ingredient_id}
-                accessibilityRole="button"
-                onPress={() => router.push('/kho')}
-                style={{
-                  backgroundColor: c.surface,
-                  borderColor: c.hairline,
-                  borderWidth: 1,
-                  borderRadius: radius.md,
-                  padding: space.md,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: space.sm,
-                }}>
-                <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
-                  <T v="title" numberOfLines={1}>
-                    {g.ingredient_name_vi}
-                  </T>
-                  <FreshBadge value={g.freshness_label} small />
-                </View>
-                <T v="label" tone="muted" tabular>
-                  {formatFriendlyQty(g.balance_g_min, g.balance_g_max, catalog.ingredients.get(g.ingredient_id))}
-                </T>
-              </Pressable>
-            ))}
-          </View>
-      ) : null}
-    </Section>
-  );
-
-  return (
-    <Screen testID="screen-home">
-      <View style={{ gap: 2 }}>
-        <T v="small" tone="muted">
-          {dateLine}
-        </T>
-        <T v="huge" accessibilityRole="header">
-          {MEAL_LABEL[meal]} hôm nay
-        </T>
-      </View>
-      <Columns
-        split={[6, 5]}
-        left={
-          <>
-            {todayNutritionCard}
-            {mealHero}
-          </>
-        }
-        right={
-          <>
-            {scanTiles}
-            {priorityOrStarterSection}
-          </>
-        }
-      />
-    </Screen>
-  );
-}
-
-function ActionTile({
-  title,
-  sub,
-  icon,
-  primary,
-  onPress,
-  testID,
-}: {
-  title: string;
-  sub: string;
-  icon: IconName;
-  primary?: boolean;
-  onPress: () => void;
-  testID: string;
-}) {
-  const { c } = useTheme();
-  const fg = primary ? c.onAccent : c.text;
-  return (
+  const hero = (
     <Pressable
-      testID={testID}
+      testID="home-hero"
       accessibilityRole="button"
-      accessibilityLabel={`${title}. ${sub}`}
-      onPress={onPress}
-      style={({ pressed }) => ({
-        flex: 1,
-        minWidth: 140,
-        minHeight: primary ? 88 : 112,
-        borderRadius: radius.lg,
-        padding: space.lg,
-        gap: space.sm,
-        justifyContent: 'space-between',
-        backgroundColor: primary ? c.accent : c.surface,
-        borderWidth: 1,
-        borderColor: primary ? c.accent : c.hairline,
-        transform: [{ scale: pressed ? 0.98 : 1 }],
-      })}>
-      <View style={{ flexDirection: primary ? 'row' : 'column', alignItems: primary ? 'center' : 'flex-start', gap: primary ? space.md : space.md }}>
-        <View
-          style={{
-            width: primary ? 44 : 36,
-            height: primary ? 44 : 36,
-            borderRadius: radius.md,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: primary ? c.accentDisplay : c.accentSoft,
-          }}>
-          <Icon name={icon} color={primary ? c.onAccent : c.accent} size={primary ? 22 : 20} />
-        </View>
-        <View style={{ flex: primary ? 1 : undefined, minWidth: 0, gap: primary ? 2 : space.xs }}>
-          <T v="title" style={{ color: fg, fontSize: primary ? 18 : 17 }}>
-            {title}
-          </T>
-          <T v="small" style={{ color: fg }} tone={primary ? 'onAccent' : 'muted'}>
-            {sub}
-          </T>
+      accessibilityLabel={plan.data ? `Mở mâm cơm: ${ordered.map((i) => i.recipe_name_vi).join(', ')}` : 'Nấu nhanh 1–2 món'}
+      onPress={() => router.push('/mam')}
+      style={({ pressed }) => [styles.hero, { height: k(isTinyPhone ? 200 : 236), borderRadius: k(26), transform: [{ scale: pressed ? 0.985 : 1 }] }]}>
+      <Image source={heroPhoto} contentFit="cover" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" {...SVG_HIDDEN}>
+        <Defs>
+          <LinearGradient id="heroShade" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#1C140F" stopOpacity="0.05" />
+            <Stop offset="1" stopColor="#1C140F" stopOpacity="0.82" />
+          </LinearGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100%" height="100%" fill="url(#heroShade)" />
+      </Svg>
+      <View style={{ position: 'absolute', left: k(20), right: k(20), bottom: k(18), gap: k(6) }}>
+        <Text style={[styles.heroKicker, { fontSize: k(13), lineHeight: k(18) }]}>{dateLine}</Text>
+        <Text accessibilityRole="header" style={[styles.heroTitle, { fontSize: k(30), lineHeight: k(36) }]}>
+          {MEAL_LABEL[meal]} hôm nay
+        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(8), flexWrap: 'wrap' }}>
+          <View style={[styles.heroPill, { backgroundColor: c.accent, paddingHorizontal: k(14), height: k(34) }]}>
+            <Text style={[styles.heroPillText, { fontSize: k(14) }]} testID="home-make-plan">
+              {plan.data ? 'Mở mâm cơm' : 'Nấu nhanh'} →
+            </Text>
+          </View>
+          {plan.data ? (
+            <Text numberOfLines={1} style={[styles.heroMeta, { fontSize: k(13), flexShrink: 1 }]}>
+              {ordered.map((i) => i.recipe_name_vi).join(' · ')}
+            </Text>
+          ) : null}
         </View>
       </View>
     </Pressable>
   );
+
+  const kcalStrip = (
+    <View style={[styles.strip, { padding: k(14), borderRadius: k(22), backgroundColor: c.surfaceCard, borderColor: c.hairline }]}>
+      <Pressable
+        testID="home-today-kcal"
+        accessibilityRole="button"
+        accessibilityLabel={`Hôm nay đã ăn ${todayTotalKcal} kcal${todayTarget ? ` trên ${Math.round(todayTarget)}` : ''}. Xem chi tiết`}
+        onPress={() => setKcalOpen(true)}
+        style={({ pressed }) => [styles.stripMain, { gap: k(14), opacity: pressed ? 0.75 : 1 }]}>
+        <KcalRing size={k(64)} pct={todayPct} kcal={todayTotalKcal} />
+        <View style={{ flex: 1, minWidth: 0, gap: k(6) }}>
+          <Text style={{ fontFamily: font.semibold, fontSize: k(15), color: c.text }}>
+            Đã ăn hôm nay{todayTarget ? <Text style={{ color: c.muted, fontFamily: font.regular }}> / {Math.round(todayTarget)}</Text> : null}
+          </Text>
+          <View style={{ flexDirection: 'row', gap: k(12) }}>
+            {macros.map((m) => (
+              <View key={m.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: m.tone }} />
+                <Text style={{ fontFamily: font.medium, fontSize: k(13), color: c.muted }}>{Math.round(m.value ?? 0)}g</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      </Pressable>
+      <Pressable
+        testID="home-quick-log-btn"
+        accessibilityRole="button"
+        accessibilityLabel="Ghi bữa"
+        onPress={goLog}
+        hitSlop={6}
+        style={({ pressed }) => [styles.plus, { width: k(44), height: k(44), backgroundColor: pressed ? c.accentDisplay : c.accent }]}>
+        <Icon name="plus" size={22} color={c.onAccent} />
+      </Pressable>
+    </View>
+  );
+
+  const actions = (
+    <View style={{ flexDirection: 'row', gap: k(10) }}>
+      <QuickAction primary icon="camera" label="Chụp món" testID="home-scan-calorie" onPress={goLog} />
+      <QuickAction icon="pot" label="Nấu nhanh" testID="home-quick-cook" onPress={() => router.push('/mam')} />
+      <QuickAction icon="bag" label="Thêm đồ" testID="home-scan-haul" onPress={() => router.push({ pathname: '/quet', params: { mode: 'haul' } })} />
+      <QuickAction icon="sliders" label="Kiểm kê" testID="home-scan-fridge" onPress={() => router.push({ pathname: '/quet', params: { mode: 'fridge' } })} />
+    </View>
+  );
+
+  const soonSection = (
+    <View style={{ gap: k(10) }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(8) }}>
+          <Text accessibilityRole="header" style={{ fontFamily: font.displaySemibold, fontSize: k(21), color: c.text }}>
+            {groupedLots.length === 0 && lots.data ? 'Tủ đang trống' : 'Dùng trước'}
+          </Text>
+          {soon.length ? (
+            <View style={[styles.count, { backgroundColor: c.accentSoft }]}>
+              <Text style={{ fontFamily: font.bold, fontSize: k(12), color: c.accent }}>{soon.length}</Text>
+            </View>
+          ) : null}
+        </View>
+        <Pressable accessibilityRole="link" onPress={() => router.push('/kho')} hitSlop={8}>
+          <Text style={{ fontFamily: font.semibold, fontSize: k(14), color: c.accent }}>Tủ lạnh →</Text>
+        </Pressable>
+      </View>
+      {lots.isLoading ? <Skeleton height={k(96)} r={radius.lg} /> : null}
+      {lots.error ? <ErrorBox message={errorText(lots.error)} onRetry={() => lots.refetch()} /> : null}
+      {lots.data && groupedLots.length === 0 ? (
+        <View testID="home-starter-pantry" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: k(8) }}>
+          {STARTER_POOL.map((name) => (
+            <Chip key={name} label={starterBusy === name ? `${name}…` : `+ ${name}`} disabled={Boolean(starterBusy)} onPress={() => void quickAddStarter(name)} />
+          ))}
+          {starterMsg ? <T v="small" tone="herb">{starterMsg}</T> : null}
+        </View>
+      ) : null}
+      {lots.data && groupedLots.length > 0 && soon.length === 0 ? (
+        <View style={[styles.allFresh, { backgroundColor: c.herbSoft, borderRadius: k(18), padding: k(14) }]}>
+          <Icon name="check" size={18} color={c.herb} />
+          <Text style={{ fontFamily: font.semibold, fontSize: k(14), color: c.herb }}>Cả {groupedLots.length} món đều tươi</Text>
+        </View>
+      ) : null}
+      {soon.length ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: k(10), paddingRight: k(4) }}>
+          {soon.slice(0, 8).map((g) => (
+            <Pressable
+              key={g.ingredient_id}
+              accessibilityRole="button"
+              accessibilityLabel={`${g.ingredient_name_vi}, ${BADGE_LABEL[g.freshness_label]}. Xem chi tiết`}
+              onPress={() => setLotOpen(g)}
+              style={({ pressed }) => [
+                styles.soonCard,
+                { width: k(132), padding: k(12), borderRadius: k(18), backgroundColor: c.surfaceCard, borderColor: c.hairline, opacity: pressed ? 0.8 : 1 },
+              ]}>
+              <View style={[styles.freshDot, { width: k(30), height: k(30), backgroundColor: c.freshSoft[g.freshness_label] }]}>
+                <View style={{ width: k(10), height: k(10), borderRadius: 99, backgroundColor: c.fresh[g.freshness_label] }} />
+              </View>
+              <Text numberOfLines={1} style={{ fontFamily: font.semibold, fontSize: k(15), color: c.text }}>
+                {g.ingredient_name_vi}
+              </Text>
+              <Text numberOfLines={1} style={{ fontFamily: font.medium, fontSize: k(12), color: c.fresh[g.freshness_label] }}>
+                {BADGE_LABEL[g.freshness_label]}
+              </Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+      ) : null}
+    </View>
+  );
+
+  return (
+    <Screen testID="screen-home">
+      <Columns
+        split={[6, 5]}
+        left={
+          <>
+            {hero}
+            {kcalStrip}
+          </>
+        }
+        right={
+          <>
+            {actions}
+            {soonSection}
+          </>
+        }
+      />
+
+      <DetailModal
+        visible={kcalOpen}
+        onClose={() => setKcalOpen(false)}
+        kicker={dateLine}
+        title={`${todayTotalKcal} kcal`}
+        testID="home-kcal-detail"
+        actions={
+          <>
+            <Button
+              label="+ Ghi bữa"
+              onPress={() => {
+                setKcalOpen(false);
+                goLog();
+              }}
+            />
+            <Button
+              label="Xem nhật ký"
+              kind="secondary"
+              testID="home-open-journal"
+              onPress={() => {
+                setKcalOpen(false);
+                router.push({ pathname: '/ho-so', params: { tab: 'nhat-ky' } });
+              }}
+            />
+          </>
+        }>
+        <StatGrid
+          items={[
+            { label: todayTarget ? `trên mục tiêu ${Math.round(todayTarget)}` : 'chưa đặt mục tiêu', value: todayTarget ? `${todayPct}%` : '—', tone: c.accent },
+            { label: 'tinh bột', value: `${Math.round(todayDay?.carbs_g ?? 0)} g`, tone: c.macroChart.carb },
+            { label: 'đạm', value: `${Math.round(todayDay?.protein_g ?? 0)} g`, tone: c.macroChart.protein },
+            { label: 'chất béo', value: `${Math.round(todayDay?.fat_g ?? 0)} g`, tone: c.macroChart.lipid },
+          ]}
+        />
+      </DetailModal>
+
+      <DetailModal
+        visible={lotOpen !== null}
+        onClose={() => setLotOpen(null)}
+        kicker={lotOpen ? BADGE_LABEL[lotOpen.freshness_label] : undefined}
+        title={lotOpen?.ingredient_name_vi ?? ''}
+        testID="home-lot-detail"
+        actions={
+          <Button
+            label="Mở Tủ lạnh"
+            onPress={() => {
+              setLotOpen(null);
+              router.push('/kho');
+            }}
+          />
+        }>
+        {lotOpen ? (
+          <View>
+            <DetailRow label="Còn lại" value={formatFriendlyQty(lotOpen.balance_g_min, lotOpen.balance_g_max, catalog.ingredients.get(lotOpen.ingredient_id))} />
+            <DetailRow label={lotOpen.acquired_basis === 'first_seen' ? 'Thấy lần đầu' : 'Ngày mua'} value={new Date(lotOpen.acquired_at).toLocaleDateString('vi-VN')} />
+            <DetailRow label="Số lần mua" value={String(lotOpen.lots.length)} />
+          </View>
+        ) : null}
+      </DetailModal>
+    </Screen>
+  );
 }
+
+/** Calories eaten today as a ring; full circle at the daily target. */
+function KcalRing({ size, pct, kcal }: { size: number; pct: number; kcal: number }) {
+  const { c } = useTheme();
+  const stroke = Math.round(size * 0.11);
+  const r = (size - stroke) / 2;
+  const circ = 2 * Math.PI * r;
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={size} height={size} style={StyleSheet.absoluteFill} {...SVG_HIDDEN}>
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={c.surfaceAlt} strokeWidth={stroke} fill="none" />
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          stroke={c.accent}
+          strokeWidth={stroke}
+          fill="none"
+          strokeLinecap="round"
+          strokeDasharray={`${(circ * pct) / 100} ${circ}`}
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+        />
+      </Svg>
+      <Text style={{ fontFamily: font.displaySemibold, fontSize: Math.round(size * 0.27), color: c.text }}>{kcal}</Text>
+      <Text style={{ fontFamily: font.medium, fontSize: Math.round(size * 0.15), lineHeight: Math.round(size * 0.18), color: c.muted }}>kcal</Text>
+    </View>
+  );
+}
+
+/** Square shortcut: an icon in a soft disc over a one-word label. */
+function QuickAction({ icon, label, onPress, testID, primary }: { icon: IconName; label: string; onPress: () => void; testID: string; primary?: boolean }) {
+  const { c } = useTheme();
+  const k = useScaled();
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.action,
+        {
+          paddingVertical: k(14),
+          borderRadius: k(20),
+          gap: k(8),
+          backgroundColor: primary ? c.accent : c.surfaceCard,
+          borderColor: primary ? c.accent : c.hairline,
+          transform: [{ scale: pressed ? 0.95 : 1 }],
+        },
+      ]}>
+      <View style={[styles.actionDisc, { width: k(42), height: k(42), backgroundColor: primary ? c.accentDisplay : c.accentSoft }]}>
+        <Icon name={icon} size={22} color={primary ? c.onAccent : c.accent} />
+      </View>
+      <Text numberOfLines={1} style={{ fontFamily: font.semibold, fontSize: k(13), color: primary ? c.onAccent : c.text }}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  hero: { overflow: 'hidden', boxShadow: '0px 14px 30px rgba(59, 42, 32, 0.22)' },
+  heroKicker: { fontFamily: font.semibold, color: 'rgba(255,255,255,0.82)', letterSpacing: 0.3 },
+  heroTitle: { fontFamily: font.displaySemibold, color: '#FFFFFF', letterSpacing: -0.4 },
+  heroPill: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  heroPillText: { fontFamily: font.bold, color: '#FFFFFF' },
+  heroMeta: { fontFamily: font.medium, color: 'rgba(255,255,255,0.88)' },
+  strip: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1 },
+  stripMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center' },
+  plus: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  action: { flex: 1, minWidth: 0, alignItems: 'center', borderWidth: 1 },
+  actionDisc: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  count: { minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
+  allFresh: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  soonCard: { borderWidth: 1, gap: 6 },
+  freshDot: { borderRadius: 999, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
+});

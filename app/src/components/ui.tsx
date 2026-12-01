@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useId, useState, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -18,11 +18,12 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { font, radius, size, space, TOUCH, useContentColumn, useLayout, useTheme, useUiScale } from '@/theme';
+import { font, NavRailContext, radius, size, space, TOUCH, useContentColumn, useLayout, useTheme, useUiScale } from '@/theme';
 
 import { Icon } from './domain';
+import { TabEnter, TabMotionContext } from './tabMotion';
 
 // ---- text ---------------------------------------------------------------------------------------
 
@@ -108,30 +109,46 @@ export function Screen({
   const { c } = useTheme();
   const col = useContentColumn();
   const s = useUiScale();
+  const motion = useContext(TabMotionContext);
+  const rail = useContext(NavRailContext);
+  const insets = useSafeAreaInsets();
+  // Under the bottom tab bar the bar already clears the home indicator; elsewhere the clearance goes
+  // inside the scroll content so it moves with the page instead of standing still as a strip.
+  const bottomInset = motion && !rail ? 0 : insets.bottom;
   const gutters = { paddingLeft: col.left, paddingRight: col.right };
   const inner = (
     <View testID="screen-inner" style={[styles.inner, { gap: Math.round(space.xl * s) }, !scroll ? { flex: 1 } : null]}>
       {children}
     </View>
   );
-  return (
-    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: 'transparent' }} testID={testID}>
+  const page = (
+    <>
       {scroll ? (
         <ScrollView
           key={scrollKey}
-          contentContainerStyle={[styles.scroll, { paddingTop: Math.round(space.xl * s) }, gutters]}
+          contentContainerStyle={[
+            styles.scroll,
+            { paddingTop: Math.round(space.xl * s), paddingBottom: Math.round(space.xxl * s) + (footer ? 0 : bottomInset) },
+            gutters,
+          ]}
           keyboardShouldPersistTaps="handled">
           {inner}
         </ScrollView>
       ) : (
-        <View style={[styles.scroll, { flex: 1 }, gutters]}>{inner}</View>
+        // Lists scroll themselves and pad their own end; the frame adds no fixed strip at the bottom.
+        <View style={[{ flex: 1, paddingTop: Math.round(space.xl * s), paddingBottom: footer ? 0 : bottomInset }, gutters]}>{inner}</View>
       )}
       {footer ? (
-        <View style={[styles.footer, { backgroundColor: c.surface, borderTopColor: c.hairline }, gutters]}>
+        <View style={[styles.footer, { backgroundColor: c.surface, borderTopColor: c.hairline, paddingBottom: space.md + bottomInset }, gutters]}>
           <View style={styles.footerInner}>{footer}</View>
         </View>
       ) : null}
-    </SafeAreaView>
+    </>
+  );
+  return (
+    <View style={{ flex: 1, backgroundColor: 'transparent' }} testID={testID}>
+      {motion ? <TabEnter>{page}</TabEnter> : page}
+    </View>
   );
 }
 
@@ -847,6 +864,7 @@ export function Stepper({
   max,
   step = 1,
   label,
+  hideLabel,
   format,
   testID,
 }: {
@@ -856,6 +874,8 @@ export function Stepper({
   max: number;
   step?: number;
   label: string;
+  /** Keep the label for screen readers only. */
+  hideLabel?: boolean;
   format?: (v: number) => string;
   testID?: string;
 }) {
@@ -876,7 +896,7 @@ export function Stepper({
   );
   return (
     <View style={{ gap: space.xs }}>
-      <T v="label">{label}</T>
+      {hideLabel ? null : <T v="label">{label}</T>}
       <Row gap={space.md} style={{ flexWrap: 'nowrap' }}>
         {btn('minus', value - step, `Giảm ${label.toLowerCase()}`)}
         <T v="h2" tabular style={{ minWidth: 64, textAlign: 'center' }} accessibilityLiveRegion="polite">

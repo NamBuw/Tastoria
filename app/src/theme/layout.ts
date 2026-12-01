@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import { useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { space } from './tokens';
 
@@ -81,13 +82,30 @@ export function contentColumn(width: number, rail: boolean, wide = false): { lef
 /** True inside tab screens while the floating rail is on screen (tablet and web). */
 export const NavRailContext = createContext(false);
 
-/** Insets of the content column for the current window, rail and orientation, plus its width. */
+/**
+ * Insets of the content column for the current window, rail and orientation, plus its real width.
+ * The side safe areas (notch / rounded corners of a phone on its side) are part of the insets, so a
+ * grid laid out to `width` always fits.
+ */
 export function useContentColumn(): { left: number; right: number; width: number; wide: boolean } {
   const { width, height } = useWindowDimensions();
+  const safe = useSafeAreaInsets();
   const rail = useContext(NavRailContext);
   const wide = isWideLayout(width, height);
-  const col = contentColumn(width, rail, wide);
-  return { ...col, width: width - col.left - col.right, wide };
+  const inner = width - safe.left - safe.right;
+  const col = contentColumn(inner, rail, wide);
+  const left = col.left + safe.left;
+  const right = col.right + safe.right;
+  return { left, right, width: width - left - right, wide };
+}
+
+/**
+ * How many tiles of at least `minTile` points fit across `width` with `gap` between them, between
+ * `min` and `max`. Grids use it so they fill a phone on its side or a landscape tablet.
+ */
+export function gridColumns(width: number, minTile: number, gap: number, min = 2, max = 4): number {
+  const fit = Math.floor((width + gap) / (minTile + gap));
+  return Math.max(min, Math.min(max, fit));
 }
 
 /**

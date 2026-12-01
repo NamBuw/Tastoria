@@ -2,18 +2,19 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { type Href, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { api, ApiError, call, isCode, type Schemas } from '@/api/client';
 import { errorText } from '@/api/errors';
 import { useSession } from '@/auth/session';
 import { recipePhotoFor } from '@/components/Brand';
+import { DetailModal, DetailRow, StatGrid } from '@/components/DetailModal';
 import { fmtBowls, FreshBadge, Icon, KcalBar, SLOT_LABEL } from '@/components/domain';
-import { BroadsheetLedgerFrame, Button, Card, Chip, Columns, Empty, ErrorBox, Loading, Notice, Row, Screen, Section, Segmented, Sheet, Stepper, T, UnderlineTabs } from '@/components/ui';
+import { BroadsheetLedgerFrame, Button, Card, Chip, Columns, Empty, ErrorBox, Loading, Notice, Row, Screen, Section, Segmented, Sheet, Skeleton, Stepper, T, UnderlineTabs } from '@/components/ui';
 import { useIdempotencyKey } from '@/lib/idempotency';
 import { addQuickMealLog, defaultMealSlot } from '@/lib/mealLog';
 import { currentMeal, MEAL_LABEL, qk, useLatestPlan, useLots, useReference, useSettings } from '@/lib/queries';
-import { font, radius, space, useLayout, useTheme } from '@/theme';
+import { font, gridColumns, radius, space, useLayout, useScaled, useTheme } from '@/theme';
 
 type Plan = Schemas['MealPlan'];
 type Item = Schemas['MealPlanItem'];
@@ -45,14 +46,9 @@ export default function TrayScreen() {
 
   return (
     <Screen testID="screen-tray" scrollKey={`${cookMode}-${plan && !composing ? plan.id : meal}`}>
-      <View style={{ gap: space.xs }}>
-        <T v="huge" accessibilityRole="header">
-          Nấu ăn
-        </T>
-        <T tone="muted">
-          Chọn nhanh 1–2 món nấu gọn trong 15–30 phút hoặc ghép cả mâm cơm gia đình.
-        </T>
-      </View>
+      <T v="huge" accessibilityRole="header">
+        Nấu ăn
+      </T>
 
       <UnderlineTabs
         label="Kiểu nấu ăn"
@@ -99,9 +95,8 @@ function QuickCookPanel({
   const qc = useQueryClient();
   const { user } = useSession();
   const { c } = useTheme();
-  // Landscape tablets show the quick dishes as a two-up grid.
-  const { isWide, columnWidth } = useLayout();
-  const cardWidth = isWide ? Math.floor((columnWidth - space.md) / 2) : undefined;
+  // Photo grid: as many ~170-pt dishes as fit (2 upright on a phone, more on its side or on a tablet).
+  const { columnWidth } = useLayout();
   const [slot, setSlot] = useState<'all' | 'man' | 'rau' | 'canh'>('all');
   const [maxMin, setMaxMin] = useState<number | undefined>(30);
   const [onlyEnough, setOnlyEnough] = useState(false);
@@ -153,44 +148,49 @@ function QuickCookPanel({
     await Promise.all([qc.invalidateQueries({ queryKey: ['quick-logs'] }), qc.invalidateQueries({ queryKey: ['journal'] })]);
   };
 
-  return (
-    <View testID="quick-cook-panel" style={{ gap: space.lg }}>
-      <Card style={{ gap: space.md }}>
-        <T v="label">Lọc nhanh theo thời gian &amp; nguyên liệu</T>
-        <Row gap={space.xs}>
-          {[
-            [15, '≤ 15 phút'],
-            [30, '≤ 30 phút'],
-            [undefined, 'Mọi thời gian'],
-          ].map(([m, lbl]) => (
-            <Chip
-              key={String(m)}
-              label={lbl as string}
-              selected={maxMin === m}
-              onPress={() => setMaxMin(m as number | undefined)}
-            />
-          ))}
-          <Chip label="Đủ đồ trong tủ" selected={onlyEnough} onPress={() => setOnlyEnough((v) => !v)} />
-        </Row>
-        <Row gap={space.xs}>
-          {([
-            ['all', 'Tất cả'],
-            ['man', 'Mặn'],
-            ['rau', 'Rau'],
-            ['canh', 'Canh'],
-          ] as const).map(([k, lbl]) => (
-            <Chip key={k} label={lbl} selected={slot === k} onPress={() => setSlot(k)} />
-          ))}
-        </Row>
-      </Card>
+  const [open, setOpen] = useState<RecipeSummary | null>(null);
+  const k = useScaled();
+  const gap = k(12);
+  const cols = gridColumns(columnWidth, k(170), gap);
+  const tileW = Math.floor((columnWidth - gap * (cols - 1)) / cols);
+  const filters: { key: string; label: string; on: boolean; press: () => void }[] = [
+    { key: 't15', label: '≤ 15 phút', on: maxMin === 15, press: () => setMaxMin(15) },
+    { key: 't30', label: '≤ 30 phút', on: maxMin === 30, press: () => setMaxMin(30) },
+    { key: 'tany', label: 'Mọi lúc', on: maxMin === undefined, press: () => setMaxMin(undefined) },
+    { key: 'enough', label: 'Đủ đồ', on: onlyEnough, press: () => setOnlyEnough((v) => !v) },
+    ...(['all', 'man', 'rau', 'canh'] as const).map((sl) => ({
+      key: sl,
+      label: sl === 'all' ? 'Tất cả' : SLOT_LABEL[sl],
+      on: slot === sl,
+      press: () => setSlot(sl),
+    })),
+  ];
+  const openPct = open?.pantry_match_ratio != null ? Math.round(open.pantry_match_ratio * 100) : null;
 
-      {recipesQ.isLoading ? <Loading rows={3} /> : null}
+  return (
+    <View testID="quick-cook-panel" style={{ gap: k(space.lg) }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: k(8) }}>
+        {filters.map((f, i) => (
+          <View key={f.key} style={{ flexDirection: 'row', alignItems: 'center', gap: k(8) }}>
+            {i === 4 ? <View style={{ width: 1, height: k(24), backgroundColor: c.hairline }} /> : null}
+            <Chip label={f.label} selected={f.on} onPress={f.press} />
+          </View>
+        ))}
+      </ScrollView>
+
+      {recipesQ.isLoading ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
+          {Array.from({ length: cols * 2 }, (_, i) => (
+            <Skeleton key={i} width={tileW} height={Math.round(tileW * 1.25)} r={k(20)} />
+          ))}
+        </View>
+      ) : null}
       {recipesQ.error ? <ErrorBox message={errorText(recipesQ.error)} onRetry={() => recipesQ.refetch()} /> : null}
 
       {recipesQ.data && sortedRecipes.length === 0 ? (
         <Empty
-          title="Chưa tìm thấy món khớp bộ lọc"
-          body="Thử bỏ lọc Đủ đồ trong tủ, tăng thời gian nấu hoặc tìm thêm món trong kho công thức."
+          title="Chưa có món khớp"
+          body="Bỏ bớt bộ lọc hoặc tìm thêm trong kho công thức."
           action={
             <Row gap={space.sm}>
               <Button
@@ -208,91 +208,110 @@ function QuickCookPanel({
         />
       ) : null}
 
-      <View style={{ gap: space.md, flexDirection: isWide ? 'row' : 'column', flexWrap: isWide ? 'wrap' : 'nowrap' }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
         {sortedRecipes.map((r) => {
           const ratio = r.pantry_match_ratio;
-          const pct = ratio != null ? Math.round(ratio * 100) : null;
           const full = ratio != null && ratio >= 1;
           const photo = recipePhotoFor(r.name_vi, r.slot);
-          const logged = Boolean(loggedIds[r.id]);
           return (
-            <Card key={r.id} style={{ gap: space.md, width: cardWidth }}>
-              <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', alignItems: 'center' }} gap={space.md}>
-                <Row gap={space.md} style={{ flex: 1, minWidth: 0, flexWrap: 'nowrap' }}>
-                  {photo ? (
-                    <Image
-                      source={photo}
-                      contentFit="cover"
-                      style={{ width: 56, height: 56, borderRadius: radius.sm, backgroundColor: c.surfaceAlt }}
-                      accessibilityLabel={r.name_vi}
-                    />
-                  ) : (
-                    <View
-                      style={{
-                        width: 56,
-                        height: 56,
-                        borderRadius: radius.sm,
-                        backgroundColor: c.accentSoft,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}>
-                      <T v="small" tone="accent" style={{ fontFamily: font.semibold }}>
-                        {SLOT_LABEL[r.slot]}
-                      </T>
-                    </View>
-                  )}
-                  <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
-                    <Row gap={space.xs}>
-                      <T v="small" tone="herb" style={{ fontFamily: font.semibold }}>
-                        {SLOT_LABEL[r.slot]} · {r.total_minutes} phút
-                      </T>
-                      {pct != null ? (
-                        <View style={{ backgroundColor: full ? c.herbSoft : c.warnSoft, paddingHorizontal: 6, paddingVertical: 1, borderRadius: radius.sm }}>
-                          <T v="small" tone={full ? 'herb' : 'warn'} tabular style={{ fontWeight: '600' }}>
-                            {full ? 'Đủ đồ' : `Có ${pct}% đồ`}
-                          </T>
-                        </View>
-                      ) : null}
-                    </Row>
-                    <T v="title" numberOfLines={2}>
-                      {r.name_vi}
-                    </T>
+            <Pressable
+              key={r.id}
+              testID="quick-cook-card"
+              accessibilityRole="button"
+              accessibilityLabel={`${r.name_vi}, ${r.total_minutes} phút. Xem chi tiết`}
+              onPress={() => setOpen(r)}
+              style={({ pressed }) => [
+                styles.tile,
+                { width: tileW, borderRadius: k(20), backgroundColor: c.surfaceCard, borderColor: c.hairline, transform: [{ scale: pressed ? 0.97 : 1 }] },
+              ]}>
+              <View style={{ width: '100%', height: Math.round(tileW * 0.78), backgroundColor: c.accentSoft }}>
+                {photo ? (
+                  <Image source={photo} contentFit="cover" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+                ) : (
+                  <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
+                    <Icon name="pot" size={34} color={c.accent} />
                   </View>
-                </Row>
-                {r.kcal_per_serving != null ? (
-                  <T v="label" tone="accent" tabular style={{ flexShrink: 0 }}>
-                    {Math.round(r.kcal_per_serving)} kcal
-                  </T>
+                )}
+                {ratio != null ? (
+                  <View style={[styles.badge, { top: k(8), left: k(8), backgroundColor: full ? c.herb : 'rgba(28,20,15,0.66)' }]}>
+                    <Text style={{ fontFamily: font.bold, fontSize: k(11), color: '#FFFFFF' }}>{full ? 'Đủ đồ' : `${Math.round(ratio * 100)}% đồ`}</Text>
+                  </View>
                 ) : null}
-              </Row>
-
-              <Row gap={space.sm}>
-                <Button
-                  label="Xem cách nấu"
-                  kind="secondary"
-                  compact
-                  onPress={() => router.push({ pathname: '/mon/[id]', params: { id: r.id } })}
-                />
-                <Button
-                  label={logged ? 'Đã ghi Nhật ký' : 'Đã ăn · Ghi Nhật ký'}
-                  kind={logged ? 'secondary' : 'primary'}
-                  compact
-                  disabled={logged}
-                  onPress={() => void quickLogRecipe(r)}
-                />
-              </Row>
-            </Card>
+              </View>
+              <View style={{ padding: k(12), gap: k(4) }}>
+                <Text numberOfLines={2} style={{ fontFamily: font.semibold, fontSize: k(15), lineHeight: k(20), color: c.text, minHeight: k(40) }}>
+                  {r.name_vi}
+                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(6) }}>
+                  <Icon name="clock" size={14} color={c.muted} />
+                  <Text style={{ fontFamily: font.medium, fontSize: k(12), color: c.muted }}>{r.total_minutes}′</Text>
+                  {r.kcal_per_serving != null ? (
+                    <Text style={{ fontFamily: font.semibold, fontSize: k(12), color: c.accent, marginLeft: 'auto' }}>{Math.round(r.kcal_per_serving)} kcal</Text>
+                  ) : null}
+                </View>
+              </View>
+            </Pressable>
           );
         })}
       </View>
 
       <Row gap={space.sm} style={{ justifyContent: 'space-between' }}>
-        <Button label="Tìm tất cả công thức →" kind="ghost" onPress={onOpenExplore} />
+        <Button label="Mọi công thức →" kind="ghost" onPress={onOpenExplore} />
         <Button label="Ghép mâm 3 món →" kind="ghost" onPress={onSwitchTray} />
       </Row>
+
+      <DetailModal
+        visible={open !== null}
+        onClose={() => setOpen(null)}
+        photo={open ? recipePhotoFor(open.name_vi, open.slot) : null}
+        kicker={open ? `Món ${SLOT_LABEL[open.slot].toLowerCase()} · ${open.total_minutes} phút` : undefined}
+        title={open?.name_vi ?? ''}
+        testID="recipe-detail"
+        actions={
+          open ? (
+            <>
+              <Button
+                label="Xem cách nấu"
+                onPress={() => {
+                  const id = open.id;
+                  setOpen(null);
+                  router.push({ pathname: '/mon/[id]', params: { id } });
+                }}
+              />
+              <Button
+                label={loggedIds[open.id] ? 'Đã ghi Nhật ký' : 'Đã ăn · Ghi Nhật ký'}
+                kind="secondary"
+                disabled={Boolean(loggedIds[open.id])}
+                onPress={() => void quickLogRecipe(open)}
+              />
+            </>
+          ) : null
+        }>
+        {open ? (
+          <>
+            <StatGrid
+              items={[
+                { label: 'kcal / suất', value: open.kcal_per_serving != null ? String(Math.round(open.kcal_per_serving)) : '—', tone: c.accent },
+                { label: 'đạm', value: `${Math.round(open.protein_g ?? 0)} g`, tone: c.macroChart.protein },
+                { label: 'tinh bột', value: `${Math.round(open.carbs_g ?? 0)} g`, tone: c.macroChart.carb },
+                { label: 'chất béo', value: `${Math.round(open.fat_g ?? 0)} g`, tone: c.macroChart.lipid },
+              ]}
+            />
+            {openPct != null ? (
+              <DetailRow label="Đồ trong tủ" value={openPct >= 100 ? 'Đủ cả' : `Có ${openPct}%`} />
+            ) : null}
+            <DetailRow label="Khẩu phần" value={`${open.servings} người`} />
+          </>
+        ) : null}
+      </DetailModal>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  tile: { overflow: 'hidden', borderWidth: 1 },
+  badge: { position: 'absolute', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
+});
 
 function MealSwitch({ meal, onChange }: { meal: Meal; onChange: (m: Meal) => void }) {
   const { c } = useTheme();

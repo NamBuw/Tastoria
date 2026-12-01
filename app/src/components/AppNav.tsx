@@ -11,6 +11,7 @@ import { useLots } from '@/lib/queries';
 import { font, RAIL, space, TABLET_MIN, uiScale, useScaled, useTheme, useUiScale } from '@/theme';
 
 import { BrandWordmark } from './Brand';
+import { TAB_OWNER } from './tabMotion';
 
 /** The five tabs, in order. Quét sits in the middle as a round red button. */
 export const NAV_ITEMS: readonly { name: string; label: string; icon: IconName; testID: string; primary?: boolean }[] = [
@@ -22,10 +23,8 @@ export const NAV_ITEMS: readonly { name: string; label: string; icon: IconName; 
 ];
 
 /** Hidden routes light up the tab they belong to. */
-const OWNER: Record<string, string> = { 'nhat-ky': 'ho-so', 'di-cho': 'kho' };
-
 export function activeTab(routeName: string): string {
-  return OWNER[routeName] ?? routeName;
+  return TAB_OWNER[routeName] ?? routeName;
 }
 
 export function maskEmail(email: string): string {
