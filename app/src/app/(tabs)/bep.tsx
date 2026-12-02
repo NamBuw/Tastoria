@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { useNavigation, useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 import { AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
@@ -19,7 +19,7 @@ import { isoWeekKey, localDateString, useQuickMealLogs } from '@/lib/mealLog';
 import { getProgress } from '@/lib/onboarding';
 import { formatFriendlyQty, type GroupedPantryItem, groupLotsByIngredient } from '@/lib/pantryDisplay';
 import { currentMeal, MEAL_LABEL, qk, useLatestPlan, useLots, useProfile, useShoppingItems } from '@/lib/queries';
-import { font, radius, useLayout, useScaled, useTheme } from '@/theme';
+import { FONT, NavRailContext, radius, useContentColumn, useLayout, useScaled, useTheme } from '@/theme';
 
 const SLOT_ORDER = { man: 0, rau: 1, canh: 2 } as const;
 
@@ -96,6 +96,8 @@ export default function Home() {
   const todayPct = todayTarget && todayTarget > 0 ? Math.min(100, Math.round((todayTotalKcal / todayTarget) * 100)) : 0;
 
   const k = useScaled();
+  const col = useContentColumn();
+  const rail = useContext(NavRailContext);
 
   const quickAddStarter = async (name: string) => {
     setStarterBusy(name);
@@ -146,7 +148,9 @@ export default function Home() {
         <Rect x="0" y="0" width="100%" height="100%" fill="url(#heroShade)" />
       </Svg>
       <View style={{ position: 'absolute', left: k(20), right: k(20), bottom: k(18), gap: k(6) }}>
-        <Text style={[styles.heroKicker, { fontSize: k(13), lineHeight: k(18) }]}>{dateLine}</Text>
+        <Text style={[styles.heroKicker, { fontSize: k(13), lineHeight: k(18) }]}>
+          {plan.data ? `Mâm ${ordered.length} món · ${plan.data.persons} người` : 'Gợi ý từ đồ trong tủ'}
+        </Text>
         <Text accessibilityRole="header" style={[styles.heroTitle, { fontSize: k(30), lineHeight: k(36) }]}>
           {MEAL_LABEL[meal]} hôm nay
         </Text>
@@ -176,14 +180,14 @@ export default function Home() {
         style={({ pressed }) => [styles.stripMain, { gap: k(14), opacity: pressed ? 0.75 : 1 }]}>
         <KcalRing size={k(64)} pct={todayPct} kcal={todayTotalKcal} />
         <View style={{ flex: 1, minWidth: 0, gap: k(6) }}>
-          <Text style={{ fontFamily: font.semibold, fontSize: k(15), color: c.text }}>
-            Đã ăn hôm nay{todayTarget ? <Text style={{ color: c.muted, fontFamily: font.regular }}> / {Math.round(todayTarget)}</Text> : null}
+          <Text style={{ ...FONT.semibold, fontSize: k(15), color: c.text }}>
+            Đã ăn hôm nay{todayTarget ? <Text style={{ color: c.muted, ...FONT.regular }}> / {Math.round(todayTarget)}</Text> : null}
           </Text>
           <View style={{ flexDirection: 'row', gap: k(12) }}>
             {macros.map((m) => (
               <View key={m.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
                 <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: m.tone }} />
-                <Text style={{ fontFamily: font.medium, fontSize: k(13), color: c.muted }}>{Math.round(m.value ?? 0)}g</Text>
+                <Text style={{ ...FONT.medium, fontSize: k(13), color: c.muted }}>{Math.round(m.value ?? 0)}g</Text>
               </View>
             ))}
           </View>
@@ -202,48 +206,74 @@ export default function Home() {
   );
 
   const shopCount = (shoppingQ.data?.items ?? []).filter((x) => x.status === 'open').length;
-  const actions = (
-    <View style={{ gap: k(10) }}>
-    <View style={{ flexDirection: 'row', gap: k(10) }}>
-      <QuickAction primary icon="camera" label="Chụp món" testID="home-scan-calorie" onPress={goLog} />
-      <QuickAction icon="pot" label="Nấu nhanh" testID="home-quick-cook" onPress={() => router.push('/mam')} />
-      <QuickAction icon="bag" label="Thêm đồ" testID="home-scan-haul" onPress={() => router.push({ pathname: '/quet', params: { mode: 'haul' } })} />
-      <QuickAction icon="sliders" label="Kiểm kê" testID="home-scan-fridge" onPress={() => router.push({ pathname: '/quet', params: { mode: 'fridge' } })} />
-    </View>
-      {shopCount ? (
-        <Pressable
-          testID="home-shopping"
-          accessibilityRole="button"
-          accessibilityLabel={`Danh sách đi chợ: ${shopCount} món cần mua`}
-          onPress={() => router.push('/di-cho')}
-          style={({ pressed }) => [styles.shop, { borderRadius: k(16), padding: k(12), backgroundColor: c.surfaceCard, borderColor: c.hairline, opacity: pressed ? 0.8 : 1 }]}>
-          <View style={[styles.actionDisc, { width: k(34), height: k(34), backgroundColor: c.warnSoft }]}>
-            <Icon name="cart" size={18} color={c.warn} />
-          </View>
-          <Text style={{ flex: 1, fontFamily: font.semibold, fontSize: k(15), color: c.text }}>
-            Đi chợ <Text style={{ color: c.muted, fontFamily: font.regular }}>· {shopCount} món cần mua</Text>
-          </Text>
-          <Icon name="chevron-right" size={18} color={c.muted} />
-        </Pressable>
-      ) : null}
+  const greeting = meal === 'lunch' ? 'Trưa nay ăn gì nhỉ?' : 'Tối nay ăn gì nhỉ?';
+
+  // Plum band continuing the app bar: date, greeting, and four plain shortcuts (icons on the colour, no tiles).
+  // Phones run it edge to edge; beside the tablet rail it is a rounded card in the column, so the rail
+  // always stands on the sand.
+  const band = (
+    <View
+      testID="home-band"
+      style={[
+        { backgroundColor: c.brand, gap: k(18), paddingTop: k(rail ? 22 : 6), paddingBottom: k(22) },
+        rail
+          ? { borderRadius: k(26), paddingHorizontal: k(22), marginLeft: col.left, marginRight: col.right, marginTop: k(16) }
+          : { paddingLeft: col.left + k(4), paddingRight: col.right + k(4), borderBottomLeftRadius: k(26), borderBottomRightRadius: k(26) },
+      ]}>
+      <View style={{ gap: k(2) }}>
+        <Text style={{ ...FONT.medium, fontSize: k(13), color: 'rgba(255,255,255,0.75)' }}>{dateLine}</Text>
+        <Text accessibilityRole="header" style={{ ...FONT.bold, fontSize: k(26), lineHeight: k(32), color: '#FFFFFF', letterSpacing: -0.4 }}>
+          {greeting}
+        </Text>
+      </View>
+      <View style={{ flexDirection: 'row' }}>
+        <BandAction icon="note" label="Ghi bữa" testID="home-scan-calorie" onPress={goLog} />
+        <BandAction icon="pot" label="Nấu nhanh" testID="home-quick-cook" onPress={() => router.push('/mam')} />
+        <BandAction icon="sliders" label="Kiểm kê" testID="home-scan-fridge" onPress={() => router.push({ pathname: '/quet', params: { mode: 'fridge' } })} />
+        <BandAction icon="cart" label="Đi chợ" testID="home-shopping" badge={shopCount} onPress={() => router.push('/di-cho')} />
+      </View>
     </View>
   );
+
+  const urgent = soon.find((g) => g.freshness_label === 'dung_ngay') ?? soon[0];
+  const alertCard = urgent ? (
+    <View style={[styles.alert, { borderRadius: k(18), padding: k(14), gap: k(12), borderColor: c.fresh[urgent.freshness_label], backgroundColor: c.surfaceCard }]}>
+      <Icon name="alert-triangle" size={24} color={c.fresh[urgent.freshness_label]} />
+      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+        <Text numberOfLines={1} style={{ ...FONT.bold, fontSize: k(16), color: c.text }}>
+          {urgent.ingredient_name_vi} {urgent.freshness_label === 'dung_ngay' ? 'cần dùng hôm nay' : urgent.freshness_label === 'dung_som' ? 'nên dùng sớm' : 'cần kiểm tra'}
+        </Text>
+        <Text numberOfLines={1} style={{ ...FONT.regular, fontSize: k(13), color: c.muted }}>
+          {soon.length > 1 ? `và ${soon.length - 1} món khác trong tủ` : 'Bấm để xem lượng còn lại'}
+        </Text>
+      </View>
+      <Pressable
+        testID="home-urgent"
+        accessibilityRole="button"
+        accessibilityLabel={`Xem ${urgent.ingredient_name_vi}`}
+        onPress={() => setLotOpen(urgent)}
+        hitSlop={6}
+        style={({ pressed }) => [styles.alertBtn, { width: k(44), height: k(44), backgroundColor: c.fresh[urgent.freshness_label], opacity: pressed ? 0.8 : 1 }]}>
+        <Icon name="arrow-right" size={22} color="#FFFFFF" />
+      </Pressable>
+    </View>
+  ) : null;
 
   const soonSection = (
     <View style={{ gap: k(10) }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(8) }}>
-          <Text accessibilityRole="header" style={{ fontFamily: font.displaySemibold, fontSize: k(21), color: c.text }}>
+          <Text accessibilityRole="header" style={{ ...FONT.bold, fontSize: k(21), color: c.text }}>
             {groupedLots.length === 0 && lots.data ? 'Tủ đang trống' : 'Dùng trước'}
           </Text>
           {soon.length ? (
             <View style={[styles.count, { backgroundColor: c.accentSoft }]}>
-              <Text style={{ fontFamily: font.bold, fontSize: k(12), color: c.accent }}>{soon.length}</Text>
+              <Text style={{ ...FONT.bold, fontSize: k(12), color: c.accent }}>{soon.length}</Text>
             </View>
           ) : null}
         </View>
         <Pressable accessibilityRole="link" onPress={() => router.push('/kho')} hitSlop={8}>
-          <Text style={{ fontFamily: font.semibold, fontSize: k(14), color: c.accent }}>Tủ lạnh →</Text>
+          <Text style={{ ...FONT.semibold, fontSize: k(14), color: c.accent }}>Tủ lạnh →</Text>
         </Pressable>
       </View>
       {lots.isLoading ? <Skeleton height={k(96)} r={radius.lg} /> : null}
@@ -259,7 +289,7 @@ export default function Home() {
       {lots.data && groupedLots.length > 0 && soon.length === 0 ? (
         <View style={[styles.allFresh, { backgroundColor: c.herbSoft, borderRadius: k(18), padding: k(14) }]}>
           <Icon name="check" size={18} color={c.herb} />
-          <Text style={{ fontFamily: font.semibold, fontSize: k(14), color: c.herb }}>Cả {groupedLots.length} món đều tươi</Text>
+          <Text style={{ ...FONT.semibold, fontSize: k(14), color: c.herb }}>Cả {groupedLots.length} món đều tươi</Text>
         </View>
       ) : null}
       {soon.length ? (
@@ -277,10 +307,10 @@ export default function Home() {
               <View style={[styles.freshDot, { width: k(30), height: k(30), backgroundColor: c.freshSoft[g.freshness_label] }]}>
                 <View style={{ width: k(10), height: k(10), borderRadius: 99, backgroundColor: c.fresh[g.freshness_label] }} />
               </View>
-              <Text numberOfLines={1} style={{ fontFamily: font.semibold, fontSize: k(15), color: c.text }}>
+              <Text numberOfLines={1} style={{ ...FONT.semibold, fontSize: k(15), color: c.text }}>
                 {g.ingredient_name_vi}
               </Text>
-              <Text numberOfLines={1} style={{ fontFamily: font.medium, fontSize: k(12), color: c.fresh[g.freshness_label] }}>
+              <Text numberOfLines={1} style={{ ...FONT.medium, fontSize: k(12), color: c.fresh[g.freshness_label] }}>
                 {BADGE_LABEL[g.freshness_label]}
               </Text>
             </Pressable>
@@ -291,7 +321,7 @@ export default function Home() {
   );
 
   return (
-    <Screen testID="screen-home">
+    <Screen testID="screen-home" header={band}>
       <Columns
         split={[6, 5]}
         left={
@@ -302,7 +332,7 @@ export default function Home() {
         }
         right={
           <>
-            {actions}
+            {alertCard}
             {soonSection}
           </>
         }
@@ -393,37 +423,32 @@ function KcalRing({ size, pct, kcal }: { size: number; pct: number; kcal: number
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
       </Svg>
-      <Text style={{ fontFamily: font.displaySemibold, fontSize: Math.round(size * 0.27), color: c.text }}>{kcal}</Text>
-      <Text style={{ fontFamily: font.medium, fontSize: Math.round(size * 0.15), lineHeight: Math.round(size * 0.18), color: c.muted }}>kcal</Text>
+      <Text style={{ ...FONT.bold, fontSize: Math.round(size * 0.27), color: c.text }}>{kcal}</Text>
+      <Text style={{ ...FONT.medium, fontSize: Math.round(size * 0.15), lineHeight: Math.round(size * 0.18), color: c.muted }}>kcal</Text>
     </View>
   );
 }
 
-/** Square shortcut: an icon in a soft disc over a one-word label. */
-function QuickAction({ icon, label, onPress, testID, primary }: { icon: IconName; label: string; onPress: () => void; testID: string; primary?: boolean }) {
+/** Shortcut on the plum band: a white line icon over a short label, no tile (badge for counts). */
+function BandAction({ icon, label, onPress, testID, badge }: { icon: IconName; label: string; onPress: () => void; testID: string; badge?: number }) {
   const { c } = useTheme();
   const k = useScaled();
   return (
     <Pressable
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={badge ? `${label}: ${badge}` : label}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.action,
-        {
-          paddingVertical: k(14),
-          borderRadius: k(20),
-          gap: k(8),
-          backgroundColor: primary ? c.accent : c.surfaceCard,
-          borderColor: primary ? c.accent : c.hairline,
-          transform: [{ scale: pressed ? 0.95 : 1 }],
-        },
-      ]}>
-      <View style={[styles.actionDisc, { width: k(42), height: k(42), backgroundColor: primary ? c.accentDisplay : c.accentSoft }]}>
-        <Icon name={icon} size={22} color={primary ? c.onAccent : c.accent} />
+      style={({ pressed }) => ({ flex: 1, minWidth: 0, alignItems: 'center', gap: k(8), paddingVertical: k(4), opacity: pressed ? 0.7 : 1 })}>
+      <View>
+        <Icon name={icon} size={28} color="#FFFFFF" />
+        {badge ? (
+          <View style={[styles.badge, { backgroundColor: c.brandDot, borderColor: c.brand }]}>
+            <Text style={{ ...FONT.bold, fontSize: 10, lineHeight: 12, color: c.espresso }}>{badge > 9 ? '9+' : badge}</Text>
+          </View>
+        ) : null}
       </View>
-      <Text numberOfLines={1} style={{ fontFamily: font.semibold, fontSize: k(13), color: primary ? c.onAccent : c.text }}>
+      <Text numberOfLines={1} style={{ ...FONT.semibold, fontSize: k(14), color: '#FFFFFF' }}>
         {label}
       </Text>
     </Pressable>
@@ -432,17 +457,17 @@ function QuickAction({ icon, label, onPress, testID, primary }: { icon: IconName
 
 const styles = StyleSheet.create({
   hero: { overflow: 'hidden', boxShadow: '0px 14px 30px rgba(59, 42, 32, 0.22)' },
-  heroKicker: { fontFamily: font.semibold, color: 'rgba(255,255,255,0.82)', letterSpacing: 0.3 },
-  heroTitle: { fontFamily: font.displaySemibold, color: '#FFFFFF', letterSpacing: -0.4 },
+  heroKicker: { ...FONT.semibold, color: 'rgba(255,255,255,0.82)', letterSpacing: 0.3 },
+  heroTitle: { ...FONT.bold, color: '#FFFFFF', letterSpacing: -0.4 },
   heroPill: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
-  heroPillText: { fontFamily: font.bold, color: '#FFFFFF' },
-  heroMeta: { fontFamily: font.medium, color: 'rgba(255,255,255,0.88)' },
+  heroPillText: { ...FONT.bold, color: '#FFFFFF' },
+  heroMeta: { ...FONT.medium, color: 'rgba(255,255,255,0.88)' },
   strip: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1 },
   stripMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center' },
   plus: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
-  action: { flex: 1, minWidth: 0, alignItems: 'center', borderWidth: 1 },
-  shop: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1 },
-  actionDisc: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  alert: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5 },
+  alertBtn: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  badge: { position: 'absolute', top: -6, right: -10, minWidth: 18, height: 18, borderRadius: 9, borderWidth: 2, paddingHorizontal: 3, alignItems: 'center', justifyContent: 'center' },
   count: { minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
   allFresh: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   soonCard: { borderWidth: 1, gap: 6 },

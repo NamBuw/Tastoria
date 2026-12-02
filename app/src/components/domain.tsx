@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import type { Schemas } from '@/api/client';
-import { font, radius, space, TOUCH, useTheme, useUiScale } from '@/theme';
+import { FONT, radius, space, TOUCH, useTheme, useUiScale } from '@/theme';
 
 import { SVG_HIDDEN } from './a11y';
 import { recipePhotoFor } from './Brand';
@@ -53,7 +53,7 @@ export function FreshBadge({
         },
       ]}
       accessibilityLabel={`Độ tươi: ${FRESH_LABEL[value]}`}>
-      <Text style={{ fontFamily: font.semibold, fontSize: small ? 13 : 14, lineHeight: small ? 18 : 20, color: c.fresh[value], flexShrink: 1 }}>
+      <Text style={{ ...FONT.semibold, fontSize: small ? 13 : 14, lineHeight: small ? 18 : 20, color: c.fresh[value], flexShrink: 1 }}>
         {BADGE_LABEL[value]}
       </Text>
     </View>
@@ -160,13 +160,13 @@ export function Tray({
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}>
-                <T v="small" tone="accent" style={{ fontFamily: font.semibold }}>
+                <T v="small" tone="accent" style={{ ...FONT.semibold }}>
                   {SLOT_LABEL[it.slot]}
                 </T>
               </View>
             )}
             <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-              <T v="small" tone="accent" style={{ fontFamily: font.semibold }}>
+              <T v="small" tone="accent" style={{ ...FONT.semibold }}>
                 Món {SLOT_LABEL[it.slot].toLowerCase()}
               </T>
               <T v={compact ? 'body' : 'title'} numberOfLines={2}>
@@ -304,7 +304,8 @@ export type IconName =
   | 'lock-check'
   | 'chevron-down'
   | 'chevron-up'
-  | 'list';
+  | 'list'
+  | 'note';
 
 export { SVG_HIDDEN };
 
@@ -338,6 +339,7 @@ export function Icon({ name, color, size: base = 24 }: { name: IconName; color: 
       {name === 'chevron-right' && <Path {...p} d="M9 6l6 6-6 6" />}
       {name === 'chevron-down' && <Path {...p} d="M6 9l6 6 6-6" />}
       {name === 'chevron-up' && <Path {...p} d="M6 15l6-6 6 6" />}
+      {name === 'note' && <Path {...p} d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5" />}
       {name === 'list' && <Path {...p} d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />}
       {name === 'compass' && <Path {...p} d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5.5-5.5 2 2-5.5z" />}
       {name === 'shield' && <Path {...p} d="M12 3l7 3v5.5c0 4.5-3 7.8-7 9.5-4-1.7-7-5-7-9.5V6z" />}

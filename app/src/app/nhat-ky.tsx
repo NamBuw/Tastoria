@@ -24,7 +24,7 @@ import {
 } from '@/lib/mealLog';
 import { goTab } from '@/lib/nav';
 import { MEAL_LABEL, qk, useProfile } from '@/lib/queries';
-import { font, radius, space, TOUCH, useLayout, useScaled, useTheme } from '@/theme';
+import { FONT, radius, space, TOUCH, useLayout, useScaled, useTheme } from '@/theme';
 
 const WD = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
@@ -248,10 +248,10 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
           style={{ borderRadius: k(22), padding: k(16), gap: k(12), backgroundColor: c.surfaceCard, borderWidth: 1, borderColor: c.hairline }}>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: k(8) }}>
             <View style={{ flexShrink: 1 }}>
-              <Text style={{ fontFamily: font.semibold, fontSize: k(13), color: c.accent }}>Hôm nay</Text>
-              <Text accessibilityRole="header" style={{ fontFamily: font.displaySemibold, fontSize: k(32), lineHeight: k(38), color: c.text }}>
+              <Text style={{ ...FONT.semibold, fontSize: k(13), color: c.accent }}>Hôm nay</Text>
+              <Text accessibilityRole="header" style={{ ...FONT.bold, fontSize: k(32), lineHeight: k(38), color: c.text }}>
                 {todayTotalKcal}
-                <Text style={{ fontFamily: font.medium, fontSize: k(15), color: c.muted }}> kcal</Text>
+                <Text style={{ ...FONT.medium, fontSize: k(15), color: c.muted }}> kcal</Text>
               </Text>
             </View>
             <Pressable
@@ -268,7 +268,7 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
                 justifyContent: 'center',
                 backgroundColor: pressed ? c.accentSoft : c.surfaceAlt,
               })}>
-              <Text style={{ fontFamily: font.semibold, fontSize: k(13), color: c.text }}>Chi tiết</Text>
+              <Text style={{ ...FONT.semibold, fontSize: k(13), color: c.text }}>Chi tiết</Text>
             </Pressable>
           </View>
           {todayTarget != null ? (
@@ -283,7 +283,7 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
                   }}
                 />
               </View>
-              <Text style={{ fontFamily: font.medium, fontSize: k(13), color: todayDiff != null && todayDiff >= 0 ? c.herb : c.warn }}>
+              <Text style={{ ...FONT.medium, fontSize: k(13), color: todayDiff != null && todayDiff >= 0 ? c.herb : c.warn }}>
                 {todayDiff != null ? (todayDiff >= 0 ? `Còn lại ${todayDiff} kcal` : `Vượt ${Math.abs(todayDiff)} kcal`) : ''}
                 <Text style={{ color: c.muted }}> · mục tiêu {Math.round(todayTarget)}</Text>
               </Text>
@@ -297,7 +297,7 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
             ].map(([label, g, color]) => (
               <View key={label as string} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color as string }} />
-                <Text style={{ fontFamily: font.medium, fontSize: k(13), color: c.muted }}>
+                <Text style={{ ...FONT.medium, fontSize: k(13), color: c.muted }}>
                   {label as string} {Math.round((g as number | null) ?? 0)}g
                 </Text>
               </View>

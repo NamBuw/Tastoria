@@ -12,7 +12,7 @@ import { Button, Chip, Empty, ErrorBox, Loading, Notice, Row, Screen, Section, S
 import { useCatalog } from '@/lib/catalog';
 import { formatFriendlyQty, groupLotsByIngredient, type GroupedPantryItem, type Ingredient, type Lot } from '@/lib/pantryDisplay';
 import { useLots, useShoppingItems } from '@/lib/queries';
-import { font, gridColumns, space, useLayout, useScaled, useTheme } from '@/theme';
+import { FONT, gridColumns, space, useLayout, useScaled, useTheme } from '@/theme';
 
 
 type Qty = Schemas['QuantityInput'];
@@ -73,14 +73,14 @@ const GroupCard = memo(function GroupCard({
         </View>
         {check ? <Icon name="alert-triangle" size={16} color={c.warn} /> : null}
       </View>
-      <Text numberOfLines={1} style={{ fontFamily: font.semibold, fontSize: k(16), lineHeight: k(22), color: c.text, marginTop: k(8) }}>
+      <Text numberOfLines={1} style={{ ...FONT.semibold, fontSize: k(16), lineHeight: k(22), color: c.text, marginTop: k(8) }}>
         {item.ingredient_name_vi}
       </Text>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: k(6) }}>
-        <Text numberOfLines={1} style={{ fontFamily: font.medium, fontSize: k(13), color: c.muted, flexShrink: 1 }}>
+        <Text numberOfLines={1} style={{ ...FONT.medium, fontSize: k(13), color: c.muted, flexShrink: 1 }}>
           {qtyText}
         </Text>
-        <Text numberOfLines={1} style={{ fontFamily: font.semibold, fontSize: k(12), color: c.fresh[item.freshness_label] }}>
+        <Text numberOfLines={1} style={{ ...FONT.semibold, fontSize: k(12), color: c.fresh[item.freshness_label] }}>
           {BADGE_LABEL[item.freshness_label]}
         </Text>
       </View>
@@ -141,7 +141,7 @@ export default function Pantry() {
           Tủ lạnh
         </T>
         {lots.data ? (
-          <Text style={{ fontFamily: font.semibold, fontSize: k(15), color: c.muted }}>{grouped.length} món</Text>
+          <Text style={{ ...FONT.semibold, fontSize: k(15), color: c.muted }}>{grouped.length} món</Text>
         ) : null}
       </View>
       <Row gap={space.sm} style={{ flexWrap: 'nowrap' }}>
@@ -173,8 +173,8 @@ export default function Pantry() {
           <Icon name="cart" size={24} color={c.warn} />
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={{ fontFamily: font.bold, fontSize: k(18), color: c.text }}>Đi chợ</Text>
-          <Text style={{ fontFamily: font.medium, fontSize: k(14), color: openShopCount ? c.warn : c.muted }}>
+          <Text style={{ ...FONT.bold, fontSize: k(18), color: c.text }}>Đi chợ</Text>
+          <Text style={{ ...FONT.medium, fontSize: k(14), color: openShopCount ? c.warn : c.muted }}>
             {openShopCount ? `${openShopCount} món cần mua` : 'Danh sách đang trống'}
           </Text>
         </View>
@@ -191,7 +191,7 @@ export default function Pantry() {
           placeholder="Tìm trong tủ…"
           placeholderTextColor={c.muted}
           autoCapitalize="none"
-          style={{ flex: 1, minWidth: 0, height: '100%', fontFamily: font.regular, fontSize: k(16), color: c.text }}
+          style={{ flex: 1, minWidth: 0, height: '100%', ...FONT.regular, fontSize: k(16), color: c.text }}
         />
       </View>
 
@@ -214,7 +214,7 @@ export default function Pantry() {
           onPress={() => setCheckOpen(true)}
           style={({ pressed }) => [styles.banner, { borderRadius: k(14), padding: k(12), backgroundColor: c.warnSoft, opacity: pressed ? 0.8 : 1 }]}>
           <Icon name="alert-triangle" size={18} color={c.warn} />
-          <Text style={{ flex: 1, fontFamily: font.semibold, fontSize: k(14), color: c.warn }}>{checkCount} món cần kiểm tra</Text>
+          <Text style={{ flex: 1, ...FONT.semibold, fontSize: k(14), color: c.warn }}>{checkCount} món cần kiểm tra</Text>
           <Icon name="chevron-right" size={18} color={c.warn} />
         </Pressable>
       ) : null}

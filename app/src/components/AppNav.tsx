@@ -8,9 +8,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '@/components/domain';
 import { groupLotsByIngredient } from '@/lib/pantryDisplay';
 import { useLots } from '@/lib/queries';
-import { font, RAIL, space, TABLET_MIN, uiScale, useScaled, useTheme, useUiScale } from '@/theme';
+import { FONT, RAIL, space, TABLET_MIN, uiScale, useScaled, useTheme, useUiScale } from '@/theme';
 
-import { BrandWordmark } from './Brand';
+import { BowlMark, BrandWordmark } from './Brand';
 import { TAB_OWNER } from './tabMotion';
 
 /** The five tabs, in order. Quét sits in the middle as a round red button. */
@@ -73,7 +73,10 @@ export function TopBar() {
             paddingRight: insets.right + k(phone ? space.sm : space.lg),
           },
         ]}>
-        <BrandWordmark size={Math.round(bar * 0.56)} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(8) }} accessible accessibilityLabel="Mỹ Vị">
+          <BowlMark size={Math.round(bar * 0.48)} />
+          <BrandWordmark size={Math.round(bar * 0.56)} />
+        </View>
         <View style={{ flex: 1 }} />
         <TopIcon icon="search" label="Tìm món" testID="top-search" onPress={() => router.push('/kham-pha' as Href)} />
         <TopIcon
@@ -275,7 +278,7 @@ function NavButton({
                 <Icon name={item.icon} color={c.onAccent} size={icon(rail ? 22 : 24)} />
               </View>
             </View>
-            <Text numberOfLines={1} style={[styles.label, label, { color: c.text, fontFamily: font.bold }]}>
+            <Text numberOfLines={1} style={[styles.label, label, { color: c.text, ...FONT.bold }]}>
               {item.label}
             </Text>
           </>
@@ -316,7 +319,7 @@ function NavButton({
           </View>
           <Text
             numberOfLines={1}
-            style={[styles.label, label, { color: active ? c.onEspresso : c.muted, fontFamily: active ? font.bold : font.semibold }]}>
+            style={[styles.label, label, { color: active ? c.onEspresso : c.muted, ...(active ? FONT.bold : FONT.semibold) }]}>
             {item.label}
           </Text>
         </View>
@@ -340,7 +343,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeText: { fontFamily: font.bold, fontSize: 10, lineHeight: 12 },
+  badgeText: { ...FONT.bold, fontSize: 10, lineHeight: 12 },
   bar: {
     flexDirection: 'row',
     alignItems: 'flex-start',

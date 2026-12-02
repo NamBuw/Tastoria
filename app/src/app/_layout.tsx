@@ -11,7 +11,7 @@ import { ApiError } from '@/api/client';
 import { SessionProvider, useSession } from '@/auth/session';
 import { PaperBackground } from '@/components/Brand';
 import { startOutbox } from '@/lib/outbox';
-import { font, ThemeProvider, useTheme } from '@/theme';
+import { FONT, ThemeProvider, useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => { });
 
@@ -24,10 +24,6 @@ const PUBLIC = new Set(['dang-nhap', 'dang-ky', 'quen-mat-khau', 'dat-lai-mat-kh
 
 export default function RootLayout() {
   const [loaded] = useFonts({
-    BeVietnamPro_400Regular: require('../../assets/fonts/BeVietnamPro_400Regular.ttf'),
-    BeVietnamPro_500Medium: require('../../assets/fonts/BeVietnamPro_500Medium.ttf'),
-    BeVietnamPro_600SemiBold: require('../../assets/fonts/BeVietnamPro_600SemiBold.ttf'),
-    BeVietnamPro_700Bold: require('../../assets/fonts/BeVietnamPro_700Bold.ttf'),
     Newsreader_500Medium: require('../../assets/fonts/Newsreader_500Medium.ttf'),
     Newsreader_600SemiBold: require('../../assets/fonts/Newsreader_600SemiBold.ttf'),
     Newsreader_700Bold: require('../../assets/fonts/Newsreader_700Bold.ttf'),
@@ -106,7 +102,7 @@ function Shell() {
             // One fixed plum bar on every screen: never transparent, never collapsing while content scrolls.
             headerStyle: { backgroundColor: c.brand },
             headerTintColor: c.onBrand,
-            headerTitleStyle: { fontFamily: font.semibold, color: c.onBrand },
+            headerTitleStyle: { ...FONT.semibold, color: c.onBrand },
             headerShadowVisible: false,
             headerTransparent: false,
             headerLargeTitle: false,

@@ -19,7 +19,7 @@ import { addQuickMealLog, defaultMealSlot, MEAL_SLOT_LABEL, type QuickMealLogEnt
 import { goTab } from '@/lib/nav';
 import { enqueueEvents } from '@/lib/outbox';
 import { qk, useHasConsent, useLots, useReference } from '@/lib/queries';
-import { font, space, useLayout, useScaled, useTheme } from '@/theme';
+import { FONT, space, useLayout, useScaled, useTheme } from '@/theme';
 
 /** Chi tiết món ăn: chỉnh số người ăn, thêm đồ thiếu vào đi chợ 1 chạm, và ghi bữa vào Nhật ký. */
 export default function RecipeDetail() {
@@ -198,8 +198,8 @@ export default function RecipeDetail() {
         { label: 'tinh bột', value: `${Math.round(carbsG)}g`, tone: c.macroChart.carb },
       ].map((m) => (
         <View key={m.label} style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 1 }}>
-          <Text style={{ fontFamily: font.displaySemibold, fontSize: k(19), lineHeight: k(24), color: m.tone }}>{m.value}</Text>
-          <Text style={{ fontFamily: font.medium, fontSize: k(11), color: c.muted }}>{m.label}</Text>
+          <Text style={{ ...FONT.bold, fontSize: k(19), lineHeight: k(24), color: m.tone }}>{m.value}</Text>
+          <Text style={{ ...FONT.medium, fontSize: k(11), color: c.muted }}>{m.label}</Text>
         </View>
       ))}
       {hasMacroData ? (
@@ -210,7 +210,7 @@ export default function RecipeDetail() {
           onPress={() => setNutritionOpen(true)}
           hitSlop={6}
           style={({ pressed }) => [styles.detailBtn, { height: k(36), paddingHorizontal: k(12), backgroundColor: pressed ? c.accentSoft : c.surfaceAlt }]}>
-          <Text style={{ fontFamily: font.semibold, fontSize: k(13), color: c.text }}>Chi tiết</Text>
+          <Text style={{ ...FONT.semibold, fontSize: k(13), color: c.text }}>Chi tiết</Text>
         </Pressable>
       ) : null}
     </View>
@@ -220,7 +220,7 @@ export default function RecipeDetail() {
     <View style={{ gap: k(space.md) }}>
       {r.make_ahead ? (
         <View style={{ borderRadius: k(16), backgroundColor: c.warnSoft, padding: k(14) }}>
-          <Text style={{ fontFamily: font.semibold, fontSize: k(14), color: c.warn }}>
+          <Text style={{ ...FONT.semibold, fontSize: k(14), color: c.warn }}>
             Chuẩn bị trước: {r.make_ahead.item_name_vi} ({r.make_ahead.whole_dish ? 'cả món' : `bước 1–${r.make_ahead.through_step_no}`})
           </Text>
         </View>
@@ -230,8 +230,8 @@ export default function RecipeDetail() {
       </Text>
       <View style={[styles.servings, { borderRadius: k(18), paddingLeft: k(16), paddingRight: k(6), paddingVertical: k(6), backgroundColor: c.surfaceCard, borderColor: c.hairline }]}>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={{ fontFamily: font.medium, fontSize: k(12), color: c.muted }}>Khẩu phần</Text>
-          <Text style={{ fontFamily: font.semibold, fontSize: k(16), color: c.text }}>cho {activeServings} người</Text>
+          <Text style={{ ...FONT.medium, fontSize: k(12), color: c.muted }}>Khẩu phần</Text>
+          <Text style={{ ...FONT.semibold, fontSize: k(16), color: c.text }}>cho {activeServings} người</Text>
         </View>
         <Stepper
           label="Số người ăn"
@@ -259,13 +259,13 @@ export default function RecipeDetail() {
               key={i.ingredient_id}
               style={{ flexDirection: 'row', alignItems: 'center', gap: k(10), paddingVertical: k(11), borderTopWidth: idx ? 1 : 0, borderTopColor: c.hairline }}>
               {lots.data ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: dot }} /> : null}
-              <Text style={{ flex: 1, minWidth: 0, fontFamily: font.medium, fontSize: k(16), color: c.text }}>
+              <Text style={{ flex: 1, minWidth: 0, ...FONT.medium, fontSize: k(16), color: c.text }}>
                 {i.name_vi}
                 {i.is_optional ? <Text style={{ color: c.muted }}> · tuỳ chọn</Text> : null}
               </Text>
               {!i.is_staple && short > 0 && lots.data ? (
                 addedShop ? (
-                  <Text style={{ fontFamily: font.semibold, fontSize: k(12), color: c.herb }}>Đã thêm</Text>
+                  <Text style={{ ...FONT.semibold, fontSize: k(12), color: c.herb }}>Đã thêm</Text>
                 ) : (
                   <Pressable
                     testID={`recipe-shop-${i.ingredient_id}`}
@@ -275,11 +275,11 @@ export default function RecipeDetail() {
                     hitSlop={6}
                     style={({ pressed }) => [styles.cartBtn, { height: k(28), paddingHorizontal: k(8), backgroundColor: pressed ? c.warn : c.warnSoft }]}>
                     <Icon name="cart" size={14} color={c.warn} />
-                    <Text style={{ fontFamily: font.semibold, fontSize: k(12), color: c.warn }}>Đi chợ</Text>
+                    <Text style={{ ...FONT.semibold, fontSize: k(12), color: c.warn }}>Đi chợ</Text>
                   </Pressable>
                 )
               ) : null}
-              <Text style={{ fontFamily: font.semibold, fontSize: k(15), color: c.text, minWidth: k(52), textAlign: 'right' }}>
+              <Text style={{ ...FONT.semibold, fontSize: k(15), color: c.text, minWidth: k(52), textAlign: 'right' }}>
                 {i.is_staple ? 'vừa đủ' : `${scaledGrams} g`}
               </Text>
             </View>
@@ -295,7 +295,7 @@ export default function RecipeDetail() {
           ].map(([color, label]) => (
             <View key={label} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
               <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} />
-              <Text style={{ fontFamily: font.regular, fontSize: k(12), color: c.muted }}>{label}</Text>
+              <Text style={{ ...FONT.regular, fontSize: k(12), color: c.muted }}>{label}</Text>
             </View>
           ))}
         </View>
@@ -308,10 +308,10 @@ export default function RecipeDetail() {
           onPress={() => router.push('/di-cho')}
           style={({ pressed }) => [styles.added, { borderRadius: k(14), padding: k(12), backgroundColor: c.herbSoft, opacity: pressed ? 0.8 : 1 }]}>
           <Icon name="check" size={18} color={c.herb} />
-          <Text style={{ flex: 1, fontFamily: font.semibold, fontSize: k(14), color: c.herb }}>
+          <Text style={{ flex: 1, ...FONT.semibold, fontSize: k(14), color: c.herb }}>
             Đã thêm {Object.keys(shopAddedIds).length} món vào Đi chợ
           </Text>
-          <Text style={{ fontFamily: font.bold, fontSize: k(14), color: c.herb }}>Xem →</Text>
+          <Text style={{ ...FONT.bold, fontSize: k(14), color: c.herb }}>Xem →</Text>
         </Pressable>
       ) : null}
       {missingToShop.length > 0 ? (
@@ -340,24 +340,24 @@ export default function RecipeDetail() {
             <View key={st.step_no} style={{ flexDirection: 'row', gap: k(14) }}>
               <View style={{ alignItems: 'center' }}>
                 <View style={[styles.stepNo, { width: k(40), height: k(40), backgroundColor: active ? c.accent : c.herb }]}>
-                  <Text style={{ fontFamily: font.displaySemibold, fontSize: k(19), color: '#FFFFFF' }}>{st.step_no}</Text>
+                  <Text style={{ ...FONT.bold, fontSize: k(19), color: '#FFFFFF' }}>{st.step_no}</Text>
                 </View>
                 {!last ? <View style={{ flex: 1, width: 2, marginTop: k(6), borderRadius: 1, backgroundColor: c.hairline }} /> : null}
               </View>
               <View style={{ flex: 1, minWidth: 0, paddingBottom: last ? 0 : k(8), gap: k(6) }}>
-                <Text style={{ fontFamily: font.regular, fontSize: k(17), lineHeight: k(26), color: c.text }}>{st.text_vi}</Text>
+                <Text style={{ ...FONT.regular, fontSize: k(17), lineHeight: k(26), color: c.text }}>{st.text_vi}</Text>
                 <View style={{ flexDirection: 'row', gap: k(6), flexWrap: 'wrap' }}>
                   <View style={[styles.tag, { backgroundColor: c.surfaceAlt }]}>
                     <Icon name="clock" size={12} color={c.muted} />
-                    <Text style={{ fontFamily: font.semibold, fontSize: k(12), color: c.muted }}>{st.minutes}′</Text>
+                    <Text style={{ ...FONT.semibold, fontSize: k(12), color: c.muted }}>{st.minutes}′</Text>
                   </View>
                   <View style={[styles.tag, { backgroundColor: active ? c.accentSoft : c.herbSoft }]}>
-                    <Text style={{ fontFamily: font.semibold, fontSize: k(12), color: active ? c.accent : c.herb }}>{active ? 'Đứng bếp' : 'Chờ'}</Text>
+                    <Text style={{ ...FONT.semibold, fontSize: k(12), color: active ? c.accent : c.herb }}>{active ? 'Đứng bếp' : 'Chờ'}</Text>
                   </View>
                   {st.uses_burner ? (
                     <View style={[styles.tag, { backgroundColor: c.surfaceAlt }]}>
                       <Icon name="flame" size={12} color={c.muted} />
-                      <Text style={{ fontFamily: font.semibold, fontSize: k(12), color: c.muted }}>Bếp</Text>
+                      <Text style={{ ...FONT.semibold, fontSize: k(12), color: c.muted }}>Bếp</Text>
                     </View>
                   ) : null}
                 </View>
@@ -368,7 +368,7 @@ export default function RecipeDetail() {
       </View>
       {validSources.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: k(6), marginTop: k(4) }}>
-          <Text style={{ fontFamily: font.regular, fontSize: k(12), color: c.muted }}>Nguồn:</Text>
+          <Text style={{ ...FONT.regular, fontSize: k(12), color: c.muted }}>Nguồn:</Text>
           {validSources.map((src) => (
             <Pressable
               key={src.safeUrl}
@@ -376,7 +376,7 @@ export default function RecipeDetail() {
               accessibilityLabel={`Mở nguồn tham khảo ${src.title}`}
               onPress={() => void Linking.openURL(src.safeUrl).catch(() => {})}
               hitSlop={6}>
-              <Text style={{ fontFamily: font.semibold, fontSize: k(12), color: c.accent }}>{src.host} ↗</Text>
+              <Text style={{ ...FONT.semibold, fontSize: k(12), color: c.accent }}>{src.host} ↗</Text>
             </Pressable>
           ))}
         </View>
@@ -438,10 +438,10 @@ export default function RecipeDetail() {
           <Rect x="0" y="0" width="100%" height="100%" fill="url(#recipeShade)" />
         </Svg>
         <View style={{ position: 'absolute', left: k(20), right: k(20), bottom: k(18), gap: k(4) }}>
-          <Text style={{ fontFamily: font.semibold, fontSize: k(13), color: 'rgba(255,255,255,0.85)' }}>
+          <Text style={{ ...FONT.semibold, fontSize: k(13), color: 'rgba(255,255,255,0.85)' }}>
             Món {SLOT_LABEL[r.slot].toLowerCase()} · {methodName}
           </Text>
-          <Text accessibilityRole="header" style={{ fontFamily: font.displaySemibold, fontSize: k(30), lineHeight: k(36), color: '#FFFFFF' }}>
+          <Text accessibilityRole="header" style={{ ...FONT.bold, fontSize: k(30), lineHeight: k(36), color: '#FFFFFF' }}>
             {r.name_vi}
           </Text>
         </View>
@@ -450,15 +450,15 @@ export default function RecipeDetail() {
       <View style={{ flexDirection: 'row', gap: k(8), flexWrap: 'wrap' }}>
         <View style={[styles.meta, { backgroundColor: c.surfaceCard, borderColor: c.hairline }]}>
           <Icon name="clock" size={15} color={c.accent} />
-          <Text style={{ fontFamily: font.semibold, fontSize: k(14), color: c.text }}>{r.total_minutes} phút</Text>
+          <Text style={{ ...FONT.semibold, fontSize: k(14), color: c.text }}>{r.total_minutes} phút</Text>
         </View>
         <View style={[styles.meta, { backgroundColor: c.surfaceCard, borderColor: c.hairline }]}>
           <Icon name="user" size={15} color={c.accent} />
-          <Text style={{ fontFamily: font.semibold, fontSize: k(14), color: c.text }}>{activeServings} người</Text>
+          <Text style={{ ...FONT.semibold, fontSize: k(14), color: c.text }}>{activeServings} người</Text>
         </View>
         <View style={[styles.meta, { backgroundColor: c.surfaceCard, borderColor: c.hairline }]}>
           <Icon name="list" size={15} color={c.accent} />
-          <Text style={{ fontFamily: font.semibold, fontSize: k(14), color: c.text }}>{r.steps.length} bước</Text>
+          <Text style={{ ...FONT.semibold, fontSize: k(14), color: c.text }}>{r.steps.length} bước</Text>
         </View>
       </View>
 
@@ -502,7 +502,7 @@ export default function RecipeDetail() {
 
 const styles = StyleSheet.create({
   hero: { overflow: 'hidden', boxShadow: '0px 14px 30px rgba(59, 42, 32, 0.22)' },
-  h: { fontFamily: font.displaySemibold, letterSpacing: -0.3 },
+  h: { ...FONT.bold, letterSpacing: -0.3 },
   strip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1 },
   detailBtn: { borderRadius: 999, alignItems: 'center', justifyContent: 'center', marginLeft: 4 },
   cartBtn: { borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },

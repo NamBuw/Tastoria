@@ -50,7 +50,7 @@ import {
 } from '@/lib/mealLog';
 import { goTab } from '@/lib/nav';
 import { useHasConsent, useProfile } from '@/lib/queries';
-import { font, radius, space, useTheme } from '@/theme';
+import { FONT, radius, space, useTheme } from '@/theme';
 
 type ScanSection = 'ingredients' | 'calorie' | 'barcode';
 type Portion = Schemas['MealCalorieEstimateOut']['portion'];
@@ -1305,7 +1305,7 @@ export default function Scan() {
                     onPress={() => setTipsOpen(true)}
                     hitSlop={8}
                     style={{ position: 'absolute', top: space.md, right: space.md, width: 32, height: 32, borderRadius: 16, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
-                    <T v="label" style={{ fontFamily: font.bold }}>i</T>
+                    <T v="label" style={{ ...FONT.bold }}>i</T>
                   </Pressable>
                 </View>
               )}

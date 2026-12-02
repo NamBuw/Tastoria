@@ -15,7 +15,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { font, space, TABLET_MIN, TOUCH, uiScale, useTheme } from '@/theme';
+import { FONT, space, TABLET_MIN, TOUCH, uiScale, useTheme } from '@/theme';
 
 import { BrandWordmark } from './Brand';
 import { SVG_HIDDEN } from './a11y';
@@ -223,7 +223,7 @@ export function AuthSwitch({ prompt, action, onPress, testID }: { prompt: string
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: Math.round(space.md * s) }}>
       <View style={{ flex: 1, height: 1, backgroundColor: c.hairline }} />
       <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center', flexShrink: 1 }}>
-        <Text style={[text, { fontFamily: font.regular, color: c.muted }]}>{prompt} </Text>
+        <Text style={[text, { ...FONT.regular, color: c.muted }]}>{prompt} </Text>
         <Pressable
           accessibilityRole="link"
           accessibilityLabel={action}
@@ -231,7 +231,7 @@ export function AuthSwitch({ prompt, action, onPress, testID }: { prompt: string
           onPress={onPress}
           hitSlop={8}
           style={({ pressed }) => ({ minHeight: 40, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-          <Text style={[text, { fontFamily: font.bold, color: c.text }]}>{action}</Text>
+          <Text style={[text, { ...FONT.bold, color: c.text }]}>{action}</Text>
         </Pressable>
       </View>
       <View style={{ flex: 1, height: 1, backgroundColor: c.hairline }} />
@@ -274,7 +274,7 @@ export function AuthLink({
       {left}
       <Text
         style={{
-          fontFamily: strong ? font.bold : font.semibold,
+          ...(strong ? FONT.bold : FONT.semibold),
           fontSize: Math.round(size * s),
           lineHeight: Math.round(22 * s),
           color: muted ? c.muted : strong ? c.text : c.accent,
@@ -299,10 +299,10 @@ export function AuthField({
   const labelId = useId();
   const [focus, setFocus] = useState(false);
   const [show, setShow] = useState(false);
-  const small = { fontFamily: font.regular, fontSize: k(13), lineHeight: k(19) };
+  const small = { ...FONT.regular, fontSize: k(13), lineHeight: k(19) };
   return (
     <View style={{ gap: k(space.sm) }}>
-      <Text nativeID={labelId} style={{ fontFamily: font.semibold, fontSize: k(15), lineHeight: k(22), color: c.text }}>
+      <Text nativeID={labelId} style={{ ...FONT.semibold, fontSize: k(15), lineHeight: k(22), color: c.text }}>
         {label}
       </Text>
       <View
@@ -331,7 +331,7 @@ export function AuthField({
             paddingLeft: icon ? k(space.md) : k(space.lg),
             paddingRight: k(space.lg),
             fontSize: k(16),
-            fontFamily: font.regular,
+            ...FONT.regular,
             color: c.text,
             borderRadius: k(14),
           }}
@@ -374,11 +374,11 @@ export function authSubmitLabel(scale = 1) {
 const styles = StyleSheet.create({
   hero: { width: '100%', overflow: 'hidden', justifyContent: 'flex-end' },
   heroCopy: { width: '100%', alignSelf: 'center' },
-  heroTitle: { color: '#FFFFFF', fontFamily: font.bold, letterSpacing: 0.6 },
+  heroTitle: { color: '#FFFFFF', ...FONT.bold, letterSpacing: 0.6 },
   heroRule: { height: 2, borderRadius: 1 },
-  heroText: { fontFamily: font.regular, opacity: 0.95 },
+  heroText: { ...FONT.regular, opacity: 0.95 },
   formSide: { flexGrow: 1, alignItems: 'center', paddingHorizontal: space.lg + space.xs },
   card: { width: '100%', borderWidth: 1, boxShadow: '0px 18px 40px rgba(59, 42, 32, 0.14)' },
-  cardTitle: { fontFamily: font.bold },
+  cardTitle: { ...FONT.bold },
   cardRule: { borderRadius: 999 },
 });

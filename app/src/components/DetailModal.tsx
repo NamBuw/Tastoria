@@ -3,7 +3,7 @@ import { Image, type ImageSource } from 'expo-image';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Animated, Easing, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
-import { font, radius, space, useScaled, useTheme } from '@/theme';
+import { FONT, radius, space, useScaled, useTheme } from '@/theme';
 
 import { Icon } from './domain';
 
@@ -76,9 +76,9 @@ export function DetailModal({
               <View style={{ paddingHorizontal: k(space.xl), paddingTop: k(photo ? space.lg : space.xl), gap: k(space.md) }}>
                 <View style={{ gap: 2, paddingRight: photo ? 0 : k(36) }}>
                   {kicker ? (
-                    <Text style={{ fontFamily: font.semibold, fontSize: k(13), lineHeight: k(18), color: c.accent }}>{kicker}</Text>
+                    <Text style={{ ...FONT.semibold, fontSize: k(13), lineHeight: k(18), color: c.accent }}>{kicker}</Text>
                   ) : null}
-                  <Text accessibilityRole="header" style={{ fontFamily: font.displaySemibold, fontSize: k(24), lineHeight: k(30), color: c.text }}>
+                  <Text accessibilityRole="header" style={{ ...FONT.bold, fontSize: k(24), lineHeight: k(30), color: c.text }}>
                     {title}
                   </Text>
                 </View>
@@ -123,8 +123,8 @@ export function StatGrid({ items }: { items: readonly { label: string; value: st
             paddingHorizontal: k(space.md),
             gap: 2,
           }}>
-          <Text style={{ fontFamily: font.displaySemibold, fontSize: k(22), lineHeight: k(28), color: it.tone ?? c.text }}>{it.value}</Text>
-          <Text style={{ fontFamily: font.medium, fontSize: k(12), lineHeight: k(16), color: c.muted }}>{it.label}</Text>
+          <Text style={{ ...FONT.bold, fontSize: k(22), lineHeight: k(28), color: it.tone ?? c.text }}>{it.value}</Text>
+          <Text style={{ ...FONT.medium, fontSize: k(12), lineHeight: k(16), color: c.muted }}>{it.label}</Text>
         </View>
       ))}
     </View>
@@ -137,8 +137,8 @@ export function DetailRow({ label, value }: { label: string; value: string }) {
   const k = useScaled();
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: k(space.md), paddingVertical: k(6), borderBottomWidth: 1, borderBottomColor: c.hairline }}>
-      <Text style={{ fontFamily: font.regular, fontSize: k(14), lineHeight: k(20), color: c.muted }}>{label}</Text>
-      <Text style={{ fontFamily: font.semibold, fontSize: k(14), lineHeight: k(20), color: c.text, flexShrink: 1, textAlign: 'right' }}>{value}</Text>
+      <Text style={{ ...FONT.regular, fontSize: k(14), lineHeight: k(20), color: c.muted }}>{label}</Text>
+      <Text style={{ ...FONT.semibold, fontSize: k(14), lineHeight: k(20), color: c.text, flexShrink: 1, textAlign: 'right' }}>{value}</Text>
     </View>
   );
 }

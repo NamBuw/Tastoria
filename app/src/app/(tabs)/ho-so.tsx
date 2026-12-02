@@ -8,7 +8,7 @@ import { maskEmail } from '@/components/AppNav';
 import { Icon } from '@/components/domain';
 import { PillTabs, Screen } from '@/components/ui';
 import { useProfile, useSettings } from '@/lib/queries';
-import { font, useScaled, useTheme } from '@/theme';
+import { FONT, useScaled, useTheme } from '@/theme';
 
 import { JournalBody } from '@/app/nhat-ky';
 
@@ -82,11 +82,11 @@ function ProfileHeader({ onEdit }: { onEdit: () => void }) {
             alignItems: 'center',
             justifyContent: 'center',
           }}>
-          <Text style={{ color: '#FFFFFF', fontFamily: font.bold, fontSize: k(28) }}>{initial}</Text>
+          <Text style={{ color: '#FFFFFF', ...FONT.bold, fontSize: k(28) }}>{initial}</Text>
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={{ fontFamily: font.medium, fontSize: k(13), color: 'rgba(255,255,255,0.75)' }}>Bếp của</Text>
-          <Text numberOfLines={1} style={{ fontFamily: font.bold, fontSize: k(18), color: '#FFFFFF' }}>
+          <Text style={{ ...FONT.medium, fontSize: k(13), color: 'rgba(255,255,255,0.75)' }}>Bếp của</Text>
+          <Text numberOfLines={1} style={{ ...FONT.bold, fontSize: k(18), color: '#FFFFFF' }}>
             {email ? maskEmail(email) : 'Tài khoản của bạn'}
           </Text>
         </View>
@@ -110,7 +110,7 @@ function ProfileHeader({ onEdit }: { onEdit: () => void }) {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: k(8) }}>
         {facts.map((f) => (
           <View key={f} style={{ borderRadius: 999, paddingHorizontal: k(10), paddingVertical: k(5), backgroundColor: 'rgba(255,255,255,0.14)' }}>
-            <Text style={{ fontFamily: font.semibold, fontSize: k(12), color: '#FFFFFF' }}>{f}</Text>
+            <Text style={{ ...FONT.semibold, fontSize: k(12), color: '#FFFFFF' }}>{f}</Text>
           </View>
         ))}
       </View>

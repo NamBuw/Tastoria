@@ -10,7 +10,7 @@ import { AddLotSheet, IngredientSearch } from '@/components/pantryForms';
 import { Button, Chip, Columns, Empty, ErrorBox, Field, Loading, Notice, Row, Screen, Sheet, T } from '@/components/ui';
 import { useCatalog } from '@/lib/catalog';
 import { fetchAllPages, qk, useReference } from '@/lib/queries';
-import { font, space, useScaled, useTheme } from '@/theme';
+import { FONT, space, useScaled, useTheme } from '@/theme';
 
 type ShoppingItem = Schemas['ShoppingItem'];
 const MERGE = { headers: { 'Content-Type': 'application/merge-patch+json' } };
@@ -172,7 +172,7 @@ export function ShoppingListBody() {
           <Text
             numberOfLines={1}
             style={{
-              fontFamily: font.semibold,
+              ...FONT.semibold,
               fontSize: k(18),
               lineHeight: k(24),
               color: done ? c.muted : c.text,
@@ -180,7 +180,7 @@ export function ShoppingListBody() {
             }}>
             {i.ingredient_name_vi}
           </Text>
-          {qtyLine(i) ? <Text style={{ fontFamily: font.regular, fontSize: k(14), color: c.muted }}>{qtyLine(i)}</Text> : null}
+          {qtyLine(i) ? <Text style={{ ...FONT.regular, fontSize: k(14), color: c.muted }}>{qtyLine(i)}</Text> : null}
         </View>
       </Pressable>
       <Pressable
@@ -194,7 +194,7 @@ export function ShoppingListBody() {
           { height: k(36), paddingHorizontal: k(12), backgroundColor: done ? (pressed ? c.herb : c.herbSoft) : pressed ? c.surfaceAlt : 'transparent', borderColor: done ? c.herbSoft : c.hairline },
         ]}>
         <Icon name="box" size={16} color={done ? c.herb : c.muted} />
-        <Text style={{ fontFamily: font.semibold, fontSize: k(13), color: done ? c.herb : c.muted }}>Vào tủ</Text>
+        <Text style={{ ...FONT.semibold, fontSize: k(13), color: done ? c.herb : c.muted }}>Vào tủ</Text>
       </Pressable>
       {!done ? (
         <Pressable
@@ -211,7 +211,7 @@ export function ShoppingListBody() {
 
   const openSection = open.length ? (
     <View style={{ gap: k(10) }}>
-      <Text accessibilityRole="header" style={{ fontFamily: font.displaySemibold, fontSize: k(22), color: c.text }}>
+      <Text accessibilityRole="header" style={{ ...FONT.bold, fontSize: k(22), color: c.text }}>
         Cần mua <Text style={{ color: c.accent }}>{open.length}</Text>
       </Text>
       {open.map((i) => row(i, false))}
@@ -221,7 +221,7 @@ export function ShoppingListBody() {
   const boughtSection = bought.length ? (
     <View style={{ gap: k(10) }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: k(8) }}>
-        <Text accessibilityRole="header" style={{ fontFamily: font.displaySemibold, fontSize: k(22), color: c.text }}>
+        <Text accessibilityRole="header" style={{ ...FONT.bold, fontSize: k(22), color: c.text }}>
           Đã mua <Text style={{ color: c.herb }}>{bought.length}</Text>
         </Text>
         {batchable.length > 1 ? (

@@ -14,7 +14,7 @@ import { Button, Card, Chip, Columns, Empty, ErrorBox, Loading, Notice, Row, Scr
 import { useIdempotencyKey } from '@/lib/idempotency';
 import { addQuickMealLog, defaultMealSlot } from '@/lib/mealLog';
 import { currentMeal, MEAL_LABEL, qk, useLatestPlan, useLots, useReference, useSettings } from '@/lib/queries';
-import { font, gridColumns, radius, space, useLayout, useScaled, useTheme } from '@/theme';
+import { FONT, gridColumns, radius, space, useLayout, useScaled, useTheme } from '@/theme';
 
 type Plan = Schemas['MealPlan'];
 type Item = Schemas['MealPlanItem'];
@@ -234,19 +234,19 @@ function QuickCookPanel({
                 )}
                 {ratio != null ? (
                   <View style={[styles.badge, { top: k(8), left: k(8), backgroundColor: full ? c.herb : 'rgba(28,20,15,0.66)' }]}>
-                    <Text style={{ fontFamily: font.bold, fontSize: k(11), color: '#FFFFFF' }}>{full ? 'Đủ đồ' : `${Math.round(ratio * 100)}% đồ`}</Text>
+                    <Text style={{ ...FONT.bold, fontSize: k(11), color: '#FFFFFF' }}>{full ? 'Đủ đồ' : `${Math.round(ratio * 100)}% đồ`}</Text>
                   </View>
                 ) : null}
               </View>
               <View style={{ padding: k(12), gap: k(4) }}>
-                <Text numberOfLines={2} style={{ fontFamily: font.semibold, fontSize: k(15), lineHeight: k(20), color: c.text, minHeight: k(40) }}>
+                <Text numberOfLines={2} style={{ ...FONT.semibold, fontSize: k(15), lineHeight: k(20), color: c.text, minHeight: k(40) }}>
                   {r.name_vi}
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(6) }}>
                   <Icon name="clock" size={14} color={c.muted} />
-                  <Text style={{ fontFamily: font.medium, fontSize: k(12), color: c.muted }}>{r.total_minutes}′</Text>
+                  <Text style={{ ...FONT.medium, fontSize: k(12), color: c.muted }}>{r.total_minutes}′</Text>
                   {r.kcal_per_serving != null ? (
-                    <Text style={{ fontFamily: font.semibold, fontSize: k(12), color: c.accent, marginLeft: 'auto' }}>{Math.round(r.kcal_per_serving)} kcal</Text>
+                    <Text style={{ ...FONT.semibold, fontSize: k(12), color: c.accent, marginLeft: 'auto' }}>{Math.round(r.kcal_per_serving)} kcal</Text>
                   ) : null}
                 </View>
               </View>
@@ -640,17 +640,17 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
   const summary = (
     <View style={[styles.summary, { borderRadius: k(20), padding: k(14), backgroundColor: c.surfaceCard, borderColor: c.hairline }]}>
       <View style={{ flex: 1, alignItems: 'center' }}>
-        <Text style={{ fontFamily: font.displaySemibold, fontSize: k(20), color: c.accent }}>
+        <Text style={{ ...FONT.bold, fontSize: k(20), color: c.accent }}>
           {kcalLow != null && kcalHigh != null ? `${kcalLow}–${kcalHigh}` : '—'}
         </Text>
-        <Text style={{ fontFamily: font.medium, fontSize: k(11), color: c.muted }}>kcal / người</Text>
+        <Text style={{ ...FONT.medium, fontSize: k(11), color: c.muted }}>kcal / người</Text>
       </View>
       <View style={{ width: 1, alignSelf: 'stretch', backgroundColor: c.hairline }} />
       <View style={{ flex: 1, alignItems: 'center' }}>
-        <Text style={{ fontFamily: font.displaySemibold, fontSize: k(20), color: c.text }}>
+        <Text style={{ ...FONT.bold, fontSize: k(20), color: c.text }}>
           {plan.rice_bowls_per_person ? fmtBowls(plan.rice_bowls_per_person) : '—'}
         </Text>
-        <Text style={{ fontFamily: font.medium, fontSize: k(11), color: c.muted }}>bát cơm / người</Text>
+        <Text style={{ ...FONT.medium, fontSize: k(11), color: c.muted }}>bát cơm / người</Text>
       </View>
       <Pressable
         testID="plan-kcal-detail"
@@ -659,7 +659,7 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
         onPress={() => setKcalOpen(true)}
         hitSlop={6}
         style={({ pressed }) => [styles.pillBtn, { height: k(36), paddingHorizontal: k(12), backgroundColor: pressed ? c.accentSoft : c.surfaceAlt }]}>
-        <Text style={{ fontFamily: font.semibold, fontSize: k(13), color: c.text }}>Chi tiết</Text>
+        <Text style={{ ...FONT.semibold, fontSize: k(13), color: c.text }}>Chi tiết</Text>
       </Pressable>
     </View>
   );
@@ -716,12 +716,12 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
             </View>
             <View style={{ flex: 1, minWidth: 0, gap: k(6) }}>
               <View style={[styles.slotPill, { backgroundColor: c.herbSoft }]}>
-                <Text style={{ fontFamily: font.bold, fontSize: k(11), color: c.herb }}>Món {SLOT_LABEL[i.slot].toLowerCase()}</Text>
+                <Text style={{ ...FONT.bold, fontSize: k(11), color: c.herb }}>Món {SLOT_LABEL[i.slot].toLowerCase()}</Text>
               </View>
-              <Text numberOfLines={2} style={{ fontFamily: font.semibold, fontSize: k(17), lineHeight: k(22), color: c.text }}>
+              <Text numberOfLines={2} style={{ ...FONT.semibold, fontSize: k(17), lineHeight: k(22), color: c.text }}>
                 {i.recipe_name_vi}
               </Text>
-              <Text style={{ fontFamily: font.medium, fontSize: k(12), color: c.muted }}>
+              <Text style={{ ...FONT.medium, fontSize: k(12), color: c.muted }}>
                 {i.kcal_per_person != null ? `${Math.round(i.kcal_per_person)} kcal` : ''}
                 {i.substitutions.length ? ' · đã thay nguyên liệu' : ''}
               </Text>
@@ -736,7 +736,7 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
   const settings = (
     <View style={{ gap: k(12) }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: k(12) }}>
-        <Text style={{ fontFamily: font.semibold, fontSize: k(15), color: c.text }}>{persons} người ăn</Text>
+        <Text style={{ ...FONT.semibold, fontSize: k(15), color: c.text }}>{persons} người ăn</Text>
         <Stepper label="Số người ăn" hideLabel value={persons} onChange={setPersons} min={1} max={6} testID="plan-persons" />
       </View>
       {persons !== plan.persons ? (
@@ -758,7 +758,7 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
       ) : null}
       {regroup.error ? <ErrorBox message={errorText(regroup.error)} /> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(8), flexWrap: 'wrap' }}>
-        <Text style={{ fontFamily: font.semibold, fontSize: k(15), color: c.text, marginRight: k(4) }}>Dọn mâm</Text>
+        <Text style={{ ...FONT.semibold, fontSize: k(15), color: c.text, marginRight: k(4) }}>Dọn mâm</Text>
         {(
           [
             [0, 'Nấu luôn'],
@@ -781,17 +781,17 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
   return (
     <View style={{ gap: k(space.lg) }} testID="plan-view">
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: k(8) }}>
-        <Text accessibilityRole="header" style={{ fontFamily: font.displaySemibold, fontSize: k(24), color: c.text }}>
+        <Text accessibilityRole="header" style={{ ...FONT.bold, fontSize: k(24), color: c.text }}>
           {MEAL_LABEL[plan.meal]} · {plan.persons} người
         </Text>
-        {plan.status === 'accepted' ? <Text style={{ fontFamily: font.semibold, fontSize: k(13), color: c.herb }}>Đã chọn ✓</Text> : null}
+        {plan.status === 'accepted' ? <Text style={{ ...FONT.semibold, fontSize: k(13), color: c.herb }}>Đã chọn ✓</Text> : null}
       </View>
 
       {notes.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: k(6) }} testID={plan.reason_vi ? 'plan-reason' : undefined}>
           {notes.map((n) => (
             <View key={n} style={[styles.slotPill, { backgroundColor: c.okSoft, paddingVertical: k(4), paddingHorizontal: k(10) }]}>
-              <Text style={{ fontFamily: font.semibold, fontSize: k(12), color: c.herb }}>{n}</Text>
+              <Text style={{ ...FONT.semibold, fontSize: k(12), color: c.herb }}>{n}</Text>
             </View>
           ))}
         </View>
@@ -809,7 +809,7 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
         }
       />
       {swappedOut.length ? (
-        <Text style={{ fontFamily: font.regular, fontSize: k(12), color: c.muted }}>Đã bỏ qua: {swappedOut.map((i) => i.recipe_name_vi).join(', ')}</Text>
+        <Text style={{ ...FONT.regular, fontSize: k(12), color: c.muted }}>Đã bỏ qua: {swappedOut.map((i) => i.recipe_name_vi).join(', ')}</Text>
       ) : null}
 
       <DetailModal

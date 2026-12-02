@@ -12,7 +12,7 @@ import { Icon, SLOT_LABEL } from '@/components/domain';
 import { Button, Card, Chip, Empty, ErrorBox, Field, Loading, Notice, Row, Screen, T } from '@/components/ui';
 import { useCatalog } from '@/lib/catalog';
 import { qk, useLots, useReference } from '@/lib/queries';
-import { font, radius, space, TOUCH, useLayout, useTheme } from '@/theme';
+import { FONT, radius, space, TOUCH, useLayout, useTheme } from '@/theme';
 
 type RecipeSummary = Schemas['RecipeSummary'];
 type SlotFilter = 'all' | 'man' | 'rau' | 'canh';
@@ -80,7 +80,7 @@ const RecipeCard = memo(function RecipeCard({
                 </View>
               ) : null}
             </Row>
-            <T v="title" style={{ marginTop: 2, fontFamily: font.displaySemibold }}>{recipe.name_vi}</T>
+            <T v="title" style={{ marginTop: 2, ...FONT.bold }}>{recipe.name_vi}</T>
             <T v="small" tone="muted" tabular>
               {methodName}, {recipe.total_minutes} phút
               {recipe.kcal_per_serving != null ? `, ${Math.round(recipe.kcal_per_serving)} kcal` : ''}

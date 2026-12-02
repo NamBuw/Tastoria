@@ -20,7 +20,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { font, NavRailContext, radius, size, space, TOUCH, useContentColumn, useLayout, useTheme, useUiScale } from '@/theme';
+import { FONT, NavRailContext, radius, size, space, TOUCH, useContentColumn, useLayout, useTheme, useUiScale } from '@/theme';
 
 import { Icon } from './domain';
 import { TabEnter, TabMotionContext } from './tabMotion';
@@ -29,13 +29,13 @@ import { TabEnter, TabMotionContext } from './tabMotion';
 
 type Variant = 'body' | 'small' | 'label' | 'title' | 'h1' | 'h2' | 'huge';
 const VARIANTS: Record<Variant, TextStyle> = {
-  small: { fontSize: 13, lineHeight: 19, fontFamily: font.regular },
-  body: { fontSize: 15, lineHeight: 24, fontFamily: font.regular },
-  label: { fontSize: 15, lineHeight: 22, fontFamily: font.semibold },
-  title: { fontSize: 17, lineHeight: 24, fontFamily: font.semibold, letterSpacing: -0.2 },
-  h2: { fontSize: size.lg, lineHeight: 28, fontFamily: font.displaySemibold, letterSpacing: -0.3 },
-  h1: { fontSize: size.xl, lineHeight: 32, fontFamily: font.displaySemibold, letterSpacing: -0.4 },
-  huge: { fontSize: size.huge, lineHeight: 42, fontFamily: font.displaySemibold, letterSpacing: -0.6 },
+  small: { fontSize: 13, lineHeight: 19, ...FONT.regular },
+  body: { fontSize: 15, lineHeight: 24, ...FONT.regular },
+  label: { fontSize: 15, lineHeight: 22, ...FONT.semibold },
+  title: { fontSize: 17, lineHeight: 24, ...FONT.semibold, letterSpacing: -0.2 },
+  h2: { fontSize: size.lg, lineHeight: 28, ...FONT.bold, letterSpacing: -0.3 },
+  h1: { fontSize: size.xl, lineHeight: 32, ...FONT.bold, letterSpacing: -0.4 },
+  huge: { fontSize: size.huge, lineHeight: 42, ...FONT.bold, letterSpacing: -0.6 },
 };
 
 /**
@@ -95,10 +95,13 @@ export function Screen({
   children,
   scroll = true,
   footer,
+  header,
   testID,
   scrollKey,
 }: {
   children: ReactNode;
+  /** Fixed block above the scrolling content (it never scrolls away). */
+  header?: ReactNode;
   scroll?: boolean;
   footer?: ReactNode;
   testID?: string;
@@ -123,6 +126,7 @@ export function Screen({
   );
   const page = (
     <>
+      {header}
       {scroll ? (
         <ScrollView
           key={scrollKey}
@@ -273,11 +277,11 @@ export function BroadsheetLedgerFrame({
             <T
               v="h2"
               accessibilityRole="header"
-              style={{ color: titleColor, fontFamily: font.semibold, flexShrink: 1 }}>
+              style={{ color: titleColor, ...FONT.semibold, flexShrink: 1 }}>
               {title}
             </T>
             {rightText ? (
-              <T v="small" tone="accent" tabular style={{ flexShrink: 0, fontFamily: font.semibold }}>
+              <T v="small" tone="accent" tabular style={{ flexShrink: 0, ...FONT.semibold }}>
                 {rightText}
               </T>
             ) : null}
@@ -297,7 +301,7 @@ export function Section({ title, children, right }: { title: string; children: R
   return (
     <View style={{ gap: space.md }}>
       <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', minHeight: 32 }}>
-        <T v="h2" accessibilityRole="header" style={{ flexShrink: 1, fontFamily: font.semibold, fontSize: 19, lineHeight: 26, letterSpacing: -0.2 }}>
+        <T v="h2" accessibilityRole="header" style={{ flexShrink: 1, ...FONT.semibold, fontSize: 19, lineHeight: 26, letterSpacing: -0.2 }}>
           {title}
         </T>
         {right}
@@ -1141,7 +1145,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: radius.sm,
     paddingHorizontal: space.md,
-    fontFamily: font.regular,
+    ...FONT.regular,
     fontSize: size.md,
   },
   stepBtn: { width: TOUCH, height: TOUCH, borderRadius: radius.sm, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
