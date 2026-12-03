@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
 import { api } from '@/api/client';
-import Journal from '@/app/(tabs)/nhat-ky';
+import Journal from '@/app/nhat-ky';
 import { addQuickMealLog, listQuickMealLogs, localDateString } from '@/lib/mealLog';
 
 import { okRes, renderWithProviders, setWindowWidth } from './test-utils';
@@ -78,15 +78,22 @@ describe('nhat-ky (Journal with Quick-Logs & Today Summary)', () => {
     await renderWithProviders(<Journal />);
 
     expect(await screen.findByTestId('journal-today-summary')).toBeTruthy();
-    expect(screen.getByTestId('macro-pie-chart')).toBeTruthy();
-    expect(screen.getAllByText('510 kcal').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/510/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/Còn lại 1490 kcal/)).toBeTruthy();
+    // The macro pie opens in the detail card.
+    expect(screen.queryByTestId('macro-pie-chart')).toBeNull();
+    await fireEvent.press(screen.getByTestId('journal-macro-detail'));
+    expect(await screen.findByTestId('macro-pie-chart')).toBeTruthy();
+    expect(screen.getAllByText('510 kcal').length).toBeGreaterThanOrEqual(1);
+    await fireEvent.press(screen.getAllByLabelText('Đóng')[0]);
 
     expect(screen.getByTestId('journal-quick-logs')).toBeTruthy();
     expect(screen.getByText('Phở bò tái chín')).toBeTruthy();
     expect(screen.getByText(/Bữa Trưa/)).toBeTruthy();
 
-    await fireEvent.press(screen.getByTestId(`quick-log-delete-${entry.id}`));
+    // Delete lives in the meal's detail card.
+    await fireEvent.press(screen.getByTestId(`quick-log-item-${entry.id}`));
+    await fireEvent.press(await screen.findByTestId(`quick-log-delete-${entry.id}`));
     await waitFor(async () => {
       expect(await listQuickMealLogs('user-1')).toHaveLength(0);
     });
@@ -120,8 +127,9 @@ describe('nhat-ky (Journal with Quick-Logs & Today Summary)', () => {
     await renderWithProviders(<Journal />);
 
     expect(await screen.findByTestId('journal-today-summary')).toBeTruthy();
-    expect(screen.getAllByText('590 kcal').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByTestId('journal-today-macro-note')).toBeTruthy();
+    expect(screen.getAllByText(/590/).length).toBeGreaterThanOrEqual(1);
+    await fireEvent.press(screen.getByTestId('journal-macro-detail'));
+    expect(await screen.findByTestId('journal-today-macro-note')).toBeTruthy();
     expect(screen.queryByText('0 g')).toBeNull();
   });
 
@@ -193,6 +201,9 @@ describe('nhat-ky (Journal with Quick-Logs & Today Summary)', () => {
     expect(screen.getAllByText('500 kcal').length).toBeGreaterThanOrEqual(1);
     // 4/4/9 energy split (fiber 10g NOT in percentage denominator): Đạm 20%, Tinh bột 40%, Chất béo 40%
     expect(screen.getAllByText(/Tinh bột/).length).toBeGreaterThanOrEqual(1);
+    // Weekly macros open from the week chart.
+    await fireEvent.press(screen.getByTestId('journal-week-chart'));
+    await screen.findAllByTestId('macro-value');
     const weeklyMacroTexts = screen.getAllByTestId('macro-value').map((n) =>
       Array.isArray(n.props.children) ? n.props.children.join('') : String(n.props.children),
     );

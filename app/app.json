@@ -3,16 +3,16 @@
     "name": "Mỹ Vị",
     "slug": "tastoria",
     "version": "0.1.6",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "tastoria",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#FAF8F5",
+    "backgroundColor": "#EFE5D8",
     "android": {
       "package": "net.ctslab.tastoria",
       "versionCode": 7,
       "adaptiveIcon": {
-        "backgroundColor": "#FAF8F5",
+        "backgroundColor": "#EFE5D8",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
@@ -31,8 +31,8 @@
       "favicon": "./assets/images/favicon.png",
       "name": "Mỹ Vị",
       "lang": "vi",
-      "themeColor": "#FAF8F5",
-      "backgroundColor": "#FAF8F5"
+      "themeColor": "#EFE5D8",
+      "backgroundColor": "#EFE5D8"
     },
     "plugins": [
       "expo-router",
@@ -47,7 +47,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FAF8F5",
+          "backgroundColor": "#EFE5D8",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 96
         }

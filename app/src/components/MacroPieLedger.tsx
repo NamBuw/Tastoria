@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, G } from 'react-native-svg';
 
 import { hamiltonMacroShares } from '@/lib/caloriePlate';
-import { font, radius, size, space, useTheme } from '@/theme';
+import { FONT, radius, size, space, useTheme } from '@/theme';
 
 import { Icon } from './domain';
 import { Row, T } from './ui';
@@ -207,7 +207,7 @@ export function MacroPieLedger({
       ]}>
       <View style={[styles.headerRow, { borderBottomColor: c.hairline }]}>
         <View style={{ gap: 2, flex: 1, minWidth: 160 }}>
-          <T v="label" style={{ color: c.text, fontFamily: font.semibold }}>
+          <T v="label" style={{ color: c.text, ...FONT.semibold }}>
             {heading}
           </T>
           <T v="small" tone="muted">
@@ -228,7 +228,7 @@ export function MacroPieLedger({
             alignItems: 'center',
             gap: 4,
           })}>
-          <T v="small" tone="accent" style={{ fontFamily: font.semibold }}>
+          <T v="small" tone="accent" style={{ ...FONT.semibold }}>
             {showTech ? 'Ẩn chi tiết' : 'Chi tiết'}
           </T>
           <Icon name={showTech ? 'minus' : 'plus'} size={14} color={c.accent} />
@@ -297,7 +297,7 @@ export function MacroPieLedger({
             />
           </Svg>
           <View pointerEvents="none" style={styles.donutCenter}>
-            <T v="title" tabular style={{ fontFamily: font.semibold, fontSize: size.lg, lineHeight: 22 }}>
+            <T v="title" tabular style={{ ...FONT.semibold, fontSize: size.lg, lineHeight: 22 }}>
               {analysis.displayKcal}
             </T>
             <T v="small" tone="muted" style={{ fontSize: 11, lineHeight: 14 }}>

@@ -82,6 +82,19 @@ export function useHasConsent(purpose: 'health_profile' | 'personalization' | 'p
 }
 
 /** Lots in stock (incl. not_seen), sorted by urgency (default) or created_at, following all keyset pages. */
+/** Shopping list (open and bought), shared with Tủ lạnh › Cần đi chợ through the same cache key. */
+export function useShoppingItems() {
+  const { status } = useSession();
+  return useQuery({
+    queryKey: qk.shopping,
+    enabled: status === 'signedIn',
+    queryFn: () =>
+      fetchAllPages((cursor) =>
+        call(api.GET('/shopping-items', { params: { query: { status: ['open', 'bought'], cursor, limit: 100 } } })),
+      ),
+  });
+}
+
 export function useLots(sort: 'urgency' | 'created_at' = 'urgency') {
   const { status } = useSession();
   return useQuery({

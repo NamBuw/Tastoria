@@ -1,0 +1,160 @@
+import { BlurView } from 'expo-blur';
+import { Image, type ImageSource } from 'expo-image';
+import { type ReactNode, useLayoutEffect, useState } from 'react';
+import { Animated, Easing, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+
+import { FONT, radius, space, useScaled, useTheme } from '@/theme';
+
+import { Icon } from './domain';
+
+/**
+ * Details on demand: the page stays short, and tapping a dish, an item or a number opens this card in
+ * the middle of the screen over a blurred page. Tap outside, the close button or the system back
+ * gesture to dismiss.
+ */
+export function DetailModal({
+  visible,
+  onClose,
+  title,
+  kicker,
+  photo,
+  children,
+  actions,
+  testID,
+  maxWidth = 440,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  title: string;
+  /** Small coloured line above the title, e.g. "Món rau · 10 phút". */
+  kicker?: string;
+  photo?: ImageSource | number | null;
+  children?: ReactNode;
+  /** Buttons at the foot of the card. */
+  actions?: ReactNode;
+  testID?: string;
+  /** Widest the card gets (points, scaled); recipes use more room for steps. */
+  maxWidth?: number;
+}) {
+  const { c } = useTheme();
+  const k = useScaled();
+  const { width, height } = useWindowDimensions();
+  const [v] = useState(() => new Animated.Value(0));
+  // Start from hidden before the frame is drawn, and park it hidden again on close, so a reopened card
+  // never flashes at full size for one frame before its entrance.
+  useLayoutEffect(() => {
+    if (!visible) {
+      v.setValue(0);
+      return;
+    }
+    v.setValue(0);
+    const anim = Animated.timing(v, { toValue: 1, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' });
+    anim.start();
+    return () => anim.stop();
+  }, [visible, v]);
+
+  const cardWidth = Math.min(width - space.xl * 2, k(maxWidth));
+  return (
+    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
+      <View style={StyleSheet.absoluteFill}>
+        <BlurView intensity={28} tint="light" style={StyleSheet.absoluteFill} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Đóng"
+          onPress={onClose}
+          style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(28, 20, 15, 0.32)' }]}
+        />
+        <View style={styles.center} pointerEvents="box-none">
+          <Animated.View
+            testID={testID}
+            accessibilityViewIsModal
+            style={[
+              styles.card,
+              {
+                width: cardWidth,
+                maxHeight: height * 0.84,
+                borderRadius: k(26),
+                backgroundColor: c.surfaceCard,
+                opacity: v,
+                transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] }) }],
+              },
+            ]}>
+            <ScrollView bounces={false} contentContainerStyle={{ paddingBottom: k(space.xl) }}>
+              {photo ? (
+                <Image source={photo} contentFit="cover" style={{ width: '100%', height: k(180), backgroundColor: c.surfaceAlt }} />
+              ) : null}
+              <View style={{ paddingHorizontal: k(space.xl), paddingTop: k(photo ? space.lg : space.xl), gap: k(space.md) }}>
+                <View style={{ gap: 2, paddingRight: photo ? 0 : k(36) }}>
+                  {kicker ? (
+                    <Text style={{ ...FONT.semibold, fontSize: k(13), lineHeight: k(18), color: c.accent }}>{kicker}</Text>
+                  ) : null}
+                  <Text accessibilityRole="header" style={{ ...FONT.display, fontSize: k(24), lineHeight: k(30), color: c.text }}>
+                    {title}
+                  </Text>
+                </View>
+                {children}
+                {actions ? <View style={{ gap: k(space.sm), marginTop: k(space.xs) }}>{actions}</View> : null}
+              </View>
+            </ScrollView>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Đóng"
+              testID="detail-close"
+              onPress={onClose}
+              hitSlop={8}
+              style={({ pressed }) => [
+                styles.close,
+                { width: k(36), height: k(36), backgroundColor: photo ? 'rgba(28, 20, 15, 0.55)' : c.surfaceAlt, opacity: pressed ? 0.7 : 1 },
+              ]}>
+              <Icon name="close" size={18} color={photo ? '#FFFFFF' : c.text} />
+            </Pressable>
+          </Animated.View>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+/** Big number with a short caption, laid out in a row of 2–4 inside {@link DetailModal}. */
+export function StatGrid({ items }: { items: readonly { label: string; value: string; tone?: string }[] }) {
+  const { c } = useTheme();
+  const k = useScaled();
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: k(space.sm) }}>
+      {items.map((it) => (
+        <View
+          key={it.label}
+          style={{
+            flexGrow: 1,
+            flexBasis: '45%',
+            borderRadius: k(radius.md),
+            backgroundColor: c.surfaceAlt,
+            paddingVertical: k(space.md),
+            paddingHorizontal: k(space.md),
+            gap: 2,
+          }}>
+          <Text style={{ ...FONT.display, fontSize: k(22), lineHeight: k(28), color: it.tone ?? c.text }}>{it.value}</Text>
+          <Text style={{ ...FONT.medium, fontSize: k(12), lineHeight: k(16), color: c.muted }}>{it.label}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** One label / value line inside {@link DetailModal}. */
+export function DetailRow({ label, value }: { label: string; value: string }) {
+  const { c } = useTheme();
+  const k = useScaled();
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: k(space.md), paddingVertical: k(6), borderBottomWidth: 1, borderBottomColor: c.hairline }}>
+      <Text style={{ ...FONT.regular, fontSize: k(14), lineHeight: k(20), color: c.muted }}>{label}</Text>
+      <Text style={{ ...FONT.semibold, fontSize: k(14), lineHeight: k(20), color: c.text, flexShrink: 1, textAlign: 'right' }}>{value}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  card: { overflow: 'hidden', boxShadow: '0px 24px 60px rgba(28, 20, 15, 0.35)' },
+  close: { position: 'absolute', top: space.md, right: space.md, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+});

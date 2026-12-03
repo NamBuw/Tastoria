@@ -9,7 +9,7 @@ import { Icon } from '@/components/domain';
 import { Button, Chip, Empty, ErrorBox, Field, Loading, Notice, Row, Screen, Section, Segmented, Sheet, T, UnderlineTabs } from '@/components/ui';
 import { goTab } from '@/lib/nav';
 import { qk } from '@/lib/queries';
-import { radius, space, TOUCH, useLayout, useTheme } from '@/theme';
+import { FONT, radius, space, TOUCH, useLayout, useTheme } from '@/theme';
 
 type DataRequest = Schemas['AdminDataRequest'];
 type DsrStatus = Schemas['DataRequestStatus'];
@@ -142,7 +142,7 @@ function AdminWorkspace() {
         <View style={{ backgroundColor: c.accentSoft, borderRadius: radius.sm, paddingHorizontal: space.md, paddingVertical: 4 }}>
           <Row gap={space.xs} style={{ flexWrap: 'nowrap' }}>
             <Icon name="shield" size={16} color={c.accent} />
-            <T v="small" tone="accent" style={{ fontWeight: '600' }}>
+            <T v="small" tone="accent" style={FONT.medium}>
               Quản trị
             </T>
           </Row>
@@ -246,7 +246,7 @@ function AdminDsrTab() {
               <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }} gap={space.sm}>
                 <Row gap={space.sm}>
                   <View style={{ backgroundColor: c.surfaceAlt, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: 2 }}>
-                    <T v="small" style={{ fontWeight: '600' }}>
+                    <T v="small" style={FONT.medium}>
                       {DSR_TYPE_LABEL[row.type]}
                     </T>
                   </View>
@@ -260,7 +260,7 @@ function AdminDsrTab() {
                     <T
                       v="small"
                       tone={row.status === 'completed' ? 'herb' : row.status === 'rejected' ? 'danger' : 'info'}
-                      style={{ fontWeight: '600' }}>
+                      style={FONT.medium}>
                       {DSR_STATUS_LABEL[row.status]}
                     </T>
                   </View>
@@ -272,7 +272,7 @@ function AdminDsrTab() {
                         paddingHorizontal: space.sm,
                         paddingVertical: 2,
                       }}>
-                      <T v="small" tone={sla === 'overdue' ? 'danger' : 'warn'} style={{ fontWeight: '600' }}>
+                      <T v="small" tone={sla === 'overdue' ? 'danger' : 'warn'} style={FONT.medium}>
                         {sla === 'overdue' ? 'Quá hạn SLA' : 'Sắp đến hạn'}
                       </T>
                     </View>
@@ -481,7 +481,7 @@ function MlOperatorWorkspace() {
         <View style={{ backgroundColor: c.infoSoft, borderRadius: radius.sm, paddingHorizontal: space.md, paddingVertical: 4 }}>
           <Row gap={space.xs} style={{ flexWrap: 'nowrap' }}>
             <Icon name="shield" size={16} color={c.info} />
-            <T v="small" tone="info" style={{ fontWeight: '600' }}>
+            <T v="small" tone="info" style={FONT.medium}>
               Vận hành
             </T>
           </Row>
@@ -566,7 +566,7 @@ function MlModelsTab() {
                       paddingHorizontal: space.sm,
                       paddingVertical: 2,
                     }}>
-                    <T v="small" tone={dep ? 'herb' : 'muted'} style={{ fontWeight: '600' }}>
+                    <T v="small" tone={dep ? 'herb' : 'muted'} style={FONT.medium}>
                       {dep ? 'Đang chạy' : 'Chưa gán'}
                     </T>
                   </View>
@@ -609,7 +609,7 @@ function MlModelsTab() {
                   </T>
                   {m.is_active ? (
                     <View style={{ backgroundColor: c.herbSoft, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: 2 }}>
-                      <T v="small" tone="herb" style={{ fontWeight: '600' }}>
+                      <T v="small" tone="herb" style={FONT.medium}>
                         Đang chạy
                       </T>
                     </View>
@@ -693,7 +693,7 @@ function MlSurveysTab() {
                     paddingHorizontal: space.sm,
                     paddingVertical: 2,
                   }}>
-                  <T v="small" tone={s.is_open ? 'herb' : 'muted'} style={{ fontWeight: '600' }}>
+                  <T v="small" tone={s.is_open ? 'herb' : 'muted'} style={FONT.medium}>
                     {s.is_open ? 'Đang mở' : 'Đã đóng'}
                   </T>
                 </View>

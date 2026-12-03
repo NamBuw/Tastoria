@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useId, useState, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -11,6 +11,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
   type StyleProp,
   type TextInputProps,
@@ -18,24 +19,39 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { containerMaxWidth, font, radius, size, space, TOUCH, useLayout, useTheme } from '@/theme';
+import { FONT, NavRailContext, radius, size, space, TABLET_MIN, TOUCH, useContentColumn, useLayout, useTheme, useUiScale } from '@/theme';
 
 import { Icon } from './domain';
+import { TabEnter, TabMotionContext } from './tabMotion';
 
 // ---- text ---------------------------------------------------------------------------------------
 
 type Variant = 'body' | 'small' | 'label' | 'title' | 'h1' | 'h2' | 'huge';
 const VARIANTS: Record<Variant, TextStyle> = {
-  small: { fontSize: 13, lineHeight: 19, fontFamily: font.regular },
-  body: { fontSize: 15, lineHeight: 24, fontFamily: font.regular },
-  label: { fontSize: 15, lineHeight: 22, fontFamily: font.semibold },
-  title: { fontSize: 17, lineHeight: 24, fontFamily: font.semibold, letterSpacing: -0.2 },
-  h2: { fontSize: size.lg, lineHeight: 28, fontFamily: font.displaySemibold, letterSpacing: -0.3 },
-  h1: { fontSize: size.xl, lineHeight: 32, fontFamily: font.displaySemibold, letterSpacing: -0.4 },
-  huge: { fontSize: size.huge, lineHeight: 42, fontFamily: font.displaySemibold, letterSpacing: -0.6 },
+  small: { fontSize: 13, lineHeight: 19, ...FONT.regular },
+  body: { fontSize: 15, lineHeight: 24, ...FONT.regular },
+  label: { fontSize: 15, lineHeight: 22, ...FONT.semibold },
+  title: { fontSize: 17, lineHeight: 24, ...FONT.semibold, letterSpacing: -0.2 },
+  h2: { fontSize: size.lg, lineHeight: 28, ...FONT.display, letterSpacing: -0.2 },
+  h1: { fontSize: size.xl, lineHeight: 32, ...FONT.display, letterSpacing: -0.3 },
+  huge: { fontSize: size.huge, lineHeight: 42, ...FONT.display, letterSpacing: -0.6 },
 };
+
+/**
+ * Text style scaled by the device factor (see `uiScale`): font size and line height of the variant and of
+ * any override, so a small phone shows more and a 13" tablet does not look sparse.
+ */
+function scaleText(style: StyleProp<TextStyle>, s: number): TextStyle {
+  const flat = (StyleSheet.flatten(style) ?? {}) as TextStyle;
+  if (s === 1) return flat;
+  return {
+    ...flat,
+    ...(typeof flat.fontSize === 'number' ? { fontSize: Math.round(flat.fontSize * s * 2) / 2 } : null),
+    ...(typeof flat.lineHeight === 'number' ? { lineHeight: Math.round(flat.lineHeight * s) } : null),
+  };
+}
 
 type Tone =
   | 'text'
@@ -60,6 +76,7 @@ export function T({
   ...p
 }: TextProps & { v?: Variant; tone?: Tone; tabular?: boolean; 'aria-level'?: 1 | 2 | 3 | 4 | 5 | 6 }) {
   const { c } = useTheme();
+  const s = useUiScale();
   const isHeader = p.accessibilityRole === 'header';
   const defaultLevel = isHeader ? (v === 'h1' || v === 'huge' ? 1 : v === 'h2' ? 2 : 3) : undefined;
   const level = ariaLevel ?? defaultLevel;
@@ -68,12 +85,7 @@ export function T({
     <Text
       {...p}
       {...webAria}
-      style={[
-        VARIANTS[v],
-        { color: c[tone] },
-        tabular ? { fontVariant: ['tabular-nums'] } : null,
-        style,
-      ]}
+      style={scaleText([VARIANTS[v], { color: c[tone] }, tabular ? { fontVariant: ['tabular-nums'] } : null, style], s)}
     />
   );
 }
@@ -84,45 +96,102 @@ export function Screen({
   children,
   scroll = true,
   footer,
+  header,
   testID,
   scrollKey,
-  variant = 'workspace',
 }: {
   children: ReactNode;
+  /** Fixed block above the scrolling content (it never scrolls away). */
+  header?: ReactNode;
   scroll?: boolean;
   footer?: ReactNode;
   testID?: string;
   scrollKey?: string;
+  /** Kept for call sites; every screen now uses the same column (max 680 on tablet and web). */
   variant?: 'workspace' | 'focused';
 }) {
   const { c } = useTheme();
-  const { width, padX } = useLayout();
-  const maxWidth = containerMaxWidth(width, variant);
+  const col = useContentColumn();
+  const s = useUiScale();
+  const motion = useContext(TabMotionContext);
+  const rail = useContext(NavRailContext);
+  const insets = useSafeAreaInsets();
+  // Under the bottom tab bar the bar already clears the home indicator; elsewhere the clearance goes
+  // inside the scroll content so it moves with the page instead of standing still as a strip.
+  const bottomInset = motion && !rail ? 0 : insets.bottom;
+  const gutters = { paddingLeft: col.left, paddingRight: col.right };
   const inner = (
-    <View
-      testID="screen-inner"
-      style={[styles.inner, maxWidth ? { maxWidth } : { maxWidth: '100%' }, !scroll ? { flex: 1 } : null]}>
+    <View testID="screen-inner" style={[styles.inner, { gap: Math.round(space.xl * s) }, !scroll ? { flex: 1 } : null]}>
       {children}
     </View>
   );
-  return (
-    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: 'transparent' }} testID={testID}>
+  const page = (
+    <>
+      {header}
       {scroll ? (
         <ScrollView
           key={scrollKey}
-          contentContainerStyle={[styles.scroll, { paddingHorizontal: padX }]}
+          contentContainerStyle={[
+            styles.scroll,
+            { paddingTop: Math.round(space.xl * s), paddingBottom: Math.round(space.xxl * s) + (footer ? 0 : bottomInset) },
+            gutters,
+          ]}
           keyboardShouldPersistTaps="handled">
           {inner}
         </ScrollView>
       ) : (
-        <View style={[styles.scroll, { flex: 1, paddingHorizontal: padX }]}>{inner}</View>
+        // Lists scroll themselves and pad their own end; the frame adds no fixed strip at the bottom.
+        <View style={[{ flex: 1, paddingTop: Math.round(space.xl * s), paddingBottom: footer ? 0 : bottomInset }, gutters]}>{inner}</View>
       )}
       {footer ? (
-        <View style={[styles.footer, { backgroundColor: c.surface, borderTopColor: c.hairline, paddingHorizontal: padX }]}>
-          <View style={[styles.footerInner, maxWidth ? { maxWidth } : { maxWidth: '100%' }]}>{footer}</View>
+        <View style={[styles.footer, { backgroundColor: c.surface, borderTopColor: c.hairline, paddingBottom: space.md + bottomInset }, gutters]}>
+          <View style={styles.footerInner}>{footer}</View>
         </View>
       ) : null}
-    </SafeAreaView>
+    </>
+  );
+  return (
+    <View style={{ flex: 1, backgroundColor: 'transparent' }} testID={testID}>
+      {motion ? <TabEnter>{page}</TabEnter> : page}
+    </View>
+  );
+}
+
+/**
+ * Two blocks side by side on landscape tablets and wide windows (see `isWideLayout`), stacked
+ * otherwise. `split` is the flex ratio of the two columns.
+ */
+export function Columns({
+  left,
+  right,
+  split = [1, 1],
+  testID,
+  wide,
+}: {
+  left: ReactNode;
+  right: ReactNode;
+  split?: readonly [number, number];
+  testID?: string;
+  /** Override the automatic choice (side by side in landscape from tablet width, stacked otherwise). */
+  wide?: boolean;
+}) {
+  const { isWide } = useLayout();
+  const win = useWindowDimensions();
+  // Any landscape window from tablet width up (a phone on its side too) has room for two columns.
+  const landscape = win.width > win.height && win.width >= TABLET_MIN;
+  if (!(wide ?? (isWide || landscape))) {
+    return (
+      <>
+        {left}
+        {right}
+      </>
+    );
+  }
+  return (
+    <View testID={testID} style={{ flexDirection: 'row', gap: space.xl, alignItems: 'flex-start' }}>
+      <View style={{ flex: split[0], minWidth: 0, gap: space.xl }}>{left}</View>
+      <View style={{ flex: split[1], minWidth: 0, gap: space.xl }}>{right}</View>
+    </View>
   );
 }
 
@@ -138,12 +207,14 @@ export function Card({
   variant?: 'default' | 'ledger';
 }) {
   const { c } = useTheme();
+  const s = useUiScale();
   return (
     <View
       testID={testID}
       style={[
         styles.card,
         {
+          padding: Math.round(space.lg * s),
           backgroundColor: c.surfaceCard,
           borderColor: variant === 'ledger' ? c.border : c.hairline,
           borderWidth: variant === 'ledger' ? 1.5 : 1,
@@ -213,11 +284,11 @@ export function BroadsheetLedgerFrame({
             <T
               v="h2"
               accessibilityRole="header"
-              style={{ color: titleColor, fontFamily: font.semibold, flexShrink: 1 }}>
+              style={{ color: titleColor, ...FONT.semibold, flexShrink: 1 }}>
               {title}
             </T>
             {rightText ? (
-              <T v="small" tone="accent" tabular style={{ flexShrink: 0, fontFamily: font.semibold }}>
+              <T v="small" tone="accent" tabular style={{ flexShrink: 0, ...FONT.semibold }}>
                 {rightText}
               </T>
             ) : null}
@@ -237,7 +308,7 @@ export function Section({ title, children, right }: { title: string; children: R
   return (
     <View style={{ gap: space.md }}>
       <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', minHeight: 32 }}>
-        <T v="h2" accessibilityRole="header" style={{ flexShrink: 1 }}>
+        <T v="h2" accessibilityRole="header" style={{ flexShrink: 1, ...FONT.semibold, fontSize: 19, lineHeight: 26, letterSpacing: -0.2 }}>
           {title}
         </T>
         {right}
@@ -264,6 +335,7 @@ export function Button({
   sub,
   testID,
   style,
+  labelStyle,
   accessibilityLabel,
 }: {
   label: string;
@@ -278,9 +350,12 @@ export function Button({
   sub?: string;
   testID?: string;
   style?: StyleProp<ViewStyle>;
+  labelStyle?: StyleProp<TextStyle>;
   accessibilityLabel?: string;
 }) {
   const { c } = useTheme();
+  const s = useUiScale();
+  const k = (n: number) => Math.round(n * s);
   const off = disabled || loading;
   const bg =
     off && (kind === 'primary' || kind === 'danger')
@@ -316,8 +391,10 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         styles.btn,
+        { minHeight: k(TOUCH), paddingHorizontal: k(space.lg) },
         big && styles.btnBig,
-        compact && { minHeight: 38, paddingHorizontal: space.md, paddingVertical: 6 },
+        big && { minHeight: k(68) },
+        compact && { minHeight: k(38), paddingHorizontal: k(space.md), paddingVertical: 6 },
         {
           backgroundColor:
             pressed && !off && kind === 'primary'
@@ -335,12 +412,18 @@ export function Button({
       <View style={{ alignItems: big && icon ? 'flex-start' : 'center', flexShrink: 1 }}>
         <Text
           style={[
-            big ? VARIANTS.title : VARIANTS.label,
-            { color: fg, textAlign: 'center', fontSize: compact ? size.sm : size.md, lineHeight: compact ? 20 : 24 },
+            scaleText(
+              [
+                big ? VARIANTS.title : VARIANTS.label,
+                { color: fg, textAlign: 'center', fontSize: compact ? size.sm : size.md, lineHeight: compact ? 20 : 24 },
+              ],
+              s,
+            ),
+            labelStyle,
           ]}>
           {label}
         </Text>
-        {sub ? <Text style={[VARIANTS.small, { color: fg }]}>{sub}</Text> : null}
+        {sub ? <Text style={scaleText([VARIANTS.small, { color: fg }], s)}>{sub}</Text> : null}
       </View>
       {!loading ? iconRight : null}
     </Pressable>
@@ -349,13 +432,14 @@ export function Button({
 
 export function LinkButton({ label, onPress, testID }: { label: string; onPress: () => void; testID?: string }) {
   const { c } = useTheme();
+  const s = useUiScale();
   return (
     <Pressable
       testID={testID}
       accessibilityRole="link"
       onPress={onPress}
       style={{ minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: space.xs }}>
-      <Text style={[VARIANTS.label, { color: c.accent }]}>{label}</Text>
+      <Text style={scaleText([VARIANTS.label, { color: c.accent }], s)}>{label}</Text>
     </Pressable>
   );
 }
@@ -378,6 +462,7 @@ export function Chip({
   disabled?: boolean;
 }) {
   const { c } = useTheme();
+  const s = useUiScale();
   return (
     <Pressable
       testID={testID}
@@ -388,6 +473,8 @@ export function Chip({
       style={({ pressed }) => [
         styles.chip,
         {
+          minHeight: Math.round(40 * s),
+          paddingHorizontal: Math.round(space.md * s),
           backgroundColor: selected ? c.accentSoft : c.surface,
           borderColor: selected ? c.accent : c.hairline,
           borderWidth: 1,
@@ -396,7 +483,7 @@ export function Chip({
       ]}>
       {selected ? <Icon name="check" size={16} color={c.accent} /> : null}
       {left}
-      <Text style={[selected ? VARIANTS.label : VARIANTS.body, { color: selected ? c.accent : c.text, flexShrink: 1 }]}>
+      <Text style={scaleText([selected ? VARIANTS.label : VARIANTS.body, { color: selected ? c.accent : c.text, flexShrink: 1 }], s)}>
         {label}
       </Text>
     </Pressable>
@@ -430,6 +517,7 @@ export function Segmented<V extends string | number | boolean | null>({
 
 export function Radio({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
   const { c } = useTheme();
+  const s = useUiScale();
   return (
     <Pressable
       onPress={onPress}
@@ -442,7 +530,7 @@ export function Radio({ label, selected, onPress }: { label: string; selected: b
       <View style={[styles.radioDot, { borderColor: selected ? c.accent : c.border }]}>
         {selected ? <View style={[styles.radioInner, { backgroundColor: c.accent }]} /> : null}
       </View>
-      <Text style={[selected ? VARIANTS.label : VARIANTS.body, { color: c.text, flexShrink: 1 }]}>{label}</Text>
+      <Text style={scaleText([selected ? VARIANTS.label : VARIANTS.body, { color: c.text, flexShrink: 1 }], s)}>{label}</Text>
     </Pressable>
   );
 }
@@ -459,6 +547,7 @@ export function UnderlineTabs<V extends string>({
   label?: string;
 }) {
   const { c } = useTheme();
+  const s = useUiScale();
   return (
     <View
       accessibilityRole="tablist"
@@ -489,7 +578,71 @@ export function UnderlineTabs<V extends string>({
               marginBottom: -1,
               opacity: pressed ? 0.75 : 1,
             })}>
-            <Text style={[active ? VARIANTS.label : VARIANTS.body, { color: active ? c.text : c.muted }]}>
+            <Text style={scaleText([active ? VARIANTS.label : VARIANTS.body, { color: active ? c.text : c.muted }], s)}>
+              {lbl}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Two or three equal pills in a cream track; the chosen one is filled espresso (Hồ sơ, Quét). */
+export function PillTabs<V extends string>({
+  options,
+  value,
+  onChange,
+  label,
+  tone = 'espresso',
+}: {
+  options: readonly (readonly [V, string, string?])[];
+  value: V;
+  onChange: (v: V) => void;
+  label?: string;
+  tone?: 'espresso' | 'accent';
+}) {
+  const { c } = useTheme();
+  const s = useUiScale();
+  const fill = tone === 'accent' ? c.accent : c.espresso;
+  return (
+    <View
+      accessibilityRole="tablist"
+      accessibilityLabel={label}
+      style={{
+        flexDirection: 'row',
+        padding: 5,
+        gap: 4,
+        borderRadius: tone === 'accent' ? radius.md : radius.pill,
+        borderWidth: 1,
+        borderColor: c.hairline,
+        backgroundColor: c.surfaceCard,
+      }}>
+      {options.map(([v, lbl, tid]) => {
+        const active = value === v;
+        return (
+          <Pressable
+            key={v}
+            testID={tid}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+            onPress={() => onChange(v)}
+            style={({ pressed }) => ({
+              // Espresso pills split the track evenly; red ones size to their words so none is cut off.
+              flexGrow: 1,
+              flexShrink: 1,
+              flexBasis: tone === 'accent' ? 'auto' : 0,
+              minWidth: 0,
+              minHeight: Math.round(46 * s),
+              paddingHorizontal: tone === 'accent' ? space.md : space.sm,
+              borderRadius: tone === 'accent' ? radius.sm : radius.pill,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: active ? fill : pressed ? c.surfaceAlt : 'transparent',
+            })}>
+            <Text
+              numberOfLines={1}
+              style={scaleText([VARIANTS.label, { color: active ? c.onEspresso : c.muted, textAlign: 'center' }], s)}>
               {lbl}
             </Text>
           </Pressable>
@@ -681,6 +834,7 @@ export function Field({
   ...p
 }: TextInputProps & { label: string; error?: string; hint?: string }) {
   const { c } = useTheme();
+  const s = useUiScale();
   const labelId = useId();
   return (
     <View style={{ gap: space.xs }}>
@@ -694,7 +848,13 @@ export function Field({
         {...p}
         style={[
           styles.input,
-          { borderColor: error ? c.danger : c.hairline, color: c.text, backgroundColor: c.surface },
+          {
+            minHeight: Math.round(48 * s),
+            fontSize: Math.round(size.md * s),
+            borderColor: error ? c.danger : c.hairline,
+            color: c.text,
+            backgroundColor: c.surface,
+          },
           style,
         ]}
       />
@@ -715,6 +875,7 @@ export function Stepper({
   max,
   step = 1,
   label,
+  hideLabel,
   format,
   testID,
 }: {
@@ -724,6 +885,8 @@ export function Stepper({
   max: number;
   step?: number;
   label: string;
+  /** Keep the label for screen readers only. */
+  hideLabel?: boolean;
   format?: (v: number) => string;
   testID?: string;
 }) {
@@ -744,7 +907,7 @@ export function Stepper({
   );
   return (
     <View style={{ gap: space.xs }}>
-      <T v="label">{label}</T>
+      {hideLabel ? null : <T v="label">{label}</T>}
       <Row gap={space.md} style={{ flexWrap: 'nowrap' }}>
         {btn('minus', value - step, `Giảm ${label.toLowerCase()}`)}
         <T v="h2" tabular style={{ minWidth: 64, textAlign: 'center' }} accessibilityLiveRegion="polite">
@@ -951,9 +1114,9 @@ export function ProgressDots({ step, total, label }: { step: number; total: numb
 }
 
 const styles = StyleSheet.create({
-  scroll: { flexGrow: 1, paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.xxl },
+  scroll: { flexGrow: 1, paddingTop: space.xl, paddingBottom: space.xxl },
   inner: { width: '100%', alignSelf: 'center', gap: space.xl },
-  footer: { borderTopWidth: 1, paddingHorizontal: space.lg, paddingVertical: space.md },
+  footer: { borderTopWidth: 1, paddingVertical: space.md },
   footerInner: { width: '100%', alignSelf: 'center', gap: space.sm },
   card: { borderRadius: radius.lg, borderWidth: 1, padding: space.lg, gap: space.sm },
   btn: {
@@ -989,7 +1152,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: radius.sm,
     paddingHorizontal: space.md,
-    fontFamily: font.regular,
+    ...FONT.regular,
     fontSize: size.md,
   },
   stepBtn: { width: TOUCH, height: TOUCH, borderRadius: radius.sm, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
