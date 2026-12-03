@@ -91,7 +91,9 @@ describe('nhat-ky (Journal with Quick-Logs & Today Summary)', () => {
     expect(screen.getByText('Phở bò tái chín')).toBeTruthy();
     expect(screen.getByText(/Bữa Trưa/)).toBeTruthy();
 
-    await fireEvent.press(screen.getByTestId(`quick-log-delete-${entry.id}`));
+    // Delete lives in the meal's detail card.
+    await fireEvent.press(screen.getByTestId(`quick-log-item-${entry.id}`));
+    await fireEvent.press(await screen.findByTestId(`quick-log-delete-${entry.id}`));
     await waitFor(async () => {
       expect(await listQuickMealLogs('user-1')).toHaveLength(0);
     });
@@ -199,6 +201,9 @@ describe('nhat-ky (Journal with Quick-Logs & Today Summary)', () => {
     expect(screen.getAllByText('500 kcal').length).toBeGreaterThanOrEqual(1);
     // 4/4/9 energy split (fiber 10g NOT in percentage denominator): Đạm 20%, Tinh bột 40%, Chất béo 40%
     expect(screen.getAllByText(/Tinh bột/).length).toBeGreaterThanOrEqual(1);
+    // Weekly macros open from the week chart.
+    await fireEvent.press(screen.getByTestId('journal-week-chart'));
+    await screen.findAllByTestId('macro-value');
     const weeklyMacroTexts = screen.getAllByTestId('macro-value').map((n) =>
       Array.isArray(n.props.children) ? n.props.children.join('') : String(n.props.children),
     );

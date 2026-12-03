@@ -11,6 +11,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
   type StyleProp,
   type TextInputProps,
@@ -20,7 +21,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { FONT, NavRailContext, radius, size, space, TOUCH, useContentColumn, useLayout, useTheme, useUiScale } from '@/theme';
+import { FONT, NavRailContext, radius, size, space, TABLET_MIN, TOUCH, useContentColumn, useLayout, useTheme, useUiScale } from '@/theme';
 
 import { Icon } from './domain';
 import { TabEnter, TabMotionContext } from './tabMotion';
@@ -33,9 +34,9 @@ const VARIANTS: Record<Variant, TextStyle> = {
   body: { fontSize: 15, lineHeight: 24, ...FONT.regular },
   label: { fontSize: 15, lineHeight: 22, ...FONT.semibold },
   title: { fontSize: 17, lineHeight: 24, ...FONT.semibold, letterSpacing: -0.2 },
-  h2: { fontSize: size.lg, lineHeight: 28, ...FONT.bold, letterSpacing: -0.3 },
-  h1: { fontSize: size.xl, lineHeight: 32, ...FONT.bold, letterSpacing: -0.4 },
-  huge: { fontSize: size.huge, lineHeight: 42, ...FONT.bold, letterSpacing: -0.6 },
+  h2: { fontSize: size.lg, lineHeight: 28, ...FONT.display, letterSpacing: -0.2 },
+  h1: { fontSize: size.xl, lineHeight: 32, ...FONT.display, letterSpacing: -0.3 },
+  huge: { fontSize: size.huge, lineHeight: 42, ...FONT.display, letterSpacing: -0.6 },
 };
 
 /**
@@ -165,14 +166,20 @@ export function Columns({
   right,
   split = [1, 1],
   testID,
+  wide,
 }: {
   left: ReactNode;
   right: ReactNode;
   split?: readonly [number, number];
   testID?: string;
+  /** Override the automatic choice (side by side in landscape from tablet width, stacked otherwise). */
+  wide?: boolean;
 }) {
   const { isWide } = useLayout();
-  if (!isWide) {
+  const win = useWindowDimensions();
+  // Any landscape window from tablet width up (a phone on its side too) has room for two columns.
+  const landscape = win.width > win.height && win.width >= TABLET_MIN;
+  if (!(wide ?? (isWide || landscape))) {
     return (
       <>
         {left}

@@ -871,7 +871,7 @@ export default function Scan() {
                     borderRadius: radius.sm,
                     flexShrink: 0,
                   }}>
-                  <T v="small" tone={gradeTone(calOut.nutrition_grade).fgKey} style={{ fontWeight: '600' }}>
+                  <T v="small" tone={gradeTone(calOut.nutrition_grade).fgKey} style={FONT.medium}>
                     {gradeTone(calOut.nutrition_grade).label}
                   </T>
                 </View>
@@ -1465,7 +1465,7 @@ export default function Scan() {
                       maxWidth: '100%',
                       flexShrink: 1,
                     }}>
-                    <T v="small" tabular tone={gradeTone(bcOut.nutrition_grade).fgKey} style={{ fontWeight: '600' }}>
+                    <T v="small" tabular tone={gradeTone(bcOut.nutrition_grade).fgKey} style={FONT.medium}>
                       {gradeTone(bcOut.nutrition_grade).label}
                     </T>
                   </View>

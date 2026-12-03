@@ -211,7 +211,7 @@ export function ShoppingListBody() {
 
   const openSection = open.length ? (
     <View style={{ gap: k(10) }}>
-      <Text accessibilityRole="header" style={{ ...FONT.bold, fontSize: k(22), color: c.text }}>
+      <Text accessibilityRole="header" style={{ ...FONT.display, fontSize: k(22), color: c.text }}>
         Cần mua <Text style={{ color: c.accent }}>{open.length}</Text>
       </Text>
       {open.map((i) => row(i, false))}
@@ -221,7 +221,7 @@ export function ShoppingListBody() {
   const boughtSection = bought.length ? (
     <View style={{ gap: k(10) }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: k(8) }}>
-        <Text accessibilityRole="header" style={{ ...FONT.bold, fontSize: k(22), color: c.text }}>
+        <Text accessibilityRole="header" style={{ ...FONT.display, fontSize: k(22), color: c.text }}>
           Đã mua <Text style={{ color: c.herb }}>{bought.length}</Text>
         </Text>
         {batchable.length > 1 ? (

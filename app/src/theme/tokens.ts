@@ -1,4 +1,4 @@
-import { Platform, type TextStyle } from 'react-native';
+import type { TextStyle } from 'react-native';
 
 /**
  * "Mỹ Vị" — Warm, clean, high-contrast everyday Vietnamese kitchen palette.
@@ -134,22 +134,18 @@ export const font = {
   displaySemibold: 'Newsreader_700Bold',
 } as const;
 
-/** System UI font (SF Pro on iPhone and iPad, Roboto on Android), like ZaloPay: weight goes in fontWeight. */
-const SYSTEM = Platform.select({
-  ios: 'System',
-  android: 'sans-serif',
-  default: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-});
-
 /**
- * Text weights on the system font. Spread one into a text style (`...FONT.semibold`); titles use
- * `FONT.bold` too. Only the logo keeps the serif `font.display*` (Newsreader).
+ * Text styles, all in Fraunces (a soft serif, like a food magazine). Spread one into a text style
+ * (`...FONT.semibold`); headings, page titles and big numbers use `FONT.display`. Each weight is its own
+ * loaded font file, so no `fontWeight` is set: that keeps iOS, Android and web rendering the same face.
+ * The logo keeps Newsreader (`font.display*`).
  */
 export const FONT = {
-  regular: { fontFamily: SYSTEM, fontWeight: '400' },
-  medium: { fontFamily: SYSTEM, fontWeight: '500' },
-  semibold: { fontFamily: SYSTEM, fontWeight: '600' },
-  bold: { fontFamily: SYSTEM, fontWeight: '700' },
+  regular: { fontFamily: 'Fraunces_400Regular' },
+  medium: { fontFamily: 'Fraunces_500Medium' },
+  semibold: { fontFamily: 'Fraunces_600SemiBold' },
+  bold: { fontFamily: 'Fraunces_700Bold' },
+  display: { fontFamily: 'Fraunces_700Bold' },
 } satisfies Record<string, TextStyle>;
 
 export const size = { xs: 12, sm: 14, md: 16, sub: 18, lg: 20, xl: 24, display: 30, huge: 36 } as const;

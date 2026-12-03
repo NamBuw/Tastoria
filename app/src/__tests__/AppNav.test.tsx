@@ -67,7 +67,7 @@ describe('contentColumn', () => {
   });
 
   it('keeps the column beside the rail on iPad mini', () => {
-    expect(contentColumn(744, true)).toEqual({ left: 124, right: 32 });
+    expect(contentColumn(744, true)).toEqual({ left: 140, right: 32 });
   });
 
   it('centres a 680 column on iPad Pro', () => {
@@ -92,7 +92,7 @@ describe('device sizing', () => {
   });
 
   it('starts content past the rail on a sideways phone', () => {
-    expect(contentColumn(667, true)).toEqual({ left: 116, right: 16 });
+    expect(contentColumn(667, true)).toEqual({ left: 132, right: 16 });
   });
 });
 

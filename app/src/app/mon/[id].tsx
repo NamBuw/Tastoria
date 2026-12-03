@@ -18,12 +18,13 @@ import { useCatalog } from '@/lib/catalog';
 import { addQuickMealLog, defaultMealSlot, MEAL_SLOT_LABEL, type QuickMealLogEntry, removeQuickMealLog } from '@/lib/mealLog';
 import { goTab } from '@/lib/nav';
 import { enqueueEvents } from '@/lib/outbox';
+import { recipeNeeds, useRecipeTicks } from '@/lib/recipeNeeds';
 import { qk, useHasConsent, useLots, useReference } from '@/lib/queries';
 import { FONT, space, useLayout, useScaled, useTheme } from '@/theme';
 
 /** Chi tiết món ăn: chỉnh số người ăn, thêm đồ thiếu vào đi chợ 1 chạm, và ghi bữa vào Nhật ký. */
 export default function RecipeDetail() {
-  const { id, plan, item } = useLocalSearchParams<{ id: string; plan?: string; item?: string }>();
+  const { id, plan, item, persons } = useLocalSearchParams<{ id: string; plan?: string; item?: string; persons?: string }>();
   const { c } = useTheme();
   const { isWide: isDesktop } = useLayout();
   const k = useScaled();
@@ -36,11 +37,17 @@ export default function RecipeDetail() {
   const ref = useReference();
   const lots = useLots();
   const [offlineFallback, setOfflineFallback] = useState(false);
-  const [servingsCount, setServingsCount] = useState<number | null>(null);
+  // Opened from a dish card: start at the head-count chosen there.
+  const [servingsCount, setServingsCount] = useState<number | null>(() => {
+    const n = Number(persons);
+    return Number.isInteger(n) && n >= 1 && n <= 10 ? n : null;
+  });
   const [shopAddedIds, setShopAddedIds] = useState<Record<string, boolean>>({});
   const [batchShopDone, setBatchShopDone] = useState(false);
   const [loggedEntry, setLoggedEntry] = useState<QuickMealLogEntry | null>(null);
   const [logBusy, setLogBusy] = useState(false);
+  // Ticks made on the dish card ("Bạn đang có gì?"): the page agrees with them.
+  const [ticks] = useRecipeTicks(id);
 
   const q = useQuery({
     queryKey: qk.recipe(id),
@@ -134,14 +141,11 @@ export default function RecipeDetail() {
     (n) => !['energy_kcal', 'protein_g', 'glucid_g', 'lipid_g', 'fiber_g'].includes(n.nutrient_code),
   );
 
-  const missingToShop = r.ingredients
-    .filter((i) => !i.is_staple && !i.is_optional)
-    .map((i) => {
-      const scaledG = Math.round(i.grams * scale);
-      const have = pantryTotals.get(i.ingredient_id) ?? 0;
-      return { ingredient_id: i.ingredient_id, qty_g: Math.max(0, scaledG - have) };
-    })
-    .filter((x) => x.qty_g > 0 && !shopAddedIds[x.ingredient_id]);
+  // Any amount at home counts as having it (cook a smaller batch); only main ingredients block the dish.
+  const needs = recipeNeeds(r.ingredients, scale, lots.data ? pantryTotals : null, ticks);
+  const missingToShop = [...needs.missingMain, ...needs.missingExtra]
+    .map((x) => ({ ingredient_id: x.ingredient_id, qty_g: x.shortG }))
+    .filter((x) => !shopAddedIds[x.ingredient_id]);
 
   const logDishNow = async () => {
     if (logBusy) return;
@@ -247,31 +251,33 @@ export default function RecipeDetail() {
         />
       </View>
       <View style={{ borderRadius: k(22), backgroundColor: c.surfaceCard, borderWidth: 1, borderColor: c.hairline, paddingHorizontal: k(16), paddingVertical: k(6) }}>
-        {r.ingredients.map((i, idx) => {
-          const scaledGrams = Math.round(i.grams * scale);
-          const have = pantryTotals.get(i.ingredient_id) ?? 0;
-          const short = Math.max(0, Math.round(scaledGrams - have));
-          const enough = short <= 0;
+        {needs.rows.map((i, idx) => {
+          const known = lots.data != null || ticks[i.ingredient_id] !== undefined;
+          const lacking = known && !i.has && !i.is_staple && !i.is_optional;
           const addedShop = Boolean(shopAddedIds[i.ingredient_id]);
-          const dot = i.is_staple ? c.border : enough ? c.herb : c.warn;
+          const dot = i.is_staple ? c.border : i.has ? c.herb : i.need === 'main' ? c.warn : c.beige;
           return (
             <View
               key={i.ingredient_id}
               style={{ flexDirection: 'row', alignItems: 'center', gap: k(10), paddingVertical: k(11), borderTopWidth: idx ? 1 : 0, borderTopColor: c.hairline }}>
-              {lots.data ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: dot }} /> : null}
-              <Text style={{ flex: 1, minWidth: 0, ...FONT.medium, fontSize: k(16), color: c.text }}>
-                {i.name_vi}
-                {i.is_optional ? <Text style={{ color: c.muted }}> · tuỳ chọn</Text> : null}
-              </Text>
-              {!i.is_staple && short > 0 && lots.data ? (
+              {known ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: dot }} /> : null}
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={{ ...FONT.medium, fontSize: k(16), color: c.text }}>
+                  {i.name_vi}
+                  {i.is_optional ? <Text style={{ color: c.muted }}> · tuỳ chọn</Text> : null}
+                </Text>
+                {i.low ? <Text style={{ ...FONT.regular, fontSize: k(12), color: c.muted }}>Tủ còn ít · nấu ít hơn cũng được</Text> : null}
+                {lacking && i.need === 'extra' ? <Text style={{ ...FONT.regular, fontSize: k(12), color: c.muted }}>Thiếu vẫn nấu được</Text> : null}
+              </View>
+              {lacking ? (
                 addedShop ? (
                   <Text style={{ ...FONT.semibold, fontSize: k(12), color: c.herb }}>Đã thêm</Text>
                 ) : (
                   <Pressable
                     testID={`recipe-shop-${i.ingredient_id}`}
                     accessibilityRole="button"
-                    accessibilityLabel={`Thêm ${short} g ${i.name_vi} vào danh sách Đi chợ`}
-                    onPress={() => addShopItem.mutate({ ingredient_id: i.ingredient_id, qty_g: short })}
+                    accessibilityLabel={`Thêm ${i.shortG} g ${i.name_vi} vào danh sách Đi chợ`}
+                    onPress={() => addShopItem.mutate({ ingredient_id: i.ingredient_id, qty_g: i.shortG })}
                     hitSlop={6}
                     style={({ pressed }) => [styles.cartBtn, { height: k(28), paddingHorizontal: k(8), backgroundColor: pressed ? c.warn : c.warnSoft }]}>
                     <Icon name="cart" size={14} color={c.warn} />
@@ -280,7 +286,7 @@ export default function RecipeDetail() {
                 )
               ) : null}
               <Text style={{ ...FONT.semibold, fontSize: k(15), color: c.text, minWidth: k(52), textAlign: 'right' }}>
-                {i.is_staple ? 'vừa đủ' : `${scaledGrams} g`}
+                {i.is_staple ? 'vừa đủ' : `${i.scaledGrams} g`}
               </Text>
             </View>
           );
@@ -289,8 +295,9 @@ export default function RecipeDetail() {
       {lots.data ? (
         <View style={{ flexDirection: 'row', gap: k(12), flexWrap: 'wrap' }}>
           {[
-            [c.herb, 'có trong tủ'],
-            [c.warn, 'còn thiếu'],
+            [c.herb, 'đang có'],
+            [c.warn, 'thiếu món chính'],
+            [c.beige, 'thiếu, vẫn nấu được'],
             [c.border, 'gia vị sẵn'],
           ].map(([color, label]) => (
             <View key={label} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
@@ -339,13 +346,13 @@ export default function RecipeDetail() {
           return (
             <View key={st.step_no} style={{ flexDirection: 'row', gap: k(14) }}>
               <View style={{ alignItems: 'center' }}>
-                <View style={[styles.stepNo, { width: k(40), height: k(40), backgroundColor: active ? c.accent : c.herb }]}>
+                <View style={[styles.stepNo, { width: k(44), height: k(44), backgroundColor: active ? c.accent : c.herb }]}>
                   <Text style={{ ...FONT.bold, fontSize: k(19), color: '#FFFFFF' }}>{st.step_no}</Text>
                 </View>
                 {!last ? <View style={{ flex: 1, width: 2, marginTop: k(6), borderRadius: 1, backgroundColor: c.hairline }} /> : null}
               </View>
               <View style={{ flex: 1, minWidth: 0, paddingBottom: last ? 0 : k(8), gap: k(6) }}>
-                <Text style={{ ...FONT.regular, fontSize: k(17), lineHeight: k(26), color: c.text }}>{st.text_vi}</Text>
+                <Text style={{ ...FONT.regular, fontSize: k(19), lineHeight: k(29), color: c.text }}>{st.text_vi}</Text>
                 <View style={{ flexDirection: 'row', gap: k(6), flexWrap: 'wrap' }}>
                   <View style={[styles.tag, { backgroundColor: c.surfaceAlt }]}>
                     <Icon name="clock" size={12} color={c.muted} />
@@ -441,7 +448,7 @@ export default function RecipeDetail() {
           <Text style={{ ...FONT.semibold, fontSize: k(13), color: 'rgba(255,255,255,0.85)' }}>
             Món {SLOT_LABEL[r.slot].toLowerCase()} · {methodName}
           </Text>
-          <Text accessibilityRole="header" style={{ ...FONT.bold, fontSize: k(30), lineHeight: k(36), color: '#FFFFFF' }}>
+          <Text accessibilityRole="header" style={{ ...FONT.display, fontSize: k(30), lineHeight: k(36), color: '#FFFFFF' }}>
             {r.name_vi}
           </Text>
         </View>
@@ -502,7 +509,7 @@ export default function RecipeDetail() {
 
 const styles = StyleSheet.create({
   hero: { overflow: 'hidden', boxShadow: '0px 14px 30px rgba(59, 42, 32, 0.22)' },
-  h: { ...FONT.bold, letterSpacing: -0.3 },
+  h: { ...FONT.display, letterSpacing: -0.3 },
   strip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1 },
   detailBtn: { borderRadius: 999, alignItems: 'center', justifyContent: 'center', marginLeft: 4 },
   cartBtn: { borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },

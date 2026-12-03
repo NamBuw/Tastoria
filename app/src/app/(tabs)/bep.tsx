@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { useNavigation, useRouter } from 'expo-router';
 import { useContext, useEffect, useMemo, useState } from 'react';
-import { AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { api, call } from '@/api/client';
@@ -11,14 +11,15 @@ import { useSession } from '@/auth/session';
 import { SVG_HIDDEN } from '@/components/a11y';
 import { FOOD_PHOTOS, recipePhotoFor } from '@/components/Brand';
 import { DetailModal, DetailRow, StatGrid } from '@/components/DetailModal';
-import { BADGE_LABEL, Icon, type IconName } from '@/components/domain';
+import { homeHeaderMode, HomeShortcutRow } from '@/components/HomeShortcuts';
+import { BADGE_LABEL, Icon } from '@/components/domain';
 import { QUICK_STAPLES } from '@/components/pantryForms';
 import { Button, Chip, Columns, ErrorBox, Screen, Skeleton, T } from '@/components/ui';
 import { useCatalog } from '@/lib/catalog';
 import { isoWeekKey, localDateString, useQuickMealLogs } from '@/lib/mealLog';
 import { getProgress } from '@/lib/onboarding';
 import { formatFriendlyQty, type GroupedPantryItem, groupLotsByIngredient } from '@/lib/pantryDisplay';
-import { currentMeal, MEAL_LABEL, qk, useLatestPlan, useLots, useProfile, useShoppingItems } from '@/lib/queries';
+import { currentMeal, MEAL_LABEL, qk, useLatestPlan, useLots, useProfile } from '@/lib/queries';
 import { FONT, NavRailContext, radius, useContentColumn, useLayout, useScaled, useTheme } from '@/theme';
 
 const SLOT_ORDER = { man: 0, rau: 1, canh: 2 } as const;
@@ -46,7 +47,6 @@ export default function Home() {
     enabled: status === 'signedIn',
   });
   const quickLogsQ = useQuickMealLogs(week);
-  const shoppingQ = useShoppingItems();
   const [checked, setChecked] = useState(false);
   const [starterBusy, setStarterBusy] = useState<string | null>(null);
   const [starterMsg, setStarterMsg] = useState<string | null>(null);
@@ -96,6 +96,7 @@ export default function Home() {
   const todayPct = todayTarget && todayTarget > 0 ? Math.min(100, Math.round((todayTotalKcal / todayTarget) * 100)) : 0;
 
   const k = useScaled();
+  const { width, height } = useWindowDimensions();
   const col = useContentColumn();
   const rail = useContext(NavRailContext);
 
@@ -205,35 +206,34 @@ export default function Home() {
     </View>
   );
 
-  const shopCount = (shoppingQ.data?.items ?? []).filter((x) => x.status === 'open').length;
-  const greeting = meal === 'lunch' ? 'Trưa nay ăn gì nhỉ?' : 'Tối nay ăn gì nhỉ?';
+  const mode = homeHeaderMode(width, height);
 
-  // Plum band continuing the app bar: date, greeting, and four plain shortcuts (icons on the colour, no tiles).
+  // Plum band continuing the app bar: the date and four plain shortcuts (icons on the colour, no tiles).
   // Phones run it edge to edge; beside the tablet rail it is a rounded card in the column, so the rail
-  // always stands on the sand.
-  const band = (
-    <View
-      testID="home-band"
-      style={[
-        { backgroundColor: c.brand, gap: k(18), paddingTop: k(rail ? 22 : 6), paddingBottom: k(22) },
-        rail
-          ? { borderRadius: k(26), paddingHorizontal: k(22), marginLeft: col.left, marginRight: col.right, marginTop: k(16) }
-          : { paddingLeft: col.left + k(4), paddingRight: col.right + k(4), borderBottomLeftRadius: k(26), borderBottomRightRadius: k(26) },
-      ]}>
-      <View style={{ gap: k(2) }}>
-        <Text style={{ ...FONT.medium, fontSize: k(13), color: 'rgba(255,255,255,0.75)' }}>{dateLine}</Text>
-        <Text accessibilityRole="header" style={{ ...FONT.bold, fontSize: k(26), lineHeight: k(32), color: '#FFFFFF', letterSpacing: -0.4 }}>
-          {greeting}
+  // always stands on the sand. A phone on its side has no height to spare: the shortcuts move into the
+  // app bar and the date becomes one line above the content.
+  const band =
+    mode === 'band' ? (
+      <View
+        testID="home-band"
+        style={[
+          { backgroundColor: c.brand, gap: k(rail ? 18 : 12), paddingTop: k(rail ? 22 : 2), paddingBottom: k(rail ? 22 : 16) },
+          rail
+            ? { borderRadius: k(26), paddingHorizontal: k(22), marginLeft: col.left, marginRight: col.right, marginTop: k(16) }
+            : { paddingLeft: col.left + k(4), paddingRight: col.right + k(4), borderBottomLeftRadius: k(26), borderBottomRightRadius: k(26) },
+        ]}>
+        <Text accessibilityRole="header" style={{ ...FONT.display, fontSize: k(rail ? 26 : 22), lineHeight: k(rail ? 32 : 28), color: '#FFFFFF', letterSpacing: -0.3 }}>
+          {dateLine}
         </Text>
+        <HomeShortcutRow layout={rail ? 'band' : 'bandCompact'} />
       </View>
-      <View style={{ flexDirection: 'row' }}>
-        <BandAction icon="note" label="Ghi bữa" testID="home-scan-calorie" onPress={goLog} />
-        <BandAction icon="pot" label="Nấu nhanh" testID="home-quick-cook" onPress={() => router.push('/mam')} />
-        <BandAction icon="sliders" label="Kiểm kê" testID="home-scan-fridge" onPress={() => router.push({ pathname: '/quet', params: { mode: 'fridge' } })} />
-        <BandAction icon="cart" label="Đi chợ" testID="home-shopping" badge={shopCount} onPress={() => router.push('/di-cho')} />
-      </View>
-    </View>
-  );
+    ) : null;
+  const dateTitle =
+    mode === 'bar' ? (
+      <Text accessibilityRole="header" style={{ ...FONT.display, fontSize: k(22), color: c.text, letterSpacing: -0.3 }}>
+        {dateLine}
+      </Text>
+    ) : null;
 
   const urgent = soon.find((g) => g.freshness_label === 'dung_ngay') ?? soon[0];
   const alertCard = urgent ? (
@@ -263,7 +263,7 @@ export default function Home() {
     <View style={{ gap: k(10) }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(8) }}>
-          <Text accessibilityRole="header" style={{ ...FONT.bold, fontSize: k(21), color: c.text }}>
+          <Text accessibilityRole="header" style={{ ...FONT.display, fontSize: k(21), color: c.text }}>
             {groupedLots.length === 0 && lots.data ? 'Tủ đang trống' : 'Dùng trước'}
           </Text>
           {soon.length ? (
@@ -322,6 +322,7 @@ export default function Home() {
 
   return (
     <Screen testID="screen-home" header={band}>
+      {dateTitle}
       <Columns
         split={[6, 5]}
         left={
@@ -423,42 +424,16 @@ function KcalRing({ size, pct, kcal }: { size: number; pct: number; kcal: number
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
       </Svg>
-      <Text style={{ ...FONT.bold, fontSize: Math.round(size * 0.27), color: c.text }}>{kcal}</Text>
+      <Text style={{ ...FONT.display, fontSize: Math.round(size * 0.27), color: c.text }}>{kcal}</Text>
       <Text style={{ ...FONT.medium, fontSize: Math.round(size * 0.15), lineHeight: Math.round(size * 0.18), color: c.muted }}>kcal</Text>
     </View>
-  );
-}
-
-/** Shortcut on the plum band: a white line icon over a short label, no tile (badge for counts). */
-function BandAction({ icon, label, onPress, testID, badge }: { icon: IconName; label: string; onPress: () => void; testID: string; badge?: number }) {
-  const { c } = useTheme();
-  const k = useScaled();
-  return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityLabel={badge ? `${label}: ${badge}` : label}
-      onPress={onPress}
-      style={({ pressed }) => ({ flex: 1, minWidth: 0, alignItems: 'center', gap: k(8), paddingVertical: k(4), opacity: pressed ? 0.7 : 1 })}>
-      <View>
-        <Icon name={icon} size={28} color="#FFFFFF" />
-        {badge ? (
-          <View style={[styles.badge, { backgroundColor: c.brandDot, borderColor: c.brand }]}>
-            <Text style={{ ...FONT.bold, fontSize: 10, lineHeight: 12, color: c.espresso }}>{badge > 9 ? '9+' : badge}</Text>
-          </View>
-        ) : null}
-      </View>
-      <Text numberOfLines={1} style={{ ...FONT.semibold, fontSize: k(14), color: '#FFFFFF' }}>
-        {label}
-      </Text>
-    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   hero: { overflow: 'hidden', boxShadow: '0px 14px 30px rgba(59, 42, 32, 0.22)' },
   heroKicker: { ...FONT.semibold, color: 'rgba(255,255,255,0.82)', letterSpacing: 0.3 },
-  heroTitle: { ...FONT.bold, color: '#FFFFFF', letterSpacing: -0.4 },
+  heroTitle: { ...FONT.display, color: '#FFFFFF', letterSpacing: -0.4 },
   heroPill: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   heroPillText: { ...FONT.bold, color: '#FFFFFF' },
   heroMeta: { ...FONT.medium, color: 'rgba(255,255,255,0.88)' },
@@ -467,7 +442,6 @@ const styles = StyleSheet.create({
   plus: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   alert: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5 },
   alertBtn: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
-  badge: { position: 'absolute', top: -6, right: -10, minWidth: 18, height: 18, borderRadius: 9, borderWidth: 2, paddingHorizontal: 3, alignItems: 'center', justifyContent: 'center' },
   count: { minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
   allFresh: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   soonCard: { borderWidth: 1, gap: 6 },

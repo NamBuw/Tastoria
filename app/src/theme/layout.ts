@@ -14,7 +14,12 @@ export const COLUMN_MAX = 680;
 export const COLUMN_WIDE = 1120;
 
 /** Floating navigation rail on tablet and web (≥TABLET_MIN): position and size in points. */
-export const RAIL = { left: 16, top: 42, width: 84, gap: 24 } as const;
+export const RAIL = { left: 16, top: 42, width: 100, compactWidth: 68, gap: 24 } as const;
+
+/** A phone on its side gets the slim, icon-only rail: the window is too short for labels. */
+export function isCompactRail(height: number): boolean {
+  return height < 500;
+}
 
 /**
  * Size factor for type, icons, controls and spacing, from the screen area (so it does not change when
@@ -66,13 +71,13 @@ export function containerMaxWidth(width: number, _variant?: 'workspace' | 'focus
  * {@link COLUMN_MAX} wide ({@link COLUMN_WIDE} when `wide`) and centred, but never under the floating
  * rail when one is shown.
  */
-export function contentColumn(width: number, rail: boolean, wide = false): { left: number; right: number } {
+export function contentColumn(width: number, rail: boolean, wide = false, railWidth: number = RAIL.width): { left: number; right: number } {
   if (width < TABLET_MIN) {
     const pad = space.lg;
     // A phone on its side keeps the rail on the left: content starts just past it.
-    return { left: rail ? RAIL.left + RAIL.width + pad : pad, right: pad };
+    return { left: rail ? RAIL.left + railWidth + pad : pad, right: pad };
   }
-  const minLeft = rail ? RAIL.left + RAIL.width + RAIL.gap : space.xxl;
+  const minLeft = rail ? RAIL.left + railWidth + RAIL.gap : space.xxl;
   const minRight = space.xxl;
   const col = Math.max(0, Math.min(wide ? COLUMN_WIDE : COLUMN_MAX, width - minLeft - minRight));
   const left = Math.max(minLeft, Math.round((width - col) / 2));
@@ -93,7 +98,7 @@ export function useContentColumn(): { left: number; right: number; width: number
   const rail = useContext(NavRailContext);
   const wide = isWideLayout(width, height);
   const inner = width - safe.left - safe.right;
-  const col = contentColumn(inner, rail, wide);
+  const col = contentColumn(inner, rail, wide, isCompactRail(height) ? RAIL.compactWidth : RAIL.width);
   const left = col.left + safe.left;
   const right = col.right + safe.right;
   return { left, right, width: width - left - right, wide };

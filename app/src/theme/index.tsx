@@ -27,7 +27,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     document.documentElement.style.colorScheme = 'light';
     if (document.body) {
       document.body.style.backgroundColor = c.bg;
-      document.body.style.fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+      document.body.style.fontFamily = 'Fraunces_400Regular, serif';
     }
     let meta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null;
     if (!meta) {

@@ -80,7 +80,7 @@ describe('tokens & Light-only ThemeProvider', () => {
     expect(screen.getByTestId('bg').props.children).toBe('#EFE5D8');
   });
 
-  it('sets the system UI body font and light colorScheme on web', async () => {
+  it('sets the Fraunces body font and light colorScheme on web', async () => {
     const origPlatform = RN.Platform.OS;
     const origDocument = (globalThis as unknown as { document?: unknown }).document;
     const metaEl = { name: '', content: '' };
@@ -101,7 +101,7 @@ describe('tokens & Light-only ThemeProvider', () => {
         </ThemeProvider>,
       );
       await waitFor(() => {
-        expect(fakeDoc.body.style.fontFamily).toBe('-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif');
+        expect(fakeDoc.body.style.fontFamily).toBe('Fraunces_400Regular, serif');
       });
       expect(fakeDoc.body.style.backgroundColor).toBe(light.bg);
       expect(fakeDoc.documentElement.style.colorScheme).toBe('light');

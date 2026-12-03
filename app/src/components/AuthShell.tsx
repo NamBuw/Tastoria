@@ -379,6 +379,6 @@ const styles = StyleSheet.create({
   heroText: { ...FONT.regular, opacity: 0.95 },
   formSide: { flexGrow: 1, alignItems: 'center', paddingHorizontal: space.lg + space.xs },
   card: { width: '100%', borderWidth: 1, boxShadow: '0px 18px 40px rgba(59, 42, 32, 0.14)' },
-  cardTitle: { ...FONT.bold },
+  cardTitle: { ...FONT.display },
   cardRule: { borderRadius: 999 },
 });

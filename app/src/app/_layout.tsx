@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Fraunces_400Regular, Fraunces_500Medium, Fraunces_600SemiBold, Fraunces_700Bold } from '@expo-google-fonts/fraunces';
 import { useFonts } from 'expo-font';
 import { DefaultTheme, Stack, ThemeProvider as NavThemeProvider, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -9,6 +10,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ApiError } from '@/api/client';
 import { SessionProvider, useSession } from '@/auth/session';
+import { StackHeader } from '@/components/AppNav';
 import { PaperBackground } from '@/components/Brand';
 import { startOutbox } from '@/lib/outbox';
 import { FONT, ThemeProvider, useTheme } from '@/theme';
@@ -27,6 +29,11 @@ export default function RootLayout() {
     Newsreader_500Medium: require('../../assets/fonts/Newsreader_500Medium.ttf'),
     Newsreader_600SemiBold: require('../../assets/fonts/Newsreader_600SemiBold.ttf'),
     Newsreader_700Bold: require('../../assets/fonts/Newsreader_700Bold.ttf'),
+    // All app text is Fraunces: see FONT in theme/tokens.
+    Fraunces_400Regular,
+    Fraunces_500Medium,
+    Fraunces_600SemiBold,
+    Fraunces_700Bold,
   });
   const [qc] = useState(
     () =>
@@ -99,7 +106,9 @@ function Shell() {
       <NavThemeProvider value={navTheme}>
         <Stack
           screenOptions={{
-            // One fixed plum bar on every screen: never transparent, never collapsing while content scrolls.
+            // One fixed plum bar on every screen, drawn by the page (StackHeader) so it moves with the page
+            // during the swipe-back instead of iOS animating its title and back button separately.
+            header: (props) => <StackHeader {...props} />,
             headerStyle: { backgroundColor: c.brand },
             headerTintColor: c.onBrand,
             headerTitleStyle: { ...FONT.semibold, color: c.onBrand },

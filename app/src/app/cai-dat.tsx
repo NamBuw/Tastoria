@@ -22,7 +22,7 @@ import {
 } from '@/components/profileForms';
 import { Button, Card, Columns, ErrorBox, Field, Loading, Notice, Row, Screen, Segmented, Stepper, T } from '@/components/ui';
 import { qk, useConsents, useProfile, useSettings } from '@/lib/queries';
-import { radius, space, TOUCH, useTheme } from '@/theme';
+import { FONT, radius, space, TOUCH, useTheme } from '@/theme';
 
 /** Cài đặt (UC03, UC05–UC08, UC10, UC11). */
 export default function Settings() {
@@ -76,7 +76,7 @@ export function SettingsBody({ embedded = false, openKey = null }: { embedded?: 
     const items = GROUPS.filter(([k]) => keys.includes(k));
     return (
       <View style={{ gap: space.xs }}>
-        <T v="small" tone="muted" style={{ fontWeight: '600', paddingHorizontal: space.xs }}>
+        <T v="small" tone="muted" style={{ ...FONT.medium, paddingHorizontal: space.xs }}>
           {title}
         </T>
         <Card style={{ padding: 0, gap: 0, overflow: 'hidden' }}>
@@ -727,7 +727,7 @@ function SessionsSection() {
             </T>
             {sess.is_current ? (
               <View style={{ backgroundColor: c.surface, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: 2 }}>
-                <T v="small" tone="herb" style={{ fontWeight: '600' }}>
+                <T v="small" tone="herb" style={FONT.medium}>
                   Phiên hiện tại
                 </T>
               </View>

@@ -8,7 +8,8 @@ import { api, ApiError, call, isCode, type Schemas } from '@/api/client';
 import { errorText } from '@/api/errors';
 import { useSession } from '@/auth/session';
 import { recipePhotoFor } from '@/components/Brand';
-import { DetailModal, DetailRow, StatGrid } from '@/components/DetailModal';
+import { DetailModal, DetailRow } from '@/components/DetailModal';
+import { RecipeQuickView } from '@/components/RecipeQuickView';
 import { fmtBowls, FreshBadge, Icon, KcalBar, SLOT_LABEL } from '@/components/domain';
 import { Button, Card, Chip, Columns, Empty, ErrorBox, Loading, Notice, Row, Screen, Section, Segmented, Sheet, Skeleton, Stepper, T, UnderlineTabs } from '@/components/ui';
 import { useIdempotencyKey } from '@/lib/idempotency';
@@ -149,6 +150,7 @@ function QuickCookPanel({
   };
 
   const [open, setOpen] = useState<RecipeSummary | null>(null);
+  const [cookFor, setCookFor] = useState<number | null>(null);
   const k = useScaled();
   const gap = k(12);
   const cols = gridColumns(columnWidth, k(170), gap);
@@ -165,7 +167,6 @@ function QuickCookPanel({
       press: () => setSlot(sl),
     })),
   ];
-  const openPct = open?.pantry_match_ratio != null ? Math.round(open.pantry_match_ratio * 100) : null;
 
   return (
     <View testID="quick-cook-panel" style={{ gap: k(space.lg) }}>
@@ -267,42 +268,29 @@ function QuickCookPanel({
         kicker={open ? `Món ${SLOT_LABEL[open.slot].toLowerCase()} · ${open.total_minutes} phút` : undefined}
         title={open?.name_vi ?? ''}
         testID="recipe-detail"
+        maxWidth={560}
         actions={
           open ? (
             <>
               <Button
-                label="Xem cách nấu"
+                label="Xem cách làm →"
+                testID="recipe-open-steps"
                 onPress={() => {
                   const id = open.id;
                   setOpen(null);
-                  router.push({ pathname: '/mon/[id]', params: { id } });
+                  router.push({ pathname: '/mon/[id]', params: cookFor ? { id, persons: String(cookFor) } : { id } });
                 }}
               />
               <Button
                 label={loggedIds[open.id] ? 'Đã ghi Nhật ký' : 'Đã ăn · Ghi Nhật ký'}
-                kind="secondary"
+                kind="ghost"
                 disabled={Boolean(loggedIds[open.id])}
                 onPress={() => void quickLogRecipe(open)}
               />
             </>
           ) : null
         }>
-        {open ? (
-          <>
-            <StatGrid
-              items={[
-                { label: 'kcal / suất', value: open.kcal_per_serving != null ? String(Math.round(open.kcal_per_serving)) : '—', tone: c.accent },
-                { label: 'đạm', value: `${Math.round(open.protein_g ?? 0)} g`, tone: c.macroChart.protein },
-                { label: 'tinh bột', value: `${Math.round(open.carbs_g ?? 0)} g`, tone: c.macroChart.carb },
-                { label: 'chất béo', value: `${Math.round(open.fat_g ?? 0)} g`, tone: c.macroChart.lipid },
-              ]}
-            />
-            {openPct != null ? (
-              <DetailRow label="Đồ trong tủ" value={openPct >= 100 ? 'Đủ cả' : `Có ${openPct}%`} />
-            ) : null}
-            <DetailRow label="Khẩu phần" value={`${open.servings} người`} />
-          </>
-        ) : null}
+        {open ? <RecipeQuickView key={open.id} recipeId={open.id} baseServings={open.servings} onPersonsChange={setCookFor} /> : null}
       </DetailModal>
     </View>
   );
@@ -640,14 +628,14 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
   const summary = (
     <View style={[styles.summary, { borderRadius: k(20), padding: k(14), backgroundColor: c.surfaceCard, borderColor: c.hairline }]}>
       <View style={{ flex: 1, alignItems: 'center' }}>
-        <Text style={{ ...FONT.bold, fontSize: k(20), color: c.accent }}>
+        <Text style={{ ...FONT.display, fontSize: k(20), color: c.accent }}>
           {kcalLow != null && kcalHigh != null ? `${kcalLow}–${kcalHigh}` : '—'}
         </Text>
         <Text style={{ ...FONT.medium, fontSize: k(11), color: c.muted }}>kcal / người</Text>
       </View>
       <View style={{ width: 1, alignSelf: 'stretch', backgroundColor: c.hairline }} />
       <View style={{ flex: 1, alignItems: 'center' }}>
-        <Text style={{ ...FONT.bold, fontSize: k(20), color: c.text }}>
+        <Text style={{ ...FONT.display, fontSize: k(20), color: c.text }}>
           {plan.rice_bowls_per_person ? fmtBowls(plan.rice_bowls_per_person) : '—'}
         </Text>
         <Text style={{ ...FONT.medium, fontSize: k(11), color: c.muted }}>bát cơm / người</Text>
@@ -781,7 +769,7 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
   return (
     <View style={{ gap: k(space.lg) }} testID="plan-view">
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: k(8) }}>
-        <Text accessibilityRole="header" style={{ ...FONT.bold, fontSize: k(24), color: c.text }}>
+        <Text accessibilityRole="header" style={{ ...FONT.display, fontSize: k(24), color: c.text }}>
           {MEAL_LABEL[plan.meal]} · {plan.persons} người
         </Text>
         {plan.status === 'accepted' ? <Text style={{ ...FONT.semibold, fontSize: k(13), color: c.herb }}>Đã chọn ✓</Text> : null}
@@ -926,7 +914,7 @@ function Missing({ plan, item, onChanged }: { plan: Plan; item: Item; onChanged:
                       <View
                         testID="sub-origin-lookup"
                         style={{ backgroundColor: c.herbSoft, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: 2, maxWidth: '100%', flexShrink: 1 }}>
-                        <T v="small" tone="herb" style={{ fontWeight: '600', flexShrink: 1 }}>
+                        <T v="small" tone="herb" style={{ ...FONT.medium, flexShrink: 1 }}>
                           Thay bằng đồ sẵn có
                         </T>
                       </View>
@@ -936,7 +924,7 @@ function Missing({ plan, item, onChanged }: { plan: Plan; item: Item; onChanged:
                         style={{ backgroundColor: c.infoSoft, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: 2, maxWidth: '100%', flexShrink: 1 }}>
                         <Row gap={space.xs} style={{ flexWrap: 'nowrap', maxWidth: '100%' }}>
                           <Icon name="compass" size={14} color={c.info} />
-                          <T v="small" tone="info" style={{ fontWeight: '600', flexShrink: 1 }}>
+                          <T v="small" tone="info" style={{ ...FONT.medium, flexShrink: 1 }}>
                             Thay thế tương đương
                           </T>
                         </Row>

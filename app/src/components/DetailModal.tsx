@@ -1,6 +1,6 @@
 import { BlurView } from 'expo-blur';
 import { Image, type ImageSource } from 'expo-image';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useLayoutEffect, useState } from 'react';
 import { Animated, Easing, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { FONT, radius, space, useScaled, useTheme } from '@/theme';
@@ -21,6 +21,7 @@ export function DetailModal({
   children,
   actions,
   testID,
+  maxWidth = 440,
 }: {
   visible: boolean;
   onClose: () => void;
@@ -32,18 +33,27 @@ export function DetailModal({
   /** Buttons at the foot of the card. */
   actions?: ReactNode;
   testID?: string;
+  /** Widest the card gets (points, scaled); recipes use more room for steps. */
+  maxWidth?: number;
 }) {
   const { c } = useTheme();
   const k = useScaled();
   const { width, height } = useWindowDimensions();
   const [v] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    if (!visible) return;
+  // Start from hidden before the frame is drawn, and park it hidden again on close, so a reopened card
+  // never flashes at full size for one frame before its entrance.
+  useLayoutEffect(() => {
+    if (!visible) {
+      v.setValue(0);
+      return;
+    }
     v.setValue(0);
-    Animated.timing(v, { toValue: 1, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' }).start();
+    const anim = Animated.timing(v, { toValue: 1, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' });
+    anim.start();
+    return () => anim.stop();
   }, [visible, v]);
 
-  const cardWidth = Math.min(width - space.xl * 2, k(440));
+  const cardWidth = Math.min(width - space.xl * 2, k(maxWidth));
   return (
     <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
       <View style={StyleSheet.absoluteFill}>
@@ -78,7 +88,7 @@ export function DetailModal({
                   {kicker ? (
                     <Text style={{ ...FONT.semibold, fontSize: k(13), lineHeight: k(18), color: c.accent }}>{kicker}</Text>
                   ) : null}
-                  <Text accessibilityRole="header" style={{ ...FONT.bold, fontSize: k(24), lineHeight: k(30), color: c.text }}>
+                  <Text accessibilityRole="header" style={{ ...FONT.display, fontSize: k(24), lineHeight: k(30), color: c.text }}>
                     {title}
                   </Text>
                 </View>
@@ -123,7 +133,7 @@ export function StatGrid({ items }: { items: readonly { label: string; value: st
             paddingHorizontal: k(space.md),
             gap: 2,
           }}>
-          <Text style={{ ...FONT.bold, fontSize: k(22), lineHeight: k(28), color: it.tone ?? c.text }}>{it.value}</Text>
+          <Text style={{ ...FONT.display, fontSize: k(22), lineHeight: k(28), color: it.tone ?? c.text }}>{it.value}</Text>
           <Text style={{ ...FONT.medium, fontSize: k(12), lineHeight: k(16), color: c.muted }}>{it.label}</Text>
         </View>
       ))}

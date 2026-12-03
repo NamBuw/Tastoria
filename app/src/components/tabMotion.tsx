@@ -1,5 +1,5 @@
 import { useIsFocused, useRoute } from 'expo-router';
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, type ReactNode, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Platform } from 'react-native';
 
 /** Tab routes in bar / rail order (top to bottom on the rail, left to right on the bar). */
@@ -42,7 +42,9 @@ export function TabEnter({ children }: { children: ReactNode }) {
   const index = TAB_ORDER.indexOf((TAB_OWNER[route.name] ?? route.name) as (typeof TAB_ORDER)[number]);
   const [v] = useState(() => new Animated.Value(0));
 
-  useEffect(() => {
+  // Layout effect: the start offset is set before the newly focused page is painted, so it never shows
+  // for a frame at rest and then jumps back to slide in.
+  useLayoutEffect(() => {
     if (!focused || !motion) return;
     const prev = motion.swap(index);
     if (prev < 0 || index < 0 || prev === index) {

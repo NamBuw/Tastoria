@@ -3,13 +3,13 @@ import { useNavigation, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { AppState, Pressable, Text, View } from 'react-native';
 
-import { api, call } from '@/api/client';
+import { api, call, type Schemas } from '@/api/client';
 import { errorText } from '@/api/errors';
 import { useSession } from '@/auth/session';
-import { DetailModal } from '@/components/DetailModal';
+import { DetailModal, DetailRow, StatGrid } from '@/components/DetailModal';
 import { Icon, SLOT_LABEL } from '@/components/domain';
 import { MacroPieLedger } from '@/components/MacroPieLedger';
-import { Button, Card, Columns, Empty, ErrorBox, Loading, Notice, Row, Screen, Section, T } from '@/components/ui';
+import { Button, Columns, Empty, ErrorBox, Loading, Row, Screen, T } from '@/components/ui';
 import { hamiltonMacroShares } from '@/lib/caloriePlate';
 import {
   addQuickMealLog,
@@ -24,7 +24,7 @@ import {
 } from '@/lib/mealLog';
 import { goTab } from '@/lib/nav';
 import { MEAL_LABEL, qk, useProfile } from '@/lib/queries';
-import { FONT, radius, space, TOUCH, useLayout, useScaled, useTheme } from '@/theme';
+import { FONT, radius, space, useScaled, useTheme } from '@/theme';
 
 const WD = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
@@ -44,9 +44,11 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
   const qc = useQueryClient();
   const router = useRouter();
   const nav = useNavigation() as { addListener?: (ev: string, cb: () => void) => () => void };
-  const { isMobile } = useLayout();
   const k = useScaled();
   const [macroOpen, setMacroOpen] = useState(false);
+  const [weekOpen, setWeekOpen] = useState(false);
+  const [entryOpen, setEntryOpen] = useState<QuickMealLogEntry | null>(null);
+  const [trayOpen, setTrayOpen] = useState<Schemas['CookedMeal'] | null>(null);
   const [offset, setOffset] = useState(0);
   const [nowTs, setNowTs] = useState(() => Date.now());
   const week = isoWeekKey(new Date(nowTs + offset * 7 * 86400000));
@@ -249,7 +251,7 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: k(8) }}>
             <View style={{ flexShrink: 1 }}>
               <Text style={{ ...FONT.semibold, fontSize: k(13), color: c.accent }}>Hôm nay</Text>
-              <Text accessibilityRole="header" style={{ ...FONT.bold, fontSize: k(32), lineHeight: k(38), color: c.text }}>
+              <Text accessibilityRole="header" style={{ ...FONT.display, fontSize: k(32), lineHeight: k(38), color: c.text }}>
                 {todayTotalKcal}
                 <Text style={{ ...FONT.medium, fontSize: k(15), color: c.muted }}> kcal</Text>
               </Text>
@@ -306,41 +308,6 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
         </View>
       ) : null}
 
-      <View
-        style={{
-          flexDirection: 'row',
-          borderWidth: 1,
-          borderColor: c.hairline,
-          borderRadius: radius.md,
-          backgroundColor: c.surface,
-          overflow: 'hidden',
-        }}>
-        <View style={{ flex: 1, minWidth: 96, padding: space.md }}>
-          <T v="huge" tabular tone="accent">
-            {trays}
-          </T>
-          <T v="small" tone="muted">mâm đã nấu</T>
-        </View>
-        <View style={{ flex: 1, minWidth: 96, padding: space.md, borderLeftWidth: 1, borderLeftColor: c.hairline }}>
-          <T v="huge" tabular tone="info">
-            {quickEntries.length}
-          </T>
-          <T v="small" tone="muted">món ghi nhanh</T>
-        </View>
-        <View style={{ flex: 1, minWidth: 96, padding: space.md, borderLeftWidth: 1, borderLeftColor: c.hairline }}>
-          <T v="huge" tabular tone="herb">
-            {urgent}
-          </T>
-          <T v="small" tone="muted">đồ kịp nấu</T>
-        </View>
-      </View>
-
-      {q.data?.kcal_range_status === 'calibrating' ? (
-        <Notice>
-          <T>Số calo đang hiệu chỉnh: chưa đủ món đối chiếu với Viện Dinh dưỡng Quốc gia nên chỉ xem như số tham khảo.</T>
-        </Notice>
-      ) : null}
-
       {trays === 0 && history.length === 0 && quickEntries.length === 0 ? (
         <Empty
           title="Tuần này bạn chưa ghi nhận bữa nào"
@@ -350,384 +317,149 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
       ) : null}
 
       {dayKcalTotals.length > 0 ? (
-        <Card style={{ gap: space.md }}>
-          <T v="h2" accessibilityRole="header">
-            Calo mỗi người theo ngày
-          </T>
-          <View
-            style={{ gap: space.sm }}
-            accessibilityLabel={`Biểu đồ calo tuần ${week}: ${trays} mâm đã nấu, ${quickEntries.length} bữa quét nhanh`}>
-            {dayKcalTotals.map((d) => {
-              const date = new Date(`${d.date}T00:00:00`);
-              const onTarget =
-                d.totalKcal != null &&
-                d.e_target_kcal != null &&
-                Math.abs(d.totalKcal - d.e_target_kcal) <= d.e_target_kcal * 0.1;
-              return (
-                <View key={d.date} style={{ gap: 4 }}>
-                  <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-                    <T v="label">
-                      {WD[date.getDay()]} {date.getDate()}/{date.getMonth() + 1}
-                    </T>
-                    <T testID="kcal-value" tabular tone={d.totalKcal == null ? 'muted' : 'text'}>
-                      {d.totalKcal == null
-                        ? 'chưa ghi'
-                        : `${Math.round(d.totalKcal)} kcal${d.e_target_kcal ? ` / mục tiêu ${Math.round(d.e_target_kcal)}` : ''}`}
-                    </T>
-                  </Row>
-                  <View style={{ height: 8, borderRadius: radius.sm, backgroundColor: c.surfaceAlt }}>
-                    {d.totalKcal != null ? (
-                      <View
-                        style={{
-                          width: `${Math.min(100, (d.totalKcal / max) * 100)}%`,
-                          height: 8,
-                          borderRadius: radius.sm,
-                          backgroundColor: onTarget ? c.herb : c.macro.kcal,
-                        }}
-                      />
-                    ) : null}
-                    {d.e_target_kcal ? (
-                      <View
-                        style={{
-                          position: 'absolute',
-                          left: `${Math.min(100, (d.e_target_kcal / max) * 100)}%`,
-                          top: -2,
-                          bottom: -2,
-                          width: 2.5,
-                          backgroundColor: c.text,
-                        }}
-                      />
-                    ) : null}
-                  </View>
-                </View>
-              );
-            })}
-          </View>
-          <T v="small" tone="muted" tabular>
-            {sampleTarget != null
-              ? `Mục tiêu: ${Math.round(sampleTarget)} kcal/ngày (vạch dọc). Ngày chưa ghi không tính calo.`
-              : 'Vạch dọc là mục tiêu năng lượng (nếu đã đặt). Ngày chưa ghi không tính calo.'}
-          </T>
-
-          <View
-            accessibilityLabel="Bảng tóm tắt calo và lô dùng kịp theo ngày"
-            style={{ borderTopWidth: 1, borderTopColor: c.hairline, paddingTop: space.sm, gap: space.xs }}>
-            <Row style={{ backgroundColor: c.surfaceAlt, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: 6, flexWrap: 'nowrap' }}>
-              <T v="small" style={{ flex: 2, fontWeight: '600' }}>Ngày</T>
-              <T v="small" style={{ flex: 1, textAlign: 'right', fontWeight: '600' }}>Số bữa</T>
-              <T v="small" style={{ flex: 2, textAlign: 'right', fontWeight: '600' }}>Calo</T>
-              <T v="small" style={{ flex: 1, textAlign: 'right', fontWeight: '600' }}>Kịp nấu</T>
-            </Row>
-            {dayKcalTotals.map((d) => {
-              const date = new Date(`${d.date}T00:00:00`);
-              return (
-                <Row
-                  key={`tbl-${d.date}`}
-                  style={{
-                    paddingHorizontal: space.sm,
-                    paddingVertical: 4,
-                    borderBottomWidth: 1,
-                    borderBottomColor: c.hairline,
-                    flexWrap: 'nowrap',
-                  }}>
-                  <T v="small" style={{ flex: 2 }}>
-                    {WD[date.getDay()]} {date.getDate()}/{date.getMonth() + 1}
-                  </T>
-                  <T v="small" tabular style={{ flex: 1, textAlign: 'right' }}>
-                    {d.cooked_trays + d.quickCount}
-                  </T>
-                  <T v="small" tabular style={{ flex: 2, textAlign: 'right' }} tone={d.totalKcal == null ? 'muted' : 'text'}>
-                    {d.totalKcal == null ? 'Chưa ghi' : `${Math.round(d.totalKcal)}`}
-                  </T>
-                  <T v="small" tabular style={{ flex: 1, textAlign: 'right' }}>
-                    {d.urgent_lots_used}
-                  </T>
-                </Row>
-              );
-            })}
-          </View>
-        </Card>
-      ) : null}
-
-      {macroRows.length > 0 ? (
-        <Card style={{ gap: space.md }}>
-          <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }} gap={space.xs}>
-            <T v="h2" accessibilityRole="header">
-              Dinh dưỡng trong tuần
-            </T>
-            <T v="small" tone="muted">
-              Tỷ lệ theo năng lượng (kcal)
-            </T>
-          </Row>
-          <View style={{ gap: space.sm }}>
-            {macroRows.map((m) => (
-              <View key={m.key} style={{ gap: 4 }} accessibilityLabel={`${m.label} ${Math.round(m.grams)} gam, ${m.pct}%`}>
-                <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-                  <T v="label">{m.label}</T>
-                  <T v="label" tabular testID="macro-value">
-                    {Math.round(m.grams)} g ({m.pct}%)
-                  </T>
-                </Row>
-                <View style={{ height: 8, borderRadius: radius.sm, backgroundColor: c.surfaceAlt, overflow: 'hidden' }}>
-                  <View style={{ width: `${Math.min(100, m.pct)}%`, height: 8, borderRadius: radius.sm, backgroundColor: m.color }} />
-                </View>
-              </View>
-            ))}
-            <View
-              style={{
-                borderTopWidth: 1,
-                borderTopColor: c.hairline,
-                paddingTop: space.sm,
-                gap: 4,
-              }}
-              accessibilityLabel={`Chất xơ ${Math.round(wkFiberG)} gam`}>
-              <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-                <T v="label">Chất xơ (tính riêng)</T>
-                <T v="label" tabular testID="macro-fiber-value">
-                  {Math.round(wkFiberG)} g
-                </T>
-              </Row>
-              <View style={{ height: 6, borderRadius: radius.sm, backgroundColor: c.surfaceAlt, overflow: 'hidden' }}>
-                <View
-                  style={{
-                    width: `${Math.min(100, Math.round((wkFiberG / 175) * 100))}%`,
-                    height: 6,
-                    borderRadius: radius.sm,
-                    backgroundColor: c.macro.fiber,
-                  }}
-                />
-              </View>
+        <Pressable
+          testID="journal-week-chart"
+          accessibilityRole="button"
+          accessibilityLabel={`Calo tuần ${week}: ${trays} mâm đã nấu, ${quickEntries.length} món ghi nhanh. Xem chi tiết`}
+          onPress={() => setWeekOpen(true)}
+          style={({ pressed }) => ({ borderRadius: k(22), padding: k(16), gap: k(12), backgroundColor: c.surfaceCard, borderWidth: 1, borderColor: c.hairline, opacity: pressed ? 0.85 : 1 })}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text style={{ ...FONT.display, fontSize: k(17), color: c.text }}>Calo trong tuần</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Text style={{ ...FONT.semibold, fontSize: k(13), color: c.accent }}>Chi tiết</Text>
+              <Icon name="chevron-right" size={16} color={c.accent} />
             </View>
           </View>
-        </Card>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: k(8), height: k(118) }}>
+            {dayKcalTotals.map((d) => {
+              const date = new Date(`${d.date}T00:00:00`);
+              const isToday = d.date === todayStr;
+              const h = d.totalKcal != null ? Math.max(k(6), Math.round((d.totalKcal / max) * k(80))) : k(4);
+              return (
+                <View key={d.date} style={{ flex: 1, alignItems: 'center', gap: k(4) }}>
+                  <Text numberOfLines={1} style={{ ...FONT.semibold, fontSize: k(11), color: d.totalKcal == null ? c.muted : c.text }}>
+                    {d.totalKcal == null ? '–' : Math.round(d.totalKcal)}
+                  </Text>
+                  <View
+                    style={{
+                      width: '70%',
+                      height: h,
+                      borderRadius: k(6),
+                      backgroundColor: d.totalKcal == null ? c.surfaceAlt : isToday ? c.accent : c.accentSoft,
+                    }}
+                  />
+                  <Text style={{ ...(isToday ? FONT.bold : FONT.medium), fontSize: k(12), color: isToday ? c.accent : c.muted }}>{WD[date.getDay()]}</Text>
+                </View>
+              );
+            })}
+          </View>
+          <Text style={{ ...FONT.medium, fontSize: k(13), color: c.muted }}>
+            {trays} mâm đã nấu · {quickEntries.length} món ghi nhanh · {urgent} đồ kịp dùng
+          </Text>
+        </Pressable>
       ) : null}
     </View>
   ) : null;
 
+  type Eaten =
+    | { kind: 'quick'; key: string; date: string; at: string; entry: QuickMealLogEntry }
+    | { kind: 'tray'; key: string; date: string; at: string; tray: (typeof history)[number] };
+  const eaten: Eaten[] = [
+    ...quickEntries.map((e) => ({ kind: 'quick' as const, key: e.id, date: e.date, at: e.logged_at || e.date, entry: e })),
+    ...history.map((t) => ({ kind: 'tray' as const, key: t.cook_session_id, date: t.date, at: t.date, tray: t })),
+  ].sort((x, y) => (y.date + y.at).localeCompare(x.date + x.at));
+  const dayLabel = (iso: string) => {
+    const d = new Date(`${iso}T00:00:00`);
+    return iso === todayStr ? 'Hôm nay' : `${WD[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`;
+  };
+
   const rightCol = showContent ? (
-    <View style={{ gap: space.xl }}>
-      <Section
-        title="Bữa đã quét và ghi nhanh"
-        right={
-          <Button
-            kind="ghost"
-            compact
-            label="Quét món"
-            onPress={() => router.push({ pathname: '/quet', params: { tab: 'calorie' } })}
-            style={{ paddingHorizontal: space.sm }}
-          />
-        }>
-        <View testID="journal-quick-logs">
-          {quickEntries.length > 0 ? (
-            <Card style={{ padding: 0, gap: 0, overflow: 'hidden' }}>
-              {quickEntries.map((entry, idx) => {
-                const d = new Date(`${entry.date}T00:00:00`);
-                return (
-                  <View
-                    key={entry.id}
-                    testID={`quick-log-item-${entry.id}`}
-                    style={{
-                      padding: space.lg,
-                      gap: space.xs,
-                      borderTopWidth: idx > 0 ? 1 : 0,
-                      borderTopColor: c.hairline,
-                    }}>
-                    <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }} gap={space.xs}>
-                      <Row gap={space.xs} style={{ flex: 1, minWidth: 0 }}>
-                        <View style={{ backgroundColor: c.accentSoft, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: 2, maxWidth: '100%', flexShrink: 1 }}>
-                          <T v="small" tone="accent" style={{ fontWeight: '600', flexShrink: 1 }}>
-                            Bữa {MEAL_SLOT_LABEL[entry.meal_slot]}
-                          </T>
-                        </View>
-                        <T v="small" tone="muted" tabular style={{ flexShrink: 1 }}>
-                          {WD[d.getDay()]} {d.getDate()}/{d.getMonth() + 1}, {entry.portion_label}
-                        </T>
-                      </Row>
-                      <T v="label" tone="accent" tabular style={{ flexShrink: 0 }}>
-                        {Math.round(entry.kcal)} kcal
-                      </T>
-                    </Row>
-
-                    <T v="title">{entry.title_vi}</T>
-
-                    {entry.modifiers_vi.length > 0 ? (
-                      <T v="small" tone="muted">
-                        Điều chỉnh: {entry.modifiers_vi.join(', ')}
-                      </T>
-                    ) : null}
-
-                    <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-                      <T v="small" tone="muted" tabular>
-                        Đạm {entry.protein_g}g, Tinh bột {entry.carbs_g}g, Béo {entry.fat_g}g
-                      </T>
-                      <Row gap={space.xs}>
-                        <Button
-                          kind="ghost"
-                          compact
-                          label="+ Ăn lại"
-                          onPress={() => void quickRelog(entry)}
-                        />
-                        <Button
-                          kind="ghost"
-                          compact
-                          label="Xoá"
-                          testID={`quick-log-delete-${entry.id}`}
-                          onPress={() => void handleDeleteQuickLog(entry.id)}
-                        />
-                      </Row>
-                    </Row>
-                  </View>
-                );
-              })}
-            </Card>
-          ) : (
-            <View style={{ backgroundColor: c.surfaceAlt, borderRadius: radius.md, padding: space.lg, gap: space.xs }}>
-              <T tone="muted">Chưa có món ăn hay mã vạch nào được ghi nhanh trong tuần này.</T>
-            </View>
-          )}
-        </View>
-      </Section>
-
-      <Section title="Lịch sử bữa đã nấu">
-        {history.length ? (
-          <Card style={{ padding: 0, gap: 0, overflow: 'hidden' }}>
-            {history.map((m, idx) => {
-              const d = new Date(`${m.date}T00:00:00`);
-              return (
-                <View
-                  key={m.cook_session_id}
-                  style={{
-                    gap: space.sm,
-                    padding: space.lg,
-                    borderTopWidth: idx > 0 ? 1 : 0,
-                    borderTopColor: c.hairline,
-                  }}>
-                  <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-                    <T v="label">
-                      {WD[d.getDay()]} {d.getDate()}/{d.getMonth() + 1}, {MEAL_LABEL[m.meal]}
-                    </T>
-                    <T v="small" tone="muted" tabular>
-                      {m.persons} người{m.kcal_per_person != null ? `, ${Math.round(m.kcal_per_person)} kcal/người` : ''}
-                    </T>
-                  </Row>
-                  <View style={{ gap: space.xs }}>
-                    {m.dishes.map((dish) => (
-                      <Pressable
-                        key={`${m.cook_session_id}-${dish.recipe_id}`}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Xem công thức ${dish.name_vi}`}
-                        onPress={() => router.push({ pathname: '/mon/[id]', params: { id: dish.recipe_id } })}
-                        style={({ pressed }) => ({
-                          minHeight: TOUCH,
-                          borderRadius: radius.sm,
-                          paddingHorizontal: space.md,
-                          justifyContent: 'center',
-                          backgroundColor: pressed ? c.hairline : c.surfaceAlt,
-                        })}>
-                        <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-                          <T style={{ flexShrink: 1 }}>
-                            <T v="label" tone="accent">
-                              {SLOT_LABEL[dish.slot]}:{' '}
-                            </T>
-                            {dish.name_vi}
-                          </T>
-                          {dish.kcal_per_person != null ? (
-                            <T v="small" tone="muted" tabular>
-                              {Math.round(dish.kcal_per_person)} kcal
-                            </T>
-                          ) : null}
-                        </Row>
-                      </Pressable>
-                    ))}
-                  </View>
-                </View>
-              );
-            })}
-          </Card>
-        ) : (
-          <View style={{ backgroundColor: c.surfaceAlt, borderRadius: radius.md, padding: space.lg }}>
-            <T tone="muted">Chưa có bữa nấu nào hoàn tất trong tuần này.</T>
-          </View>
-        )}
-      </Section>
+    <View style={{ gap: k(10) }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text accessibilityRole="header" style={{ ...FONT.display, fontSize: k(19), color: c.text }}>
+          Đã ăn tuần này
+        </Text>
+        <Pressable accessibilityRole="link" onPress={() => router.push({ pathname: '/quet', params: { tab: 'calorie' } })} hitSlop={8}>
+          <Text style={{ ...FONT.semibold, fontSize: k(14), color: c.accent }}>Quét món</Text>
+        </Pressable>
+      </View>
+      <View testID="journal-quick-logs" style={{ gap: k(8) }}>
+        {eaten.length === 0 ? (
+          <Text style={{ ...FONT.regular, fontSize: k(14), color: c.muted }}>Chưa có bữa nào được ghi tuần này.</Text>
+        ) : null}
+        {eaten.map((it) => {
+          const quick = it.kind === 'quick';
+          const title = quick ? it.entry.title_vi : it.tray.dishes.map((d) => d.name_vi).join(' · ');
+          const sub = quick ? `Bữa ${MEAL_SLOT_LABEL[it.entry.meal_slot]} · ${dayLabel(it.date)}` : `Mâm ${MEAL_LABEL[it.tray.meal].toLowerCase()} · ${dayLabel(it.date)}`;
+          const kcal = quick ? it.entry.kcal : it.tray.kcal_per_person;
+          return (
+            <Pressable
+              key={it.key}
+              testID={quick ? `quick-log-item-${it.entry.id}` : `tray-log-${it.tray.cook_session_id}`}
+              accessibilityRole="button"
+              accessibilityLabel={`${title}, ${sub}. Xem chi tiết`}
+              onPress={() => (quick ? setEntryOpen(it.entry) : setTrayOpen(it.tray))}
+              style={({ pressed }) => ({
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: k(12),
+                borderRadius: k(18),
+                padding: k(12),
+                backgroundColor: c.surfaceCard,
+                borderWidth: 1,
+                borderColor: c.hairline,
+                opacity: pressed ? 0.8 : 1,
+              })}>
+              <View style={{ width: k(40), height: k(40), borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: quick ? c.accentSoft : c.herbSoft }}>
+                <Icon name={quick ? 'note' : 'pot'} size={20} color={quick ? c.accent : c.herb} />
+              </View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text numberOfLines={1} style={{ ...FONT.semibold, fontSize: k(16), color: c.text }}>
+                  {title}
+                </Text>
+                <Text numberOfLines={1} style={{ ...FONT.regular, fontSize: k(13), color: c.muted }}>
+                  {sub}
+                </Text>
+              </View>
+              {kcal != null ? <Text style={{ ...FONT.bold, fontSize: k(15), color: c.text }}>{Math.round(kcal)}</Text> : null}
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   ) : null;
 
   return (
     <>
-      <Row style={{ justifyContent: 'space-between', alignItems: embedded ? 'center' : 'flex-start', flexWrap: 'nowrap' }} gap={space.md}>
-        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-          {embedded ? null : (
-            <T v="huge" accessibilityRole="header">
-              Nhật ký ăn uống
-            </T>
-          )}
-          <T tone="muted">Theo dõi calo, tinh bột · đạm · béo từng ngày trong tuần.</T>
-        </View>
-        <Button
-          label="+ Ghi bữa"
-          testID="journal-quick-add"
-          compact
-          onPress={() => router.push({ pathname: '/quet', params: { tab: 'calorie' } })}
-        />
-      </Row>
-
-      <View
-        style={{
-          backgroundColor: c.surface,
-          borderRadius: radius.lg,
-          borderWidth: 1,
-          borderColor: c.hairline,
-          paddingVertical: space.sm,
-          paddingHorizontal: isMobile ? space.sm : space.md,
-        }}>
-        <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', alignItems: 'center' }} gap={space.xs}>
+      {embedded ? null : (
+        <T v="huge" accessibilityRole="header">
+          Nhật ký ăn uống
+        </T>
+      )}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(8) }}>
+        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Tuần trước"
             onPress={() => setOffset(offset - 1)}
-            style={({ pressed }) => ({
-              minHeight: 40,
-              paddingHorizontal: isMobile ? space.xs : space.md,
-              borderRadius: radius.sm,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: isMobile ? 2 : space.xs,
-              flexShrink: 0,
-              backgroundColor: pressed ? c.surfaceAlt : 'transparent',
-            })}>
-            <Icon name="chevron-left" size={18} color={c.accent} />
-            <T v={isMobile ? 'small' : 'label'} tone="accent" numberOfLines={1} style={{ fontWeight: '600' }}>
-              Tuần trước
-            </T>
+            hitSlop={6}
+            style={({ pressed }) => ({ width: k(40), height: k(40), borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? c.surfaceAlt : 'transparent' })}>
+            <Icon name="chevron-left" size={22} color={c.text} />
           </Pressable>
-
-          <T v={isMobile ? 'label' : 'title'} tabular numberOfLines={1} style={{ flexShrink: 0 }}>
-            Tuần {week.split('-W')[1]}/{week.split('-W')[0]}
-          </T>
-
+          <Text style={{ ...FONT.bold, fontSize: k(17), color: c.text, minWidth: k(96), textAlign: 'center' }}>
+            {offset === 0 ? 'Tuần này' : offset === -1 ? 'Tuần trước' : `Tuần ${week.split('-W')[1]}`}
+          </Text>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Tuần sau"
             disabled={offset >= 0}
             onPress={() => setOffset(offset + 1)}
-            style={({ pressed }) => ({
-              minHeight: 40,
-              paddingHorizontal: isMobile ? space.xs : space.md,
-              borderRadius: radius.sm,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: isMobile ? 2 : space.xs,
-              flexShrink: 0,
-              opacity: offset >= 0 ? 0.4 : 1,
-              backgroundColor: pressed && offset < 0 ? c.surfaceAlt : 'transparent',
-            })}>
-            <T v={isMobile ? 'small' : 'label'} tone="accent" numberOfLines={1} style={{ fontWeight: '600' }}>
-              Tuần sau
-            </T>
-            <Icon name="chevron-right" size={18} color={c.accent} />
+            hitSlop={6}
+            style={({ pressed }) => ({ width: k(40), height: k(40), borderRadius: 999, alignItems: 'center', justifyContent: 'center', opacity: offset >= 0 ? 0.3 : 1, backgroundColor: pressed && offset < 0 ? c.surfaceAlt : 'transparent' })}>
+            <Icon name="chevron-right" size={22} color={c.text} />
           </Pressable>
-        </Row>
+        </View>
+        <Button label="+ Ghi bữa" testID="journal-quick-add" compact onPress={() => router.push({ pathname: '/quet', params: { tab: 'calorie' } })} />
       </View>
 
       {q.isLoading && !quickEntries.length ? <Loading /> : null}
@@ -758,6 +490,115 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
           </T>
         ) : null}
       </DetailModal>
+      <DetailModal visible={weekOpen} onClose={() => setWeekOpen(false)} kicker={offset === 0 ? 'Tuần này' : `Tuần ${week.split('-W')[1]}`} title="Calo & dinh dưỡng" testID="journal-week-modal">
+        <View>
+          {dayKcalTotals.map((d) => (
+            <DetailRow
+              key={d.date}
+              label={dayLabel(d.date)}
+              value={d.totalKcal == null ? 'chưa ghi' : `${Math.round(d.totalKcal)} kcal · ${d.cooked_trays + d.quickCount} bữa`}
+            />
+          ))}
+        </View>
+        {macroRows.length ? (
+          <View style={{ gap: k(10) }}>
+            {macroRows.map((m) => (
+              <View key={m.key} style={{ gap: 4 }} accessibilityLabel={`${m.label} ${Math.round(m.grams)} gam, ${m.pct}%`}>
+                <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+                  <T v="label">{m.label}</T>
+                  <T v="label" tabular testID="macro-value">
+                    {Math.round(m.grams)} g ({m.pct}%)
+                  </T>
+                </Row>
+                <View style={{ height: 8, borderRadius: radius.sm, backgroundColor: c.surfaceAlt, overflow: 'hidden' }}>
+                  <View style={{ width: `${Math.min(100, m.pct)}%`, height: 8, borderRadius: radius.sm, backgroundColor: m.color }} />
+                </View>
+              </View>
+            ))}
+            <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+              <T v="label">Chất xơ (tính riêng)</T>
+              <T v="label" tabular testID="macro-fiber-value">
+                {Math.round(wkFiberG)} g
+              </T>
+            </Row>
+          </View>
+        ) : null}
+        <T v="small" tone="muted">
+          {sampleTarget != null ? `Mục tiêu ${Math.round(sampleTarget)} kcal/ngày. ` : ''}
+          {q.data?.kcal_range_status === 'calibrating' ? 'Số calo đang hiệu chỉnh, chỉ để tham khảo.' : 'Ngày chưa ghi không tính calo.'}
+        </T>
+      </DetailModal>
+
+      <DetailModal
+        visible={entryOpen !== null}
+        onClose={() => setEntryOpen(null)}
+        kicker={entryOpen ? `Bữa ${MEAL_SLOT_LABEL[entryOpen.meal_slot]} · ${dayLabel(entryOpen.date)} · ${entryOpen.portion_label}` : undefined}
+        title={entryOpen?.title_vi ?? ''}
+        testID="journal-entry-modal"
+        actions={
+          entryOpen ? (
+            <>
+              <Button
+                label="+ Ăn lại hôm nay"
+                onPress={() => {
+                  const e = entryOpen;
+                  setEntryOpen(null);
+                  void quickRelog(e);
+                }}
+              />
+              <Button
+                label="Xoá khỏi nhật ký"
+                kind="ghost"
+                testID={`quick-log-delete-${entryOpen.id}`}
+                onPress={() => {
+                  const id = entryOpen.id;
+                  setEntryOpen(null);
+                  void handleDeleteQuickLog(id);
+                }}
+              />
+            </>
+          ) : null
+        }>
+        {entryOpen ? (
+          <>
+            <StatGrid
+              items={[
+                { label: 'kcal', value: String(Math.round(entryOpen.kcal)), tone: c.accent },
+                { label: 'đạm', value: `${Math.round(entryOpen.protein_g)} g`, tone: c.macroChart.protein },
+                { label: 'tinh bột', value: `${Math.round(entryOpen.carbs_g)} g`, tone: c.macroChart.carb },
+                { label: 'chất béo', value: `${Math.round(entryOpen.fat_g)} g`, tone: c.macroChart.lipid },
+              ]}
+            />
+            {entryOpen.modifiers_vi.length ? <DetailRow label="Điều chỉnh" value={entryOpen.modifiers_vi.join(', ')} /> : null}
+          </>
+        ) : null}
+      </DetailModal>
+
+      <DetailModal
+        visible={trayOpen !== null}
+        onClose={() => setTrayOpen(null)}
+        kicker={trayOpen ? `${MEAL_LABEL[trayOpen.meal]} · ${dayLabel(trayOpen.date)} · ${trayOpen.persons} người` : undefined}
+        title={trayOpen ? `Mâm ${trayOpen.dishes.length} món` : ''}
+        testID="journal-tray-modal">
+        {trayOpen ? (
+          <View>
+            {trayOpen.dishes.map((dish) => (
+              <Pressable
+                key={dish.recipe_id}
+                accessibilityRole="button"
+                accessibilityLabel={`Xem công thức ${dish.name_vi}`}
+                onPress={() => {
+                  setTrayOpen(null);
+                  router.push({ pathname: '/mon/[id]', params: { id: dish.recipe_id } });
+                }}>
+                <DetailRow label={`${SLOT_LABEL[dish.slot]} · ${dish.name_vi}`} value={dish.kcal_per_person != null ? `${Math.round(dish.kcal_per_person)} kcal ›` : '›'} />
+              </Pressable>
+            ))}
+            {trayOpen.kcal_per_person != null ? <DetailRow label="Cả mâm, mỗi người" value={`${Math.round(trayOpen.kcal_per_person)} kcal`} /> : null}
+          </View>
+        ) : null}
+      </DetailModal>
+
       {showContent ? <Columns split={[7, 5]} left={leftCol} right={rightCol} /> : null}
     </>
   );

@@ -173,7 +173,7 @@ export default function Pantry() {
           <Icon name="cart" size={24} color={c.warn} />
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={{ ...FONT.bold, fontSize: k(18), color: c.text }}>Đi chợ</Text>
+          <Text style={{ ...FONT.display, fontSize: k(18), color: c.text }}>Đi chợ</Text>
           <Text style={{ ...FONT.medium, fontSize: k(14), color: openShopCount ? c.warn : c.muted }}>
             {openShopCount ? `${openShopCount} món cần mua` : 'Danh sách đang trống'}
           </Text>
