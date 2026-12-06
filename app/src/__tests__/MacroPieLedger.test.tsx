@@ -209,9 +209,14 @@ describe('mon/[id] (Actionable RecipeDetail)', () => {
     expect(await screen.findByTestId('screen-recipe')).toBeTruthy();
     expect(screen.getByText('Cá nục kho thơm')).toBeTruthy();
     expect(screen.getByText('400 g')).toBeTruthy();
-    expect(screen.getByTestId('macro-pie-chart')).toBeTruthy();
+    // Nutrition stays compact on the page; the pie chart opens in the detail card.
+    expect(screen.queryByTestId('macro-pie-chart')).toBeNull();
+    await fireEvent.press(screen.getByTestId('recipe-nutrition-detail'));
+    expect(await screen.findByTestId('macro-pie-chart')).toBeTruthy();
+    await fireEvent.press(screen.getAllByLabelText('Đóng')[0]);
     expect(screen.queryByText(/Tài liệu nội bộ/)).toBeNull();
-    expect(screen.getByText('Viện Dinh dưỡng Quốc gia')).toBeTruthy();
+    expect(screen.queryByLabelText('Mở nguồn tham khảo Tài liệu nội bộ (liên kết lỗi không bấm)')).toBeNull();
+    expect(screen.getByLabelText('Mở nguồn tham khảo Viện Dinh dưỡng Quốc gia')).toBeTruthy();
 
     // Scale from 2 -> 3 servings: 400g -> 600g
     await fireEvent.press(screen.getByTestId('recipe-servings-plus'));

@@ -1,10 +1,27 @@
+import type { TextStyle } from 'react-native';
+
 /**
  * "Mỹ Vị" — Warm, clean, high-contrast everyday Vietnamese kitchen palette.
- * Warm off-white canvas (#FAF8F5), crisp white cards (#FFFFFF), espresso ink (#1C1917),
- * warm terracotta accent (#B53827), and fresh herb green (#23633A).
+ * Sand canvas (#EFE5D8), cream cards (#FBF8F1), espresso ink (#1C1917), plum app bar (#7A1E2B),
+ * espresso navigation (#3B2A20), warm terracotta accent (#B53827), and fresh herb green (#23633A).
  */
 export type Palette = {
   bg: string;
+  /** App bar (top band on tab screens). */
+  brand: string;
+  onBrand: string;
+  /** Coral dot after the "Mỹ Vị" wordmark on dark grounds. */
+  brandDot: string;
+  /** Active tab / segment fill. */
+  espresso: string;
+  onEspresso: string;
+  /** Avatar and secondary warm-brown ink. */
+  beige: string;
+  /** Auth screen backdrop gradient (top → bottom). */
+  authTop: string;
+  authBottom: string;
+  /** Text input outline on auth cards. */
+  inputLine: string;
   surface: string;
   surfaceCard: string;
   surfaceAlt: string;
@@ -52,14 +69,23 @@ export type Palette = {
 };
 
 export const light: Palette = {
-  bg: '#FAF8F5',
-  surface: '#FFFFFF',
-  surfaceCard: '#FFFFFF',
-  surfaceAlt: '#F3EFE9',
+  bg: '#EFE5D8',
+  brand: '#7A1E2B',
+  onBrand: '#FFFFFF',
+  brandDot: '#F9A18B',
+  espresso: '#3B2A20',
+  onEspresso: '#FFFFFF',
+  beige: '#86694A',
+  authTop: '#EADBC8',
+  authBottom: '#E2CCB4',
+  inputLine: '#CBC3B6',
+  surface: '#FBF8F1',
+  surfaceCard: '#FBF8F1',
+  surfaceAlt: '#EAE0D0',
   text: '#1C1917',
   muted: '#57534E',
   border: '#8A8178',
-  hairline: '#E7E2DA',
+  hairline: '#E0D4C2',
   borderDashed: '#9B9289',
   accent: '#B53827',
   onAccent: '#FFFFFF',
@@ -91,7 +117,7 @@ export const light: Palette = {
   glaze: '#1D4ED8',
   rice: '#FFFFFF',
   shadow: 'transparent',
-  fresh: { tuoi: '#23633A', dung_som: '#B45309', dung_ngay: '#B91C1C', kiem_tra: '#57534E', chua_ro: '#57534E' },
+  fresh: { tuoi: '#23633A', dung_som: '#A14A07', dung_ngay: '#B91C1C', kiem_tra: '#57534E', chua_ro: '#57534E' },
   freshSoft: { tuoi: '#E6F4EC', dung_som: '#FEF3C7', dung_ngay: '#FEE2E2', kiem_tra: '#F3EFE9', chua_ro: '#F3EFE9' },
   macro: { kcal: '#B53827', protein: '#B53827', carb: '#8F4D00', fat: '#23633A', fiber: '#3D6B0B' },
   macroChart: { carb: '#D97706', protein: '#B53827', lipid: '#23633A', fiber: '#3D6B0B' },
@@ -106,10 +132,20 @@ export const TOUCH = 48;
 export const font = {
   displayMedium: 'Newsreader_600SemiBold',
   displaySemibold: 'Newsreader_700Bold',
-  regular: 'BeVietnamPro_400Regular',
-  medium: 'BeVietnamPro_500Medium',
-  semibold: 'BeVietnamPro_600SemiBold',
-  bold: 'BeVietnamPro_700Bold',
 } as const;
+
+/**
+ * Text styles, all in Fraunces (a soft serif, like a food magazine). Spread one into a text style
+ * (`...FONT.semibold`); headings, page titles and big numbers use `FONT.display`. Each weight is its own
+ * loaded font file, so no `fontWeight` is set: that keeps iOS, Android and web rendering the same face.
+ * The logo keeps Newsreader (`font.display*`).
+ */
+export const FONT = {
+  regular: { fontFamily: 'Fraunces_400Regular' },
+  medium: { fontFamily: 'Fraunces_500Medium' },
+  semibold: { fontFamily: 'Fraunces_600SemiBold' },
+  bold: { fontFamily: 'Fraunces_700Bold' },
+  display: { fontFamily: 'Fraunces_700Bold' },
+} satisfies Record<string, TextStyle>;
 
 export const size = { xs: 12, sm: 14, md: 16, sub: 18, lg: 20, xl: 24, display: 30, huge: 36 } as const;

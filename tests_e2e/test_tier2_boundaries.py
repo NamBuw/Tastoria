@@ -931,11 +931,11 @@ def test_T2_UI_01_mobile_390x844_zero_horizontal_overflow_and_touch_targets(
     page.get_by_test_id("login-submit").click()
     page.wait_for_url(re.compile(r"/(bep|onboarding)"), timeout=20000)
 
-    for route in ("/bep", "/kho", "/mam", "/quet", "/nhat-ky", "/cai-dat"):
+    for route in ("/bep", "/kho", "/mam", "/quet", "/ho-so", "/nhat-ky", "/cai-dat"):
         page.goto(f"{base_url}{route}", wait_until="networkidle")
         page.wait_for_timeout(300)
         if route == "/bep":
-            page.get_by_test_id("home-open-explore").wait_for(state="visible", timeout=10000)
+            page.get_by_test_id("top-search").wait_for(state="visible", timeout=10000)
         evaluate_page_rubric(
             page,
             screen_name=f"app-{route}",

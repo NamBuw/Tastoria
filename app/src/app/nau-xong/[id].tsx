@@ -187,7 +187,7 @@ export default function Finished() {
             </Notice>
           )}
           {undo.error && !undoExpired ? <ErrorBox message={errorText(undo.error)} /> : null}
-          <Button label="Xem Nhật ký" onPress={() => goTab('/nhat-ky')} />
+          <Button label="Xem Nhật ký" onPress={() => goTab({ pathname: '/ho-so', params: { tab: 'nhat-ky' } })} />
         </>
       }>
       <T v="h1" accessibilityRole="header">

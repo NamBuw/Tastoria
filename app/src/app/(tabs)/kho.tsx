@@ -1,20 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { memo, useCallback, useMemo, useState } from 'react';
-import { FlatList, Pressable, useWindowDimensions, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { api, call, type Schemas } from '@/api/client';
 import { errorText } from '@/api/errors';
-import { useSession } from '@/auth/session';
-import { FreshBadge, Icon } from '@/components/domain';
+import { DetailModal, DetailRow } from '@/components/DetailModal';
+import { BADGE_LABEL, FreshBadge, Icon } from '@/components/domain';
 import { AddLotSheet, daysAgoIso, PurchaseDate, QuantityEditor } from '@/components/pantryForms';
-import { Button, Card, Chip, Empty, ErrorBox, Field, Loading, Notice, Row, Screen, Section, Sheet, T, UnderlineTabs } from '@/components/ui';
+import { Button, Chip, Empty, ErrorBox, Loading, Notice, Row, Screen, Section, Sheet, T } from '@/components/ui';
 import { useCatalog } from '@/lib/catalog';
 import { formatFriendlyQty, groupLotsByIngredient, type GroupedPantryItem, type Ingredient, type Lot } from '@/lib/pantryDisplay';
-import { fetchAllPages, qk, useLots } from '@/lib/queries';
-import { radius, space, useTheme } from '@/theme';
+import { useLots, useShoppingItems } from '@/lib/queries';
+import { FONT, gridColumns, space, useLayout, useScaled, useTheme } from '@/theme';
 
-import { ShoppingListBody } from './di-cho';
 
 type Qty = Schemas['QuantityInput'];
 type FilterKey = 'all' | 'dung_ngay' | 'dung_som' | 'tuoi' | 'kiem_tra' | 'not_seen';
@@ -47,85 +46,63 @@ const GroupCard = memo(function GroupCard({
   item,
   ingredient,
   onPress,
-  multiCol,
+  width,
 }: {
   item: GroupedPantryItem;
   ingredient?: Ingredient;
   onPress: (group: GroupedPantryItem) => void;
-  multiCol: boolean;
+  width: number;
 }) {
   const { c } = useTheme();
+  const k = useScaled();
   const qtyText = formatFriendlyQty(item.balance_g_min, item.balance_g_max, ingredient);
+  const check = item.freshness_label === 'kiem_tra' || item.hasNotSeen;
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={`${item.ingredient_name_vi}, ${qtyText}, ${BADGE_LABEL[item.freshness_label]}. Xem chi tiết`}
       onPress={() => onPress(item)}
       testID={`lot-${item.ingredient_name_vi}`}
       style={({ pressed }) => [
-        multiCol ? { flex: 1, minWidth: 0 } : undefined,
-        { opacity: pressed ? 0.9 : 1 },
+        styles.tile,
+        { width, padding: k(14), borderRadius: k(20), backgroundColor: c.surfaceCard, borderColor: c.hairline, transform: [{ scale: pressed ? 0.97 : 1 }] },
       ]}>
-      <Card
-        style={{
-          gap: space.sm,
-          borderRadius: radius.md,
-          padding: space.lg,
-          flex: multiCol ? 1 : undefined,
-          justifyContent: 'space-between',
-        }}>
-        <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', alignItems: 'flex-start' }} gap={space.sm}>
-          <T v="title" style={{ flexShrink: 1 }}>
-            {item.ingredient_name_vi}
-          </T>
-          <View style={{ backgroundColor: c.surfaceAlt, paddingHorizontal: 10, paddingVertical: 3, borderRadius: radius.sm }}>
-            <T v="label" tabular>
-              {qtyText}
-            </T>
-          </View>
-        </Row>
-        <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-          <FreshBadge value={item.freshness_label} small />
-          <T v="small" tone="muted" tabular>
-            {item.acquired_basis === 'purchase_date_entered' ? `Mua ${fmtDate(item.acquired_at)}` : `Thấy ${fmtDate(item.acquired_at)}`}
-            {item.lots.length > 1 ? ` · ${item.lots.length} lần mua` : ''}
-          </T>
-        </Row>
-        {item.hasNotSeen ? (
-          <View style={{ backgroundColor: c.warnSoft, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: 4, alignSelf: 'flex-start', maxWidth: '100%', flexShrink: 1 }}>
-            <T v="small" tone="warn" style={{ flexShrink: 1 }}>
-              Chưa thấy khi quét kiểm kê gần nhất
-            </T>
-          </View>
-        ) : null}
-        {item.freshness_label === 'kiem_tra' ? (
-          <T v="small" tone="accent">
-            Chạm để xác nhận còn tươi / dùng được
-          </T>
-        ) : null}
-      </Card>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View style={[styles.dotDisc, { width: k(30), height: k(30), backgroundColor: c.freshSoft[item.freshness_label] }]}>
+          <View style={{ width: k(10), height: k(10), borderRadius: 99, backgroundColor: c.fresh[item.freshness_label] }} />
+        </View>
+        {check ? <Icon name="alert-triangle" size={16} color={c.warn} /> : null}
+      </View>
+      <Text numberOfLines={1} style={{ ...FONT.semibold, fontSize: k(16), lineHeight: k(22), color: c.text, marginTop: k(8) }}>
+        {item.ingredient_name_vi}
+      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: k(6) }}>
+        <Text numberOfLines={1} style={{ ...FONT.medium, fontSize: k(13), color: c.muted, flexShrink: 1 }}>
+          {qtyText}
+        </Text>
+        <Text numberOfLines={1} style={{ ...FONT.semibold, fontSize: k(12), color: c.fresh[item.freshness_label] }}>
+          {BADGE_LABEL[item.freshness_label]}
+        </Text>
+      </View>
     </Pressable>
   );
 });
 
 /** Tủ lạnh & Đi chợ (UC14 + UC18): nguyên liệu gộp gọn theo tên, đơn vị đời thường, và danh sách đi chợ cùng chỗ. */
 export default function Pantry() {
-  const { c } = useTheme();
   const router = useRouter();
-  const { status } = useSession();
   const catalog = useCatalog();
-  const { width } = useWindowDimensions();
-  const cols = width >= 1024 ? 3 : width >= 768 ? 2 : 1;
-  const [subTab, setSubTab] = useState<'fridge' | 'shopping'>('fridge');
+  const { columnWidth } = useLayout();
+  const k = useScaled();
+  const { c } = useTheme();
+  // As many ~150-pt tiles as fit: 2 upright on a phone, more on its side or on a tablet.
+  const cols = gridColumns(columnWidth, k(150), k(12), 2, 5);
+  const tileW = Math.floor((columnWidth - k(12) * (cols - 1)) / cols);
+  const [detail, setDetail] = useState<GroupedPantryItem | null>(null);
+  const [checkOpen, setCheckOpen] = useState(false);
   const [sort, setSort] = useState<'urgency' | 'created_at'>('urgency');
   const lots = useLots(sort);
-  const shopping = useQuery({
-    queryKey: qk.shopping,
-    enabled: status === 'signedIn',
-    queryFn: () =>
-      fetchAllPages((cursor) =>
-        call(api.GET('/shopping-items', { params: { query: { status: ['open', 'bought'], cursor, limit: 100 } } })),
-      ),
-  });
+  const shopping = useShoppingItems();
   const [filter, setFilter] = useState<FilterKey>('all');
   const [search, setSearch] = useState('');
   const [adding, setAdding] = useState(false);
@@ -158,86 +135,88 @@ export default function Pantry() {
   }, [filtered, cols]);
 
   const header = (
-    <View style={{ gap: space.md, marginBottom: space.md }}>
-      <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-        <View style={{ flexShrink: 1, gap: 2 }}>
-          <T v="huge" accessibilityRole="header">
-            Tủ lạnh &amp; Đi chợ
-          </T>
-          {lots.data ? (
-            <T v="small" tone="muted" tabular>
-              Đang có {filtered.length}/{grouped.length} nguyên liệu · {sort === 'urgency' ? 'sắp hỏng lên trước' : 'mới thêm trước'}
-            </T>
-          ) : null}
-        </View>
-        <Row gap={space.sm}>
-          <Button
-            label="Quét ảnh"
-            kind="secondary"
-            testID="pantry-scan"
-            icon={<Icon name="camera" size={18} color={c.accent} />}
-            onPress={() => router.push({ pathname: '/quet', params: { mode: 'haul' } })}
-            style={{ paddingHorizontal: space.md }}
-          />
-          <Button
-            label="Thêm đồ"
-            kind="primary"
-            testID="pantry-add"
-            icon={<Icon name="plus" size={18} color={c.onAccent} />}
-            onPress={() => setAdding(true)}
-            style={{ paddingHorizontal: space.lg }}
-          />
-        </Row>
-      </Row>
-
-      <UnderlineTabs
-        label="Chế độ xem"
-        options={[
-          ['fridge', `Trong tủ (${grouped.length})`, 'pantry-tab-fridge'],
-          ['shopping', `Cần đi chợ${openShopCount ? ` (${openShopCount})` : ''}`, 'pantry-tab-shopping'],
-        ]}
-        value={subTab}
-        onChange={setSubTab}
-      />
-
-      <Row style={{ alignItems: 'flex-end' }} gap={space.md}>
-        <View style={{ flex: 1, minWidth: 200 }}>
-          <Field
-            label="Tìm nguyên liệu trong tủ"
-            testID="pantry-search"
-            value={search}
-            onChangeText={setSearch}
-            placeholder="Ví dụ: cà chua, trứng gà, đậu phụ…"
-            autoCapitalize="none"
-          />
-        </View>
+    <View style={{ gap: k(space.md), marginBottom: k(space.md) }}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: k(10) }}>
+        <T v="huge" accessibilityRole="header">
+          Tủ lạnh
+        </T>
+        {lots.data ? (
+          <Text style={{ ...FONT.semibold, fontSize: k(15), color: c.muted }}>{grouped.length} món</Text>
+        ) : null}
+      </View>
+      <Row gap={space.sm} style={{ flexWrap: 'nowrap' }}>
         <Button
+          label="Quét ảnh"
           kind="secondary"
-          testID="pantry-sort"
-          label={sort === 'urgency' ? 'Sắp xếp: Sắp hỏng trước' : 'Sắp xếp: Mới thêm'}
-          onPress={() => setSort((s) => (s === 'urgency' ? 'created_at' : 'urgency'))}
-          style={{ paddingHorizontal: space.md }}
+          testID="pantry-scan"
+          icon={<Icon name="camera" size={18} color={c.text} />}
+          onPress={() => router.push({ pathname: '/quet', params: { mode: 'haul' } })}
+          style={{ flex: 1 }}
+        />
+        <Button
+          label="Thêm đồ"
+          kind="primary"
+          testID="pantry-add"
+          icon={<Icon name="plus" size={18} color={c.onAccent} />}
+          onPress={() => setAdding(true)}
+          style={{ flex: 1 }}
         />
       </Row>
 
-      <Row gap={space.sm}>
+      <Pressable
+        testID="pantry-open-shopping"
+        accessibilityRole="button"
+        accessibilityLabel={openShopCount ? `Đi chợ: ${openShopCount} món cần mua` : 'Mở danh sách đi chợ'}
+        onPress={() => router.push('/di-cho')}
+        style={({ pressed }) => [styles.shopBtn, { borderRadius: k(20), padding: k(14), gap: k(14), backgroundColor: c.surfaceCard, borderColor: c.hairline, transform: [{ scale: pressed ? 0.98 : 1 }] }]}>
+        <View style={[styles.dotDisc, { width: k(46), height: k(46), backgroundColor: c.warnSoft }]}>
+          <Icon name="cart" size={24} color={c.warn} />
+        </View>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={{ ...FONT.display, fontSize: k(18), color: c.text }}>Đi chợ</Text>
+          <Text style={{ ...FONT.medium, fontSize: k(14), color: openShopCount ? c.warn : c.muted }}>
+            {openShopCount ? `${openShopCount} món cần mua` : 'Danh sách đang trống'}
+          </Text>
+        </View>
+        <Icon name="chevron-right" size={22} color={c.muted} />
+      </Pressable>
+
+      <View style={[styles.search, { height: k(48), borderRadius: k(16), backgroundColor: c.surfaceCard, borderColor: c.hairline, paddingHorizontal: k(14) }]}>
+        <Icon name="search" size={18} color={c.muted} />
+        <TextInput
+          testID="pantry-search"
+          accessibilityLabel="Tìm nguyên liệu trong tủ"
+          value={search}
+          onChangeText={setSearch}
+          placeholder="Tìm trong tủ…"
+          placeholderTextColor={c.muted}
+          autoCapitalize="none"
+          style={{ flex: 1, minWidth: 0, height: '100%', ...FONT.regular, fontSize: k(16), color: c.text }}
+        />
+      </View>
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, alignItems: 'center' }}>
+        <Chip
+          testID="pantry-sort"
+          label={sort === 'urgency' ? '↕ Sắp hỏng' : '↕ Mới thêm'}
+          onPress={() => setSort((v) => (v === 'urgency' ? 'created_at' : 'urgency'))}
+        />
+        <View style={{ width: 1, height: k(24), backgroundColor: c.hairline }} />
         {FILTERS.map((f) => (
-          <Chip
-            key={f.key}
-            testID={f.testID}
-            label={f.label}
-            selected={filter === f.key}
-            onPress={() => setFilter(f.key)}
-          />
+          <Chip key={f.key} testID={f.testID} label={f.label} selected={filter === f.key} onPress={() => setFilter(f.key)} />
         ))}
-      </Row>
+      </ScrollView>
 
       {checkCount ? (
-        <Notice tone="warn">
-          <T>
-            Có {checkCount} nguyên liệu cần kiểm tra trước khi nấu. Hệ thống tạm không đưa vào gợi ý cho tới khi bạn xác nhận còn dùng được.
-          </T>
-        </Notice>
+        <Pressable
+          testID="pantry-check-banner"
+          accessibilityRole="button"
+          onPress={() => setCheckOpen(true)}
+          style={({ pressed }) => [styles.banner, { borderRadius: k(14), padding: k(12), backgroundColor: c.warnSoft, opacity: pressed ? 0.8 : 1 }]}>
+          <Icon name="alert-triangle" size={18} color={c.warn} />
+          <Text style={{ flex: 1, ...FONT.semibold, fontSize: k(14), color: c.warn }}>{checkCount} món cần kiểm tra</Text>
+          <Icon name="chevron-right" size={18} color={c.warn} />
+        </Pressable>
       ) : null}
 
       {lots.isLoading ? <Loading rows={4} /> : null}
@@ -273,38 +252,6 @@ export default function Pantry() {
     />
   ) : null;
 
-  if (subTab === 'shopping') {
-    return (
-      <Screen testID="screen-pantry">
-        <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-          <View style={{ flexShrink: 1, gap: 2 }}>
-            <T v="huge" accessibilityRole="header">
-              Tủ lạnh &amp; Đi chợ
-            </T>
-            <T v="small" tone="muted" tabular>
-              {openShopCount ? `Còn ${openShopCount} món cần mua` : 'Danh sách đi chợ'}
-            </T>
-          </View>
-          <Button
-            label="Quay lại Tủ lạnh"
-            kind="secondary"
-            onPress={() => setSubTab('fridge')}
-          />
-        </Row>
-        <UnderlineTabs
-          label="Chế độ xem"
-          options={[
-            ['fridge', `Trong tủ (${grouped.length})`, 'pantry-tab-fridge'],
-            ['shopping', `Cần đi chợ${openShopCount ? ` (${openShopCount})` : ''}`, 'pantry-tab-shopping'],
-          ]}
-          value={subTab}
-          onChange={setSubTab}
-        />
-        <ShoppingListBody showPageTitle={false} />
-      </Screen>
-    );
-  }
-
   return (
     <Screen testID="screen-pantry" scroll={false}>
       <FlatList
@@ -316,8 +263,8 @@ export default function Pantry() {
         initialNumToRender={12}
         ListHeaderComponent={header}
         ListEmptyComponent={emptyEl ?? undefined}
-        columnWrapperStyle={cols > 1 ? { gap: space.md } : undefined}
-        contentContainerStyle={{ gap: space.md, paddingBottom: space.xxl }}
+        columnWrapperStyle={cols > 1 ? { gap: k(12) } : undefined}
+        contentContainerStyle={{ gap: k(12), paddingBottom: space.xxl }}
         renderItem={({ item }) =>
           'kind' in item && item.kind === 'spacer' ? (
             <View style={{ flex: 1, minWidth: 0 }} pointerEvents="none" />
@@ -325,13 +272,65 @@ export default function Pantry() {
             <GroupCard
               item={item as GroupedPantryItem}
               ingredient={catalog.ingredients.get((item as GroupedPantryItem).ingredient_id)}
-              onPress={setEditing}
-              multiCol={cols > 1}
+              onPress={setDetail}
+              width={tileW}
             />
           )
         }
       />
       <AddLotSheet visible={adding} onClose={() => setAdding(false)} />
+      <DetailModal
+        visible={detail !== null}
+        onClose={() => setDetail(null)}
+        kicker={detail ? BADGE_LABEL[detail.freshness_label] : undefined}
+        title={detail?.ingredient_name_vi ?? ''}
+        testID="pantry-detail"
+        actions={
+          detail ? (
+            <Button
+              label="Sửa / dùng bớt"
+              testID="pantry-detail-edit"
+              onPress={() => {
+                const g = detail;
+                setDetail(null);
+                setEditing(g);
+              }}
+            />
+          ) : null
+        }>
+        {detail ? (
+          <View>
+            <DetailRow label="Còn lại" value={formatFriendlyQty(detail.balance_g_min, detail.balance_g_max, catalog.ingredients.get(detail.ingredient_id))} />
+            <DetailRow label={detail.acquired_basis === 'purchase_date_entered' ? 'Ngày mua' : 'Thấy lần đầu'} value={fmtDate(detail.acquired_at)} />
+            <DetailRow label="Số lần mua" value={String(detail.lots.length)} />
+            {detail.hasNotSeen ? <DetailRow label="Kiểm kê gần nhất" value="Chưa thấy" /> : null}
+            {detail.freshness_label === 'kiem_tra' ? <DetailRow label="Gợi ý món" value="Tạm ẩn tới khi xác nhận" /> : null}
+          </View>
+        ) : null}
+      </DetailModal>
+
+      <DetailModal
+        visible={checkOpen}
+        onClose={() => setCheckOpen(false)}
+        kicker="Tạm không gợi ý món"
+        title={`${checkCount} món cần kiểm tra`}
+        testID="pantry-check-detail">
+        <View>
+          {grouped
+            .filter((g) => g.freshness_label === 'kiem_tra')
+            .map((g) => (
+              <Pressable
+                key={g.ingredient_id}
+                accessibilityRole="button"
+                onPress={() => {
+                  setCheckOpen(false);
+                  setEditing(g);
+                }}>
+                <DetailRow label={g.ingredient_name_vi} value="Xác nhận →" />
+              </Pressable>
+            ))}
+        </View>
+      </DetailModal>
       {editing ? <EditGroupSheet group={editing} onClose={() => setEditing(null)} /> : null}
     </Screen>
   );
@@ -463,3 +462,11 @@ function EditGroupSheet({ group, onClose }: { group: GroupedPantryItem; onClose:
     </Sheet>
   );
 }
+
+const styles = StyleSheet.create({
+  tile: { borderWidth: 1, gap: 2 },
+  dotDisc: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1 },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  shopBtn: { flexDirection: 'row', alignItems: 'center', borderWidth: 1 },
+});

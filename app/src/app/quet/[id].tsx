@@ -13,7 +13,7 @@ import { useCatalog } from '@/lib/catalog';
 import { goTab } from '@/lib/nav';
 import { UNIT_LABEL } from '@/lib/pantryDisplay';
 import { useLots, useReference } from '@/lib/queries';
-import { radius, size, space, TOUCH, useLayout, useTheme } from '@/theme';
+import { FONT, radius, size, space, TOUCH, useLayout, useTheme } from '@/theme';
 
 const LEVELS = (['it', 'vua', 'nhieu'] as const).map((l) => [l, LEVEL_LABEL[l]] as const);
 
@@ -127,7 +127,7 @@ export default function ConfirmScan() {
   const router = useRouter();
   const qc = useQueryClient();
   const { c } = useTheme();
-  const { isDesktop: desktop } = useLayout();
+  const { isWide: desktop } = useLayout();
   const ref = useReference();
   const catalog = useCatalog();
   const lots = useLots();
@@ -461,7 +461,7 @@ export default function ConfirmScan() {
                             borderBottomRightRadius: 4,
                             backgroundColor: boxColor,
                           }}>
-                          <T tone={badgeTone} tabular style={{ fontSize: size.xs, lineHeight: 16, fontWeight: '700' }}>
+                          <T tone={badgeTone} tabular style={{ fontSize: size.xs, lineHeight: 16, ...FONT.bold }}>
                             #{pos + 1}
                           </T>
                         </View>
@@ -498,7 +498,7 @@ export default function ConfirmScan() {
                         backgroundColor: uncertain ? c.fresh.dung_som : c.lime,
                         justifyContent: 'center',
                       }}>
-                      <T v="small" tone={uncertain ? 'onAccent' : 'onLime'} tabular style={{ fontWeight: '600', flexShrink: 1 }}>
+                      <T v="small" tone={uncertain ? 'onAccent' : 'onLime'} tabular style={{ ...FONT.medium, flexShrink: 1 }}>
                         #{pos + 1} {label}, {Math.round(d.confidence * 100)}%
                       </T>
                     </Pressable>
@@ -523,7 +523,7 @@ export default function ConfirmScan() {
           <T v="label" tone="warn">
             Cần xác nhận hoặc loại bỏ nấm chưa rõ loại trước khi đưa vào kho
           </T>
-          <T v="small" tone="warn" style={{ fontWeight: '600' }}>
+          <T v="small" tone="warn" style={FONT.medium}>
             {abstainedMushroomNote}
           </T>
           <T v="small" tone="muted">
@@ -693,7 +693,7 @@ function EditChip({
         <View
           testID="mushroom-subspecies-badge"
           style={{ backgroundColor: c.herbSoft, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm }}>
-          <T v="small" tone="herb" tabular style={{ fontWeight: '600' }}>
+          <T v="small" tone="herb" tabular style={FONT.medium}>
             Loại nấm nhận diện: {mushroomInfo.speciesVi}
             {mushroomInfo.conf != null ? ` (${Math.round(mushroomInfo.conf * 100)}%)` : ''}
           </T>
@@ -702,7 +702,7 @@ function EditChip({
         <View
           testID="mushroom-safety-note"
           style={{ backgroundColor: c.warnSoft, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm }}>
-          <T v="small" tone="warn" style={{ fontWeight: '600' }}>
+          <T v="small" tone="warn" style={FONT.medium}>
             {mushroomInfo.safetyNoteVi}
           </T>
         </View>
@@ -737,7 +737,7 @@ function EditChip({
                 <View key={row.key} style={{ gap: 4 }} accessibilityLabel={`Xác suất ${row.label} ${pct}%`}>
                   <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
                     <T v="small">{row.label}</T>
-                    <T v="small" tabular style={{ fontWeight: '600' }}>
+                    <T v="small" tabular style={FONT.medium}>
                       {pct}%
                     </T>
                   </Row>
