@@ -15,6 +15,7 @@ import uuid
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -690,23 +691,61 @@ def _ingredients_out(session: Session, rows: list[Ingredient]) -> list[Ingredien
 def list_ingredients(
     session: Session, *, q: str | None, food_group_code: str | None, cursor: str | None, limit: int
 ) -> IngredientPage:
-    """Active ingredients matching the name or a synonym (no diacritics needed), keyset by (created_at, id)."""
-    after = pagination.decode_created(cursor)
+    """Active ingredients matching the name or a synonym (no diacritics needed).
+
+    Without `q`: keyset by (created_at, id). With `q`: best match first (see `_match_rank`), keyset by
+    (rank, created_at, id), so typing "cà chua" offers the plain "cà chua" before "cà chua đóng hộp" and the
+    other products that only contain the words.
+    """
     query = select(Ingredient).where(Ingredient.is_active).order_by(Ingredient.created_at, Ingredient.id)
     if food_group_code:
         query = query.where(Ingredient.food_group_code == food_group_code)
-    if after is not None:
-        query = query.where(tuple_(Ingredient.created_at, Ingredient.id) > after)
-    rows = list(session.scalars(query))
-    if q:
-        needle = fold(q)
-        syn: dict[uuid.UUID, list[str]] = defaultdict(list)
-        for iid, s in session.execute(select(IngredientSynonym.ingredient_id, IngredientSynonym.synonym)):
-            syn[iid].append(s)
-        rows = [r for r in rows if needle in fold(r.name_vi) or any(needle in fold(s) for s in syn.get(r.id, []))]
-    page = rows[:limit]
-    nxt = pagination.encode_created(page[-1].created_at, page[-1].id) if len(rows) > limit else None
-    return IngredientPage(items=_ingredients_out(session, page), next_cursor=nxt)
+    if not q:
+        after = pagination.decode_created(cursor)
+        if after is not None:
+            query = query.where(tuple_(Ingredient.created_at, Ingredient.id) > after)
+        rows = list(session.scalars(query))
+        page = rows[:limit]
+        nxt = pagination.encode_created(page[-1].created_at, page[-1].id) if len(rows) > limit else None
+        return IngredientPage(items=_ingredients_out(session, page), next_cursor=nxt)
+
+    after_ranked = pagination.decode_ranked(cursor)
+    needle = fold(q)
+    syn: dict[uuid.UUID, list[str]] = defaultdict(list)
+    for iid, s in session.execute(select(IngredientSynonym.ingredient_id, IngredientSynonym.synonym)):
+        syn[iid].append(s)
+    ranked: list[tuple[tuple[int, datetime, uuid.UUID], Ingredient]] = []
+    for r in session.scalars(query):
+        rank = _match_rank(needle, [fold(r.name_vi), *(fold(s) for s in syn.get(r.id, []))])
+        if rank is None:
+            continue
+        key = (rank, r.created_at, r.id)
+        if after_ranked is not None and key <= after_ranked:
+            continue
+        ranked.append((key, r))
+    ranked.sort(key=lambda kr: kr[0])
+    page_ranked = ranked[:limit]
+    nxt = pagination.encode_ranked(*page_ranked[-1][0]) if len(ranked) > limit else None
+    return IngredientPage(items=_ingredients_out(session, [r for _, r in page_ranked]), next_cursor=nxt)
+
+
+def _match_rank(needle: str, names: list[str]) -> int | None:
+    """How well a folded name or synonym matches: 0 the same, 1 starts with it, 2 a word starts with it,
+    3 anywhere inside; None when no name contains it. The best of the names counts."""
+    best: int | None = None
+    for name in names:
+        if name == needle:
+            rank = 0
+        elif name.startswith(needle):
+            rank = 1
+        elif f" {needle}" in f" {name}":
+            rank = 2
+        elif needle in name:
+            rank = 3
+        else:
+            continue
+        best = rank if best is None else min(best, rank)
+    return best
 
 
 def snapshot(session: Session) -> CatalogSnapshot:
