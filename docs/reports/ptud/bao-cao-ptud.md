@@ -571,10 +571,11 @@ ADR 0010; [`app/README.md`](../../../app/README.md). Expo SDK 58 (React Native 0
 - **Quét**: ảnh nén về cạnh dài 1.280 px JPEG (`expo-image-manipulator`) trước khi tải lên.
 - **Nấu**: hẹn giờ theo thời điểm tuyệt đối (không đếm ngược trong bộ nhớ), `keep-awake` trong lúc nấu, lưu phiên
   nấu cục bộ.
-- **Giao diện**: bảng màu sáng và tối trong `src/theme/tokens.ts` (tỉ lệ tương phản ghi ở chú thích đầu tệp), vùng
-  chạm 48 dp, nhãn độ tươi luôn có chữ kèm chấm màu (NFR-A11Y-01.b), font Be Vietnam Pro.
-- **Màn hình**: đăng nhập, đăng ký, quên/đặt lại mật khẩu; đồng ý + hồ sơ 4 bước; 5 tab (trang chủ, kho, mâm, đi chợ,
-  nhật ký); quét và xác nhận; chi tiết món; nấu cả mâm; nấu xong; cài đặt; khảo sát (công khai, không cần tài khoản).
+- **Giao diện**: bảng màu sáng và tối trong `src/theme/tokens.ts` (cặp tương phản WCAG AA kiểm trong
+  `__tests__/theme.test.tsx`), chọn Theo máy / Sáng / Tối trong Cài đặt; vùng chạm 48 dp, nhãn độ tươi luôn có chữ kèm
+  chấm màu (NFR-A11Y-01.b), font Fraunces.
+- **Màn hình**: đăng nhập, đăng ký, quên/đặt lại mật khẩu; đồng ý + hồ sơ 4 bước; 5 tab (Hôm nay, Nấu ăn, Quét & Ghi,
+  Tủ lạnh, Hồ sơ gồm Nhật ký ăn uống và Cài đặt); đi chợ; quét và xác nhận; chi tiết món; nấu cả mâm; nấu xong; cài đặt; khảo sát (công khai, không cần tài khoản).
 - **APK**: dựng tại máy (không dùng EAS), ký bằng khoá upload riêng để ngoài repo (`~/.config/tastoria/`), chỉ ABI
   arm64-v8a + armeabi-v7a. Từ bản 0.1.1 (versionCode 2), APK chặn các quyền Android do thư viện kéo vào mà app không dùng
   (RECORD_AUDIO, SYSTEM_ALERT_WINDOW, sinh trắc, đọc/ghi bộ nhớ ngoài); còn INTERNET, CAMERA, VIBRATE,

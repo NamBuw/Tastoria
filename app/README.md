@@ -41,22 +41,30 @@ src/api/        client.ts (openapi-fetch, auth + refresh, X-App-Version), errors
 src/auth/       session provider; refresh token in expo-secure-store (Android) / sessionStorage (web)
 src/lib/        outbox (complete + events, same Idempotency-Key / event_id on replay), catalog snapshot cache,
                 cooking (session cache, absolute-time timers, keep-awake), image (1280 px JPEG), idempotency keys
-src/theme/      tokens.ts: light + dark palettes (contrast ratios in the header comment), type scale, 48 dp targets
+src/theme/      tokens.ts: light + dark palettes (WCAG AA pairs checked in __tests__/theme.test.tsx), type scale,
+                48 dp targets; index.tsx: ThemeProvider, mode system / light / dark picked in Cài đặt → Giao diện
+                and kept on the device (AsyncStorage `tastoria.theme_mode.v1`, nothing on the server)
 src/components/ ui primitives, tray, kcal bar, freshness badge (colour + text), profile and pantry forms
 src/app/        routes: (auth) đăng nhập / đăng ký / quên mật khẩu, dat-lai-mat-khau, onboarding (đồng ý + 4 bước),
-                (tabs) trang chủ / kho / mâm / đi chợ / nhật ký, quet, quet/[id], nau/[id], nau-xong/[id], mon/[id],
-                cai-dat, khao-sat (public)
+                (tabs) bep "Hôm nay" / mam "Nấu ăn" / quet-tab "Quét & Ghi" / kho "Tủ lạnh" / ho-so "Hồ sơ"
+                (Nhật ký ăn uống + Hồ sơ & cài đặt), quet, quet/[id], nau/[id], nau-xong/[id], mon/[id], di-cho,
+                nhat-ky, cai-dat, kham-pha, quan-tri, xac-minh-email, khao-sat (public)
 ```
 
 ## E2E
 
 `scripts/e2e_flow.py` (python playwright) drives register → onboarding → 10 pantry lots by hand → tray → swap →
-recipe → cook → finish → undo → cook again → journal, and saves a light and a dark 390×844 screenshot of each screen
-to `docs/screenshots/`. Run it against `serve:web` with a fresh backend that has the catalog imported:
+recipe → cook → finish → undo → cook again → journal → Hồ sơ → Cài đặt (Giao diện sáng / tối), and saves a light and
+a dark 390×844 screenshot of each screen to `docs/screenshots/`. Run it against `serve:web` with a fresh backend that
+has the catalog imported:
 
 ```bash
 WEB_URL=http://127.0.0.1:8080 python scripts/e2e_flow.py docs/screenshots
 ```
+
+`serve:web` proxies `/api` to another port, so the Origin the refresh call sends (`http://127.0.0.1:8080`) is not the
+API's own; start the API with `TASTORIA_CORS_ALLOWED_ORIGINS='["http://127.0.0.1:8080"]'` or the refresh after a page
+load answers 403 and the flow is signed out.
 
 Scan (`/scans`) and survey (`/survey/*`) endpoints are in the contract but not in the backend yet; the app shows
 "Quét ảnh chưa mở" / "Khảo sát chưa mở" when the POST answers 404.
