@@ -160,7 +160,7 @@ function Group({ title, rows, onToggle }: { title: string; rows: readonly NeedRo
               styles.tick,
               { width: k(26), height: k(26), borderRadius: k(8), borderColor: i.has ? c.herb : c.border, backgroundColor: i.has ? c.herb : 'transparent' },
             ]}>
-            {i.has ? <Icon name="check" size={16} color="#FFFFFF" /> : null}
+            {i.has ? <Icon name="check" size={16} color={c.onLime} /> : null}
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={{ ...FONT.medium, fontSize: k(16), color: c.text }}>

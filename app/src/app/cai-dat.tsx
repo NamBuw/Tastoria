@@ -22,9 +22,9 @@ import {
 } from '@/components/profileForms';
 import { Button, Card, Columns, ErrorBox, Field, Loading, Notice, Row, Screen, Segmented, Stepper, T } from '@/components/ui';
 import { qk, useConsents, useProfile, useSettings } from '@/lib/queries';
-import { FONT, radius, space, TOUCH, useTheme } from '@/theme';
+import { FONT, radius, space, TOUCH, useTheme, type ThemeMode } from '@/theme';
 
-/** Cài đặt (UC03, UC05–UC08, UC10, UC11). */
+/** Cài đặt (UC03, UC05–UC08, UC10, UC11) and the display theme. */
 export default function Settings() {
   return (
     <Screen testID="screen-settings">
@@ -39,7 +39,7 @@ export default function Settings() {
  */
 export function SettingsBody({ embedded = false, openKey = null }: { embedded?: boolean; openKey?: string | null }) {
   const { user, signOut } = useSession();
-  const { c } = useTheme();
+  const { c, mode, scheme } = useTheme();
   const qc = useQueryClient();
   const router = useRouter();
   const [open, setOpen] = useState<string | null>(openKey);
@@ -68,6 +68,9 @@ export function SettingsBody({ embedded = false, openKey = null }: { embedded?: 
     }
     if (k === 'mfa') {
       return user?.mfa_enabled ? 'Đang bật' : 'Đang tắt';
+    }
+    if (k === 'appearance') {
+      return mode === 'system' ? `Theo máy (đang ${scheme === 'dark' ? 'tối' : 'sáng'})` : mode === 'dark' ? 'Tối' : 'Sáng';
     }
     return undefined;
   };
@@ -131,6 +134,7 @@ export function SettingsBody({ embedded = false, openKey = null }: { embedded?: 
         left={
           <>
           {renderSectionGroup('Bếp & Dinh dưỡng', ['profile', 'allergen', 'favs', 'kitchen'])}
+          {renderSectionGroup('Hiển thị', ['appearance'])}
           {renderSectionGroup('Tài khoản & Bảo mật', ['verify-email', 'password', 'sessions', 'mfa'])}
           </>
         }
@@ -1059,11 +1063,31 @@ function DeleteSection() {
   );
 }
 
+const MODE_OPTIONS: readonly (readonly [ThemeMode, string])[] = [
+  ['system', 'Theo cài đặt của máy'],
+  ['light', 'Sáng'],
+  ['dark', 'Tối'],
+];
+
+/** Light, dark or follow the phone/browser; saved on this device only (no account data, nothing sent). */
+function AppearanceSection() {
+  const { mode, setMode } = useTheme();
+  return (
+    <View style={{ gap: space.sm }} testID="settings-appearance-body">
+      <Segmented label="Chế độ màu" options={MODE_OPTIONS} value={mode} onChange={setMode} column={space.xs} />
+      <T v="small" tone="muted">
+        Chế độ tối dịu mắt khi nấu buổi tối. Lựa chọn chỉ lưu trên máy này.
+      </T>
+    </View>
+  );
+}
+
 const GROUPS: [string, string, () => ReactNode][] = [
   ['profile', 'Hồ sơ & mục tiêu calo', ProfileSection],
   ['allergen', 'Dị ứng & chế độ ăn', AllergenSection],
   ['favs', '5 món nhà hay ăn', FavsSection],
   ['kitchen', 'Bếp & số người ăn', KitchenSection],
+  ['appearance', 'Giao diện sáng / tối', AppearanceSection],
   ['verify-email', 'Xác minh email', VerifyEmailSection],
   ['password', 'Đổi mật khẩu', ChangePasswordSection],
   ['sessions', 'Thiết bị đang đăng nhập', SessionsSection],

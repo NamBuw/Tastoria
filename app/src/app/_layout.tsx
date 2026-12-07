@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Fraunces_400Regular, Fraunces_500Medium, Fraunces_600SemiBold, Fraunces_700Bold } from '@expo-google-fonts/fraunces';
 import { useFonts } from 'expo-font';
-import { DefaultTheme, Stack, ThemeProvider as NavThemeProvider, useRouter, useSegments } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavThemeProvider, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -18,7 +18,8 @@ import { FONT, ThemeProvider, useTheme } from '@/theme';
 SplashScreen.preventAutoHideAsync().catch(() => { });
 
 
-/** Header-less pages on the sand canvas: dark status bar text. Everything else sits under the plum bar or a photo. */
+/** Header-less pages on the sand canvas: dark status bar text in the light theme. Everything else sits under the plum
+ * bar or a photo, and in the dark theme every page has a dark ground, so the status bar text is light there. */
 const LIGHT_PAGES = new Set(['onboarding', 'quen-mat-khau']);
 
 /** Routes reachable without an account. */
@@ -64,7 +65,7 @@ export default function RootLayout() {
 }
 
 function Shell() {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const { status, isNewAccount, consumeNewAccount } = useSession();
   const segments = useSegments();
   const router = useRouter();
@@ -88,9 +89,9 @@ function Shell() {
   useEffect(() => (status === 'signedIn' ? startOutbox() : undefined), [status]);
 
   const navTheme = {
-    ...DefaultTheme,
+    ...(scheme === 'dark' ? DarkTheme : DefaultTheme),
     colors: {
-      ...DefaultTheme.colors,
+      ...(scheme === 'dark' ? DarkTheme : DefaultTheme).colors,
       background: 'transparent',
       card: c.surface,
       text: c.text,
@@ -102,7 +103,7 @@ function Shell() {
 
   return (
     <PaperBackground testID="app-root">
-      <StatusBar style={LIGHT_PAGES.has(first) ? 'dark' : 'light'} />
+      <StatusBar style={scheme === 'light' && LIGHT_PAGES.has(first) ? 'dark' : 'light'} />
       <NavThemeProvider value={navTheme}>
         <Stack
           screenOptions={{

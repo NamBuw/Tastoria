@@ -157,7 +157,7 @@ export default function Home() {
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(8), flexWrap: 'wrap' }}>
           <View style={[styles.heroPill, { backgroundColor: c.accent, paddingHorizontal: k(14), height: k(34) }]}>
-            <Text style={[styles.heroPillText, { fontSize: k(14) }]} testID="home-make-plan">
+            <Text style={[styles.heroPillText, { fontSize: k(14), color: c.onAccent }]} testID="home-make-plan">
               {plan.data ? 'Mở mâm cơm' : 'Nấu nhanh'} →
             </Text>
           </View>
@@ -254,7 +254,7 @@ export default function Home() {
         onPress={() => setLotOpen(urgent)}
         hitSlop={6}
         style={({ pressed }) => [styles.alertBtn, { width: k(44), height: k(44), backgroundColor: c.fresh[urgent.freshness_label], opacity: pressed ? 0.8 : 1 }]}>
-        <Icon name="arrow-right" size={22} color="#FFFFFF" />
+        <Icon name="arrow-right" size={22} color={c.onFresh} />
       </Pressable>
     </View>
   ) : null;

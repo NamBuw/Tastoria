@@ -25,7 +25,7 @@ import { FONT, space, useLayout, useScaled, useTheme } from '@/theme';
 /** Chi tiết món ăn: chỉnh số người ăn, thêm đồ thiếu vào đi chợ 1 chạm, và ghi bữa vào Nhật ký. */
 export default function RecipeDetail() {
   const { id, plan, item, persons } = useLocalSearchParams<{ id: string; plan?: string; item?: string; persons?: string }>();
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const { isWide: isDesktop } = useLayout();
   const k = useScaled();
   const [nutritionOpen, setNutritionOpen] = useState(false);
@@ -347,7 +347,7 @@ export default function RecipeDetail() {
             <View key={st.step_no} style={{ flexDirection: 'row', gap: k(14) }}>
               <View style={{ alignItems: 'center' }}>
                 <View style={[styles.stepNo, { width: k(44), height: k(44), backgroundColor: active ? c.accent : c.herb }]}>
-                  <Text style={{ ...FONT.bold, fontSize: k(19), color: '#FFFFFF' }}>{st.step_no}</Text>
+                  <Text style={{ ...FONT.bold, fontSize: k(19), color: active ? c.onAccent : c.onLime }}>{st.step_no}</Text>
                 </View>
                 {!last ? <View style={{ flex: 1, width: 2, marginTop: k(6), borderRadius: 1, backgroundColor: c.hairline }} /> : null}
               </View>
@@ -431,7 +431,7 @@ export default function RecipeDetail() {
           <T>Đang xem ngoại tuyến (chưa có mạng).</T>
         </Notice>
       ) : null}
-      <View style={[styles.hero, { height: k(heroPhoto ? (isDesktop ? 280 : 236) : 150), borderRadius: k(26), backgroundColor: c.espresso }]}>
+      <View style={[styles.hero, { height: k(heroPhoto ? (isDesktop ? 280 : 236) : 150), borderRadius: k(26), backgroundColor: scheme === 'dark' ? c.surfaceAlt : c.espresso }]}>
         {heroPhoto ? (
           <Image source={heroPhoto} contentFit="cover" style={StyleSheet.absoluteFill} accessibilityLabel={`Ảnh món ${r.name_vi}`} />
         ) : null}

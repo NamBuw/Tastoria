@@ -235,7 +235,7 @@ function QuickCookPanel({
                 )}
                 {ratio != null ? (
                   <View style={[styles.badge, { top: k(8), left: k(8), backgroundColor: full ? c.herb : 'rgba(28,20,15,0.66)' }]}>
-                    <Text style={{ ...FONT.bold, fontSize: k(11), color: '#FFFFFF' }}>{full ? 'Đủ đồ' : `${Math.round(ratio * 100)}% đồ`}</Text>
+                    <Text style={{ ...FONT.bold, fontSize: k(11), color: full ? c.onLime : '#FFFFFF' }}>{full ? 'Đủ đồ' : `${Math.round(ratio * 100)}% đồ`}</Text>
                   </View>
                 ) : null}
               </View>
