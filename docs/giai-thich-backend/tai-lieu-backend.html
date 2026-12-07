@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Hiểu backend Tastoria từ số 0</title>
+<style>
+  @page { size: A4; margin: 13mm 14mm 13mm 14mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.55; color: #2b2622; }
+  h1 { font-size: 28pt; color: #b5482a; margin: 0 0 6px; line-height: 1.15; }
+  h2 { font-size: 17pt; color: #b5482a; border-bottom: 2px solid #f0d9c8; padding-bottom: 4px; margin: 0 0 10px; page-break-after: avoid; }
+  h3 { font-size: 12.5pt; color: #6b3a1f; margin: 16px 0 6px; page-break-after: avoid; }
+  .part { page-break-before: always; padding-top: 70mm; text-align: center; page-break-after: always; }
+  .part h1 { font-size: 30pt; }
+  .part p { font-size: 13pt; color: #6b5a4e; max-width: 140mm; margin: 10px auto; }
+  .lesson { page-break-before: always; }
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: center; page-break-after: always; }
+  .cover .sub { font-size: 14pt; color: #6b5a4e; }
+  .box { border-radius: 8px; padding: 9px 13px; margin: 10px 0; page-break-inside: avoid; }
+  .box b.t { display: block; margin-bottom: 3px; }
+  .idea { background: #fff6e8; border-left: 5px solid #e9a23b; }
+  .say { background: #eaf4ec; border-left: 5px solid #3f8f5a; }
+  .warn { background: #fdecea; border-left: 5px solid #c0392b; }
+  .sum { background: #eef2f8; border-left: 5px solid #3d5a80; }
+  .ex { background: #f8f4ff; border-left: 5px solid #7b55a0; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 10pt; }
+  tr { page-break-inside: avoid; }
+  th { background: #f6e6da; text-align: left; }
+  th, td { border: 1px solid #e3cfc0; padding: 5px 7px; vertical-align: top; }
+  code { font-family: Consolas, monospace; background: #f4efea; padding: 0 3px; border-radius: 3px; font-size: 9.5pt; }
+  pre { background: #2b2622; color: #f6e6da; padding: 10px 12px; border-radius: 6px; font-size: 9pt; line-height: 1.45; white-space: pre-wrap; page-break-inside: avoid; }
+  pre .c { color: #e9b97a; }
+  svg { display: block; margin: 8px auto; }
+  .small { font-size: 9.5pt; color: #6b5a4e; }
+  ol li, ul li { margin: 3px 0; }
+  .toc { columns: 2; font-size: 10.5pt; }
+  .toc div { break-inside: avoid; margin-bottom: 4px; }
+  .q { margin: 6px 0; page-break-inside: avoid; }
+  .q b { color: #6b3a1f; }
+  .ans { page-break-inside: avoid; margin: 5px 0; }
+</style>
+</head>
+<body>
+
+<!-- ================= BÌA ================= -->
+<div class="cover">
+  <h1>Hiểu backend Tastoria<br>từ con số 0</h1>
+  <div class="sub">Giáo trình tự học cho người chưa biết nhiều về backend — đọc 2–3 lượt là nắm chắc, đủ tự tin giải thích với giảng viên</div>
+
+  <h3 style="margin-top:28px">Cách đọc tài liệu này</h3>
+  <table>
+    <tr><th style="width:18%">Lượt đọc</th><th>Đọc gì</th><th style="width:30%">Mục tiêu</th></tr>
+    <tr><td><b>Lượt 1</b><br>(~1 giờ)</td><td>Đọc lướt toàn bộ. Chỉ cần hiểu các ví dụ đời thường và khung <b>Tóm tắt</b> cuối mỗi bài. Bỏ qua code nếu thấy khó.</td><td>Có “bản đồ” trong đầu: backend gồm những gì, làm gì.</td></tr>
+    <tr><td><b>Lượt 2</b><br>(~2 giờ)</td><td>Đọc kỹ Phần B. Tự tính lại các <b>ví dụ có số</b>. Đọc code thật, so với lời giải thích bên cạnh. Song song mở animation để xem luồng chạy.</td><td>Hiểu <i>vì sao</i> thiết kế như vậy, không chỉ <i>là gì</i>.</td></tr>
+    <tr><td><b>Lượt 3</b><br>(~1 giờ)</td><td>Làm Phần C: tự trả lời câu hỏi <b>trước khi</b> xem đáp án. Tập nói to các khung <b>Nói với giảng viên</b>.</td><td>Tự giải thích được bằng lời của mình.</td></tr>
+  </table>
+
+  <h3>Các loại khung trong tài liệu</h3>
+  <div class="box idea" style="margin:4px 0"><b>Ví dụ đời thường</b> — so sánh với thứ quen thuộc để dễ hình dung.</div>
+  <div class="box ex" style="margin:4px 0"><b>Ví dụ có số / code thật</b> — lấy từ đúng mã nguồn Tastoria.</div>
+  <div class="box sum" style="margin:4px 0"><b>Tóm tắt</b> — 3–5 ý phải nhớ của bài.</div>
+  <div class="box say" style="margin:4px 0"><b>Nói với giảng viên</b> — câu trình bày mẫu, nói gần như nguyên văn được.</div>
+  <div class="box warn" style="margin:4px 0"><b>Lưu ý</b> — chỗ dễ hiểu nhầm hoặc dễ bị hỏi vặn.</div>
+</div>
+
+<!-- ================= MỤC LỤC ================= -->
+<div>
+<h2>Mục lục</h2>
+<div class="toc">
+  <div><b>PHẦN A — NỀN TẢNG (chưa cần biết gì)</b></div>
+  <div>A1. Frontend, backend và máy chủ</div>
+  <div>A2. HTTP: app và máy chủ nói chuyện thế nào</div>
+  <div>A3. JSON và API</div>
+  <div>A4. Cơ sở dữ liệu và SQL</div>
+  <div>A5. Transaction: “tất cả hoặc không gì cả”</div>
+  <div>A6. Bộ nhớ nhanh, hàng đợi và worker</div>
+  <div>A7. Docker và máy chủ thật</div>
+  <div>A8. Bảo mật cơ bản: băm, mã hoá, token</div>
+  <div style="margin-top:8px"><b>PHẦN B — BACKEND TASTORIA</b></div>
+  <div>B1. Bức tranh tổng thể</div>
+  <div>B2. Cấu trúc thư mục và cách đọc code</div>
+  <div>B3. Lần theo một request từ đầu đến cuối</div>
+  <div>B4. Kiến trúc modular monolith, 17 module</div>
+  <div>B5. Cơ sở dữ liệu của Tastoria</div>
+  <div>B6. Đăng nhập và token chi tiết</div>
+  <div>B7. Hồ sơ, năng lượng và mã hoá sức khoẻ</div>
+  <div>B8. Kho nguyên liệu và độ tươi</div>
+  <div>B9. Quét ảnh bằng AI</div>
+  <div>B10. Ghép mâm cơm</div>
+  <div>B11. Lịch nấu CP-SAT</div>
+  <div>B12. Nấu xong, idempotency và hoàn tác</div>
+  <div>B13. Các module còn lại</div>
+  <div>B14. Quyền riêng tư</div>
+  <div>B15. Triển khai, giám sát, kiểm thử</div>
+  <div style="margin-top:8px"><b>PHẦN C — ÔN TẬP</b></div>
+  <div>C1. Câu hỏi tự kiểm tra</div>
+  <div>C2. Đáp án</div>
+  <div>C3. Kịch bản trình bày 5 phút</div>
+  <div>C4. Giảng viên hỏi — gợi ý trả lời</div>
+  <div>C5. Bảng thuật ngữ</div>
+</div>
+</div>
+
+<!-- ================================================================== -->
+<div class="part"><h1>PHẦN A<br>Nền tảng</h1><p>Phần này không nói về Tastoria nhiều. Nó dạy những khái niệm mà mọi backend đều dùng. Hiểu phần này thì phần B sẽ dễ.</p></div>
+
+<!-- A1 -->
+<div class="lesson">
+<h2>A1. Frontend, backend và máy chủ</h2>
+<p>Một ứng dụng như Tastoria có hai nửa:</p>
+<ul>
+  <li><b>Frontend</b> (phía trước): phần chạy trên điện thoại hoặc trình duyệt của người dùng — màn hình, nút bấm, hình ảnh. Tastoria dùng Expo/React Native (thư mục <code>app/</code>).</li>
+  <li><b>Backend</b> (phía sau): phần chạy trên một <b>máy chủ</b> (server) ở xa — một máy tính bật 24/7, nối Internet. Tastoria dùng Python (thư mục <code>backend/</code>).</li>
+</ul>
+<div class="box idea"><b class="t">Ví dụ đời thường: nhà hàng</b>
+Frontend là <b>phòng ăn</b>: bàn ghế, thực đơn, thứ khách nhìn thấy. Backend là <b>nhà bếp</b>: khách không vào được, nhưng mọi món ăn được làm ở đó. Khách không tự vào kho lấy thịt — khách gọi món, bếp làm.</div>
+<h3>Vì sao không để app tự làm hết?</h3>
+<p>Câu hỏi rất hay, giảng viên có thể hỏi. Có 4 lý do:</p>
+<ol>
+  <li><b>Dữ liệu dùng chung và lâu dài.</b> Đổi điện thoại vẫn còn kho, nhật ký. Dữ liệu phải nằm ở một chỗ chung — máy chủ.</li>
+  <li><b>Không tin được điện thoại.</b> Người dùng có thể sửa app. Mọi kiểm tra quan trọng (mật khẩu đúng không, có quyền xem dữ liệu này không) phải làm ở máy chủ.</li>
+  <li><b>Việc nặng.</b> Chạy AI nhận diện ảnh, giải bài toán tối ưu ghép mâm cần máy mạnh và dữ liệu hàng trăm công thức.</li>
+  <li><b>Bí mật.</b> Khoá mã hoá, mật khẩu database không được nằm trong app (ai cũng giải nén app ra đọc được).</li>
+</ol>
+<h3>Backend làm 4 việc chính</h3>
+<table>
+  <tr><th>Việc</th><th>Ví dụ trong Tastoria</th></tr>
+  <tr><td>Nhận yêu cầu và trả lời</td><td>App hỏi “kho của tôi có gì?” → trả danh sách.</td></tr>
+  <tr><td>Kiểm tra (ai? có quyền? dữ liệu đúng?)</td><td>Token hợp lệ không? Số gam có âm không?</td></tr>
+  <tr><td>Tính toán, ra quyết định</td><td>Chọn mâm cơm, tính calo, lập lịch nấu.</td></tr>
+  <tr><td>Lưu trữ</td><td>Ghi kho, ghi nhật ký vào cơ sở dữ liệu.</td></tr>
+</table>
+<div class="box sum"><b class="t">Tóm tắt A1</b>
+• Frontend = phần người dùng thấy (app). Backend = phần chạy trên máy chủ.<br>
+• Backend tồn tại vì: dữ liệu chung, không tin được client, việc nặng, giữ bí mật.<br>
+• Backend: nhận yêu cầu → kiểm tra → tính toán → lưu → trả lời.</div>
+</div>
+
+<!-- A2 -->
+<div class="lesson">
+<h2>A2. HTTP: app và máy chủ nói chuyện thế nào</h2>
+<p>App và máy chủ nói chuyện bằng một “ngôn ngữ” chuẩn tên là <b>HTTP</b> (bản có mã hoá gọi là <b>HTTPS</b>). Mỗi lần nói chuyện gồm một <b>request</b> (yêu cầu) và một <b>response</b> (trả lời).</p>
+<div class="box idea"><b class="t">Ví dụ đời thường: gửi thư</b>
+Request giống một lá thư: có <b>địa chỉ người nhận</b> (URL), <b>loại việc</b> (phương thức: hỏi thông tin hay đặt hàng), <b>ghi chú trên phong bì</b> (header — vd giấy tờ tuỳ thân), và <b>nội dung thư</b> (body). Response là thư trả lời: có <b>dấu kết quả</b> (mã trạng thái) và nội dung.</div>
+
+<h3>Cấu tạo một request thật của Tastoria</h3>
+<div class="box ex"><b class="t">Ví dụ: thêm 500 g thịt ba chỉ vào kho</b>
+<pre>POST /api/v1/pantry/lots HTTP/1.1                  <span class="c">← phương thức + đường dẫn</span>
+Host: tastoria.ctslab.net                          <span class="c">← máy chủ nào</span>
+Authorization: Bearer eyJhbGciOiJIUzI1NiIs...      <span class="c">← header: "giấy tờ" chứng minh tôi là ai</span>
+Content-Type: application/json                     <span class="c">← header: nội dung dạng JSON</span>
+
+{"ingredient_id": "7f3c...", "quantity": {"g_min": 450, "g_max": 550}}   <span class="c">← body</span></pre>
+Response:
+<pre>HTTP/1.1 201 Created                               <span class="c">← mã trạng thái: đã tạo</span>
+Location: /api/v1/pantry/lots/9a1e...              <span class="c">← địa chỉ của lô vừa tạo</span>
+Content-Type: application/json
+
+{"id": "9a1e...", "ingredient_name_vi": "Thịt ba chỉ", "balance_g_min": 450, "balance_g_max": 550, ...}</pre></div>
+
+<h3>Phương thức (method) — loại việc muốn làm</h3>
+<table>
+  <tr><th>Method</th><th>Nghĩa</th><th>Ví dụ Tastoria</th></tr>
+  <tr><td><b>GET</b></td><td>Lấy / xem (không thay đổi gì)</td><td><code>GET /pantry/lots</code> — xem kho</td></tr>
+  <tr><td><b>POST</b></td><td>Tạo mới / thực hiện một hành động</td><td><code>POST /meal-plans</code> — tạo mâm; <code>POST /auth/login</code></td></tr>
+  <tr><td><b>PUT</b></td><td>Thay thế toàn bộ</td><td><code>PUT /me/allergens</code> — đặt lại danh sách dị ứng</td></tr>
+  <tr><td><b>PATCH</b></td><td>Sửa một phần</td><td><code>PATCH /pantry/lots/{id}</code> — sửa số lượng một lô</td></tr>
+  <tr><td><b>DELETE</b></td><td>Xoá</td><td><code>DELETE /shopping-items/{id}</code></td></tr>
+</table>
+<p><code>{id}</code> trong đường dẫn là chỗ điền mã của đối tượng cụ thể, ví dụ <code>/pantry/lots/9a1e...</code>.</p>
+
+<h3>Mã trạng thái (status code) — kết quả ra sao</h3>
+<table>
+  <tr><th>Nhóm</th><th>Mã hay gặp</th><th>Nghĩa</th></tr>
+  <tr><td>2xx thành công</td><td>200 OK · 201 Created · 202 Accepted · 204 No Content</td><td>Xong / đã tạo / đã nhận, đang xử lý / xong, không có gì trả về</td></tr>
+  <tr><td>4xx lỗi phía app</td><td>400 · 401 · 403 · 404 · 409 · 412 · 422 · 429</td><td>Yêu cầu sai · chưa đăng nhập · không có quyền · không tìm thấy · xung đột · app quá cũ · dữ liệu không hợp lệ · gửi quá nhiều</td></tr>
+  <tr><td>5xx lỗi phía máy chủ</td><td>500 · 503</td><td>Máy chủ lỗi · tạm thời không phục vụ được</td></tr>
+</table>
+<div class="box warn"><b class="t">Lưu ý</b>4xx = “lỗi của bạn (app)”, 5xx = “lỗi của tôi (server)”. Đây là câu hỏi kiểm tra kiến thức rất hay gặp.</div>
+<div class="box sum"><b class="t">Tóm tắt A2</b>
+• Request = method + URL + header + body. Response = status code + header + body.<br>
+• GET xem, POST tạo/hành động, PUT thay, PATCH sửa một phần, DELETE xoá.<br>
+• 2xx thành công, 4xx lỗi phía app, 5xx lỗi phía server. HTTPS = HTTP có mã hoá.</div>
+</div>
+
+<!-- A3 -->
+<div class="lesson">
+<h2>A3. JSON và API</h2>
+<h3>JSON</h3>
+<p><b>JSON</b> là cách viết dữ liệu thành chữ để gửi qua mạng. Chỉ có vài loại giá trị:</p>
+<pre>{
+  "ten": "Canh chua cá lóc",        <span class="c">← chuỗi chữ (string), trong dấu nháy kép</span>
+  "kcal": 180.5,                    <span class="c">← số</span>
+  "chay": false,                    <span class="c">← đúng/sai (boolean)</span>
+  "nguyen_lieu": ["cá lóc", "me"],  <span class="c">← danh sách (array)</span>
+  "dinh_duong": {"dam": 20},        <span class="c">← đối tượng lồng nhau (object)</span>
+  "ghi_chu": null                   <span class="c">← không có giá trị</span>
+}</pre>
+<h3>API là gì?</h3>
+<p><b>API</b> (Application Programming Interface) là <b>danh sách các “cửa” mà backend mở ra</b>, mỗi cửa nhận loại yêu cầu nào và trả về gì. Mỗi cửa gọi là một <b>endpoint</b>, ví dụ <code>GET /api/v1/recipes/{id}</code>.</p>
+<div class="box idea"><b class="t">Ví dụ đời thường: thực đơn nhà hàng</b>API giống <b>thực đơn</b>: liệt kê món được gọi, mỗi món cần thông tin gì (“phở: tái hay chín?”), và bạn sẽ nhận được gì. Khách không cần biết bếp nấu thế nào.</div>
+<p>Kiểu API của Tastoria gọi là <b>REST</b>: đường dẫn là danh từ chỉ “tài nguyên” (<code>/pantry/lots</code>, <code>/meal-plans</code>), method là động từ (GET, POST…). Chữ <code>v1</code> là phiên bản — sau này đổi lớn thì làm <code>v2</code> mà app cũ vẫn chạy.</p>
+<h3>Hợp đồng API: OpenAPI</h3>
+<p>File <code>docs/api/openapi-v1.yaml</code> mô tả <b>mọi endpoint</b>: đường dẫn, method, dữ liệu vào, dữ liệu ra, mã lỗi. Đây là <b>hợp đồng</b> giữa người làm app và người làm backend. Tastoria có test tự động kiểm tra code backend khớp đúng hợp đồng này. Khi chạy ở máy cá nhân, mở <code>http://127.0.0.1:8000/api/v1/docs</code> sẽ thấy trang <b>Swagger</b> liệt kê và cho bấm thử mọi API.</p>
+<div class="box sum"><b class="t">Tóm tắt A3</b>
+• JSON = định dạng chữ để gửi dữ liệu: chuỗi, số, true/false, danh sách, đối tượng, null.<br>
+• API = thực đơn các endpoint backend mở ra. REST = đường dẫn là danh từ, method là động từ.<br>
+• OpenAPI = bản hợp đồng viết ra giấy; Tastoria kiểm tra tự động code khớp hợp đồng.</div>
+</div>
+
+<!-- A4 -->
+<div class="lesson">
+<h2>A4. Cơ sở dữ liệu và SQL</h2>
+<p><b>Cơ sở dữ liệu</b> (database, DB) là chương trình chuyên lưu và tìm dữ liệu, an toàn và nhanh. Tastoria dùng <b>PostgreSQL</b> — loại <b>cơ sở dữ liệu quan hệ</b>: dữ liệu nằm trong các <b>bảng</b>.</p>
+<div class="box idea"><b class="t">Ví dụ đời thường: Excel nhưng nghiêm khắc</b>Mỗi bảng giống một sheet Excel: <b>cột</b> là loại thông tin, mỗi <b>dòng</b> là một bản ghi. Khác Excel ở chỗ: mỗi cột có kiểu cố định (số thì phải là số), có luật kiểm tra, và hàng triệu dòng vẫn tìm nhanh.</div>
+<h3>Ví dụ: hai bảng thật của Tastoria (rút gọn)</h3>
+<p>Bảng <code>users</code> (người dùng):</p>
+<table>
+  <tr><th>id</th><th>email</th><th>password_hash</th><th>role</th><th>created_at</th></tr>
+  <tr><td>a1b2…</td><td>lan@example.com</td><td>$argon2id$v=19$…</td><td>user</td><td>2026-11-02 08:15</td></tr>
+  <tr><td>c3d4…</td><td>minh@example.com</td><td>$argon2id$v=19$…</td><td>user</td><td>2026-11-20 19:40</td></tr>
+</table>
+<p>Bảng <code>pantry_lots</code> (các lô nguyên liệu trong kho):</p>
+<table>
+  <tr><th>id</th><th>user_id</th><th>ingredient_id</th><th>initial_g_min</th><th>initial_g_max</th><th>acquired_at</th><th>status</th></tr>
+  <tr><td>9a1e…</td><td>a1b2…</td><td>(thịt ba chỉ)</td><td>450</td><td>550</td><td>2026-12-03</td><td>in_stock</td></tr>
+  <tr><td>5f6a…</td><td>a1b2…</td><td>(rau muống)</td><td>300</td><td>400</td><td>2026-12-04</td><td>in_stock</td></tr>
+</table>
+<p class="small">Dữ liệu trong bảng là ví dụ minh hoạ; tên cột là thật (xem <code>db/schema.sql</code>).</p>
+<h3>Ba khái niệm quan trọng</h3>
+<ul>
+  <li><b>Khoá chính (primary key)</b>: cột định danh duy nhất mỗi dòng — ở đây là <code>id</code>. Tastoria dùng <b>UUID</b> (chuỗi ngẫu nhiên 128 bit, vd <code>9a1e5c2b-…</code>) thay vì số 1, 2, 3 để người ngoài không đoán được mã của người khác.</li>
+  <li><b>Khoá ngoại (foreign key)</b>: cột trỏ sang dòng ở bảng khác. <code>pantry_lots.user_id</code> trỏ tới <code>users.id</code> → lô này của chị Lan. DB <b>không cho</b> tạo lô trỏ tới người dùng không tồn tại. Tastoria còn đặt <code>ON DELETE CASCADE</code>: xoá tài khoản thì kho của người đó tự xoá theo.</li>
+  <li><b>Ràng buộc (constraint)</b>: luật DB tự kiểm tra. Ví dụ thật: <code>CHECK (initial_g_min &lt;= initial_g_max)</code> — không thể lưu lô có “ít nhất 600 g, nhiều nhất 500 g”. <code>UNIQUE (email)</code> — không hai tài khoản trùng email.</li>
+</ul>
+<h3>SQL: ngôn ngữ nói chuyện với database</h3>
+<pre><span class="c">-- Lấy các lô còn trong kho của chị Lan</span>
+SELECT id, ingredient_id, initial_g_min FROM pantry_lots
+WHERE user_id = 'a1b2...' AND status = 'in_stock';
+
+<span class="c">-- Thêm một lô mới</span>
+INSERT INTO pantry_lots (id, user_id, ingredient_id, initial_g_min, initial_g_max, ...)
+VALUES ('9a1e...', 'a1b2...', '7f3c...', 450, 550, ...);
+
+<span class="c">-- Đổi trạng thái</span>
+UPDATE pantry_lots SET status = 'used_up' WHERE id = '9a1e...';</pre>
+<h3>ORM: viết Python thay vì SQL</h3>
+<p>Trong code Tastoria hầu như không thấy SQL trực tiếp. Thư viện <b>SQLAlchemy</b> (một <b>ORM</b>) cho phép viết bằng Python, rồi nó tự dịch sang SQL:</p>
+<pre>lot = PantryLot(id=uuid.uuid4(), user_id=user.id, ingredient_id=ing.id, ...)   <span class="c"># tạo đối tượng Python</span>
+session.add(lot)                                                               <span class="c"># → INSERT INTO pantry_lots ...</span></pre>
+<p>Lợi ích: code dễ đọc, và <b>chống SQL injection</b> (kiểu tấn công chèn lệnh SQL độc vào ô nhập liệu) vì giá trị luôn được truyền tách khỏi câu lệnh.</p>
+<h3>Migration: thay đổi cấu trúc bảng có kiểm soát</h3>
+<p>Khi cần thêm cột/bảng, không sửa tay trên máy chủ. Ta viết một file <b>migration</b> có số thứ tự (<code>0001</code>, <code>0002</code>…), công cụ <b>Alembic</b> chạy lần lượt. Máy nào chạy <code>tastoria db upgrade</code> cũng ra cùng cấu trúc. Giống “lịch sử phiên bản” cho database.</p>
+<h3>View: bảng ảo</h3>
+<p><b>View</b> là một câu SELECT được đặt tên, dùng như một bảng. Tastoria có <code>v_pantry_lot_balance</code> — tính số còn lại của mỗi lô (sẽ học ở B8).</p>
+<div class="box sum"><b class="t">Tóm tắt A4</b>
+• Database lưu dữ liệu trong bảng (cột = loại thông tin, dòng = bản ghi).<br>
+• Khoá chính định danh dòng; khoá ngoại nối các bảng; ràng buộc giữ dữ liệu luôn hợp lệ.<br>
+• SQL là ngôn ngữ truy vấn; ORM (SQLAlchemy) cho viết bằng Python, chống SQL injection.<br>
+• Migration (Alembic) = lịch sử phiên bản của cấu trúc database.</div>
+</div>
+
+<!-- A5 -->
+<div class="lesson">
+<h2>A5. Transaction: “tất cả hoặc không gì cả”</h2>
+<p>Đây là khái niệm <b>quan trọng nhất</b> để hiểu backend Tastoria. Hãy đọc chậm.</p>
+<div class="box idea"><b class="t">Ví dụ đời thường: chuyển khoản ngân hàng</b>
+Chuyển 1 triệu từ tài khoản A sang B gồm 2 việc: (1) trừ A 1 triệu, (2) cộng B 1 triệu. Nếu máy chủ mất điện <b>giữa</b> (1) và (2): A mất tiền, B không nhận được — tiền “bốc hơi”. Không chấp nhận được.
+<br><br>Giải pháp: gói cả 2 việc vào một <b>transaction</b> (giao dịch). Database đảm bảo: hoặc <b>cả hai</b> cùng xảy ra, hoặc <b>không việc nào</b> xảy ra.</div>
+<h3>Ba lệnh cần nhớ</h3>
+<table>
+  <tr><th>Lệnh</th><th>Nghĩa</th></tr>
+  <tr><td><b>BEGIN</b></td><td>Bắt đầu giao dịch. Mọi thay đổi sau đó là “nháp”, người khác chưa thấy.</td></tr>
+  <tr><td><b>COMMIT</b></td><td>Chốt. Mọi thay đổi trở thành chính thức, cùng một lúc.</td></tr>
+  <tr><td><b>ROLLBACK</b></td><td>Huỷ. Xoá hết “nháp”, database như chưa có gì xảy ra.</td></tr>
+</table>
+<h3>Trong Tastoria: nút “Nấu xong”</h3>
+<p>Khi bấm “Nấu xong”, backend phải làm 4 việc: (1) đánh dấu phiên nấu đã xong, (2) trừ nguyên liệu trong kho, (3) đánh dấu mâm cơm đã nấu, (4) ghi lại “đã nấu món này”. Nếu (2) xong mà (3) lỗi → kho đã trừ nhưng mâm vẫn hiện “chưa nấu”, người dùng bấm lại thì kho bị trừ <b>hai lần</b>. Transaction ngăn chuyện này: lỗi ở đâu cũng ROLLBACK cả 4.</p>
+<h3>Khoá (lock): khi hai người cùng sửa một thứ</h3>
+<p>Chị Lan dùng cả điện thoại và máy tính bảng, bấm “Xác nhận” kết quả quét trên cả hai gần như cùng lúc. Nếu không cẩn thận, kho được thêm <b>hai lần</b>. Database có <b>khoá dòng</b>: lệnh <code>SELECT … FOR UPDATE</code> “giữ chỗ” một dòng; yêu cầu thứ hai phải <b>đợi</b> yêu cầu thứ nhất commit xong, rồi mới thấy “à, đã xác nhận rồi”. Giống hai người cùng muốn vào phòng thay đồ — người đến sau đợi bên ngoài.</p>
+<div class="box warn"><b class="t">Lưu ý: “ACID”</b>Giảng viên có thể hỏi ACID. Đó là 4 tính chất của transaction:
+<b>A</b>tomicity — tất cả hoặc không; <b>C</b>onsistency — luôn thoả mọi ràng buộc; <b>I</b>solation — các giao dịch chạy cùng lúc không thấy “nháp” của nhau; <b>D</b>urability — đã commit thì mất điện cũng không mất.</div>
+<div class="box sum"><b class="t">Tóm tắt A5</b>
+• Transaction gói nhiều thay đổi: COMMIT thì tất cả thành công, ROLLBACK thì không gì thay đổi.<br>
+• Lock (FOR UPDATE) bắt yêu cầu đồng thời phải xếp hàng, tránh làm hai lần.<br>
+• ACID = Atomicity, Consistency, Isolation, Durability.</div>
+</div>
+
+<!-- A6 -->
+<div class="lesson">
+<h2>A6. Bộ nhớ nhanh, hàng đợi và worker</h2>
+<h3>Bộ nhớ nhanh (Valkey)</h3>
+<p>PostgreSQL lưu trên ổ đĩa: an toàn, lâu dài. <b>Valkey</b> (bản mã nguồn mở của Redis) lưu trong <b>RAM</b>: cực nhanh, hợp cho dữ liệu tạm, thay đổi liên tục. Dữ liệu là các cặp <b>khoá → giá trị</b>, có thể tự hết hạn sau X giây.</p>
+<div class="box idea"><b class="t">Ví dụ đời thường</b>PostgreSQL là <b>sổ sách kế toán</b> trong két sắt. Valkey là <b>bảng trắng</b> trong bếp: ghi nhanh, xoá nhanh, ai đi ngang cũng xem được ngay.</div>
+<p>Tastoria dùng Valkey cho:</p>
+<ul>
+  <li><b>Đếm số lần đăng nhập sai</b> theo (email, IP), tự hết hạn sau 15 phút.</li>
+  <li><b>Giới hạn tốc độ</b> (rate limit): mỗi IP chỉ gọi một số API nhạy cảm vài lần mỗi phút.</li>
+  <li><b>Hàng đợi</b> việc nhận diện ảnh.</li>
+  <li><b>Kênh báo tin</b>: worker báo “scan xong rồi” cho api đang chờ.</li>
+</ul>
+<h3>Hàng đợi và worker</h3>
+<p>Nhận diện ảnh mất vài giây. Nếu api tự làm, nó “đứng” trong lúc đó và có thể hết thời gian chờ. Giải pháp kinh điển:</p>
+<svg width="620" height="120" viewBox="0 0 620 120" font-family="Segoe UI" font-size="12">
+  <defs><marker id="a6" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#6b3a1f"/></marker></defs>
+  <rect x="0" y="35" width="110" height="50" rx="8" fill="#fbe3d8" stroke="#b5482a"/><text x="55" y="58" text-anchor="middle" font-weight="bold">api</text><text x="55" y="74" text-anchor="middle" font-size="10">“nhận rồi, chờ nhé”</text>
+  <rect x="170" y="25" width="250" height="70" rx="8" fill="#f0e8f7" stroke="#7b55a0"/><text x="295" y="18" text-anchor="middle" font-weight="bold">Hàng đợi “scan” (Valkey)</text>
+  <rect x="185" y="40" width="65" height="40" rx="4" fill="#fff" stroke="#7b55a0"/><text x="217" y="64" text-anchor="middle" font-size="10">scan #3</text>
+  <rect x="260" y="40" width="65" height="40" rx="4" fill="#fff" stroke="#7b55a0"/><text x="292" y="64" text-anchor="middle" font-size="10">scan #2</text>
+  <rect x="335" y="40" width="65" height="40" rx="4" fill="#fff" stroke="#7b55a0"/><text x="367" y="64" text-anchor="middle" font-size="10">scan #1</text>
+  <rect x="480" y="35" width="130" height="50" rx="8" fill="#fdecea" stroke="#c0392b"/><text x="545" y="58" text-anchor="middle" font-weight="bold">worker</text><text x="545" y="74" text-anchor="middle" font-size="10">lấy #1, chạy AI</text>
+  <line x1="110" y1="60" x2="168" y2="60" stroke="#6b3a1f" marker-end="url(#a6)"/><line x1="420" y1="60" x2="478" y2="60" stroke="#6b3a1f" marker-end="url(#a6)"/>
+</svg>
+<div class="box idea"><b class="t">Ví dụ đời thường: tiệm giặt ủi</b>Bạn đưa đồ, nhân viên quầy (api) ghi phiếu, đưa bạn số phiếu, cho đồ vào giỏ chờ (hàng đợi). Thợ giặt ở phía sau (worker) lấy lần lượt từng giỏ. Nhân viên quầy rảnh tay tiếp khách tiếp. Bạn quay lại hỏi bằng số phiếu.</div>
+<p>Thư viện dùng: <b>RQ</b> (Redis Queue). Lợi ích: api luôn nhanh; nhiều ảnh cùng lúc thì xếp hàng, không làm sập máy; worker chết thì việc vẫn nằm trong hàng đợi/database để làm lại.</p>
+<h3>Cron / scheduler: việc định kỳ</h3>
+<p>Có những việc không ai yêu cầu nhưng phải làm đều đặn: xoá token hết hạn, xoá ảnh quá 30 ngày, gửi email đang chờ. Container <b>scheduler</b> chạy các việc này <b>mỗi phút</b> (cron). Giống nhân viên dọn dẹp theo lịch.</p>
+<div class="box sum"><b class="t">Tóm tắt A6</b>
+• Valkey = bộ nhớ RAM siêu nhanh cho dữ liệu tạm (bộ đếm, hàng đợi), PostgreSQL = lưu lâu dài.<br>
+• Việc chậm → bỏ vào hàng đợi → worker làm ở phía sau → api trả lời ngay.<br>
+• Scheduler (cron) chạy việc dọn dẹp định kỳ.</div>
+</div>
+
+<!-- A7 -->
+<div class="lesson">
+<h2>A7. Docker và máy chủ thật</h2>
+<h3>Docker container</h3>
+<p>Một chương trình cần đúng phiên bản Python, đúng thư viện, đúng cấu hình. Cài tay trên máy chủ rất dễ sai (“máy em chạy được mà!”). <b>Docker</b> đóng gói chương trình <b>cùng mọi thứ nó cần</b> vào một <b>image</b>; chạy image lên gọi là <b>container</b>.</p>
+<div class="box idea"><b class="t">Ví dụ đời thường: container chở hàng</b>Container trên tàu biển có kích thước chuẩn, cần cẩu nào cũng bốc được, bên trong chứa gì cũng được. Docker container cũng vậy: máy nào có Docker là chạy được, giống hệt nhau.</div>
+<p><b>Docker Compose</b> là file (<code>deploy/docker-compose.yml</code>) mô tả <b>cả hệ thống nhiều container</b>: cái nào chạy trước, nối mạng ra sao, giới hạn RAM/CPU. Một lệnh bật tất cả.</p>
+<h3>nginx: người gác cổng (reverse proxy)</h3>
+<p>Mọi request từ Internet đến <b>nginx</b> trước. nginx chuyển tiếp vào api, và tự phục vụ tệp tĩnh (trang web, ảnh, file APK) vì nginx làm việc này nhanh hơn Python nhiều.</p>
+<h3>Cloudflare Tunnel</h3>
+<p>Máy chủ lab không mở cổng nào ra Internet. Một chương trình nhỏ (<b>cloudflared</b>) chủ động nối <i>ra ngoài</i> tới Cloudflare; người dùng truy cập tên miền → Cloudflare → đường hầm → nginx. Lợi ích: có HTTPS miễn phí, máy chủ không lộ địa chỉ, khó bị tấn công trực tiếp.</p>
+<div class="box sum"><b class="t">Tóm tắt A7</b>
+• Docker đóng gói chương trình + môi trường; Compose chạy cả hệ thống bằng một lệnh.<br>
+• nginx là cổng vào (reverse proxy) và phục vụ tệp tĩnh.<br>
+• Cloudflare Tunnel đưa tên miền HTTPS vào máy chủ mà không mở cổng.</div>
+</div>
+
+<!-- A8 -->
+<div class="lesson">
+<h2>A8. Bảo mật cơ bản: băm, mã hoá, token</h2>
+<h3>Băm (hash) — dùng cho mật khẩu</h3>
+<p><b>Hàm băm</b> biến dữ liệu thành một chuỗi cố định, <b>không đảo ngược được</b>. Cùng đầu vào → luôn cùng kết quả.</p>
+<pre>argon2("matkhau123", muối ngẫu nhiên) → "$argon2id$v=19$m=65536,t=3,p=4$c2FsdA$Zm9vYmFy..."</pre>
+<p>Server <b>không lưu mật khẩu</b>, chỉ lưu chuỗi băm. Khi đăng nhập: băm mật khẩu vừa nhập rồi so với chuỗi đã lưu. Database bị lộ thì kẻ gian cũng không đọc được mật khẩu. <b>argon2</b> được thiết kế <i>cố tình chậm và tốn RAM</i> để việc thử hàng tỷ mật khẩu trở nên quá đắt. <b>Muối</b> (salt) là chuỗi ngẫu nhiên riêng cho mỗi người, để hai người cùng mật khẩu vẫn có chuỗi băm khác nhau.</p>
+<div class="box idea"><b class="t">Ví dụ đời thường</b>Băm giống <b>xay sinh tố</b>: từ trái cây ra sinh tố thì dễ, từ sinh tố ra lại trái cây thì không thể. Nhưng ai đưa đúng loại trái cây thì xay ra đúng ly sinh tố đó.</div>
+<h3>Mã hoá (encryption) — dùng cho dữ liệu cần đọc lại</h3>
+<p>Khác với băm, mã hoá <b>đảo ngược được nếu có khoá</b>. Tastoria mã hoá cân nặng, chiều cao… bằng <b>AES-256-GCM</b>: khoá dài 256 bit; “GCM” nghĩa là còn có <b>tem chống giả</b> — ai sửa một bit trong bản mã thì giải mã sẽ báo lỗi chứ không ra dữ liệu sai.</p>
+<table><tr><th></th><th>Băm</th><th>Mã hoá</th></tr>
+<tr><td>Đảo ngược?</td><td>Không</td><td>Có, nếu có khoá</td></tr>
+<tr><td>Dùng cho</td><td>Mật khẩu, refresh token</td><td>Dữ liệu sức khoẻ, bí mật MFA</td></tr></table>
+<h3>Token — “vé vào cửa”</h3>
+<p>HTTP không “nhớ” bạn giữa các request. Sau khi đăng nhập, server đưa app một <b>token</b>; app gửi kèm token trong mọi request sau (<code>Authorization: Bearer &lt;token&gt;</code>).</p>
+<div class="box idea"><b class="t">Ví dụ đời thường: vòng tay ở công viên nước</b>Ở cổng bạn trình CMND và vé (đăng nhập), được đeo một <b>vòng tay</b> (token). Vào từng khu trò chơi chỉ cần giơ vòng tay, không phải trình CMND lại. Vòng tay có hạn trong ngày.</div>
+<p><b>JWT</b> (JSON Web Token) là loại token có 3 phần ngăn bởi dấu chấm: <code>header.payload.chữ_ký</code>. Payload ghi thông tin (người dùng nào, hết hạn lúc nào). <b>Chữ ký</b> được tạo bằng khoá bí mật của server; ai sửa payload thì chữ ký không khớp. Nhờ vậy server chỉ cần <b>kiểm chữ ký</b>, không cần tra database — rất nhanh.</p>
+<div class="box warn"><b class="t">Lưu ý</b>Payload của JWT chỉ được <b>mã hoá base64</b> (ai cũng đọc được), <b>không bí mật</b>. Chữ ký chỉ chống <i>sửa</i>, không chống <i>đọc</i>. Vì vậy không bao giờ để dữ liệu nhạy cảm trong JWT.</div>
+<div class="box sum"><b class="t">Tóm tắt A8</b>
+• Băm: một chiều, dùng cho mật khẩu (argon2 + muối).<br>
+• Mã hoá: hai chiều khi có khoá, dùng cho dữ liệu cần đọc lại (AES-256-GCM).<br>
+• Token = vòng tay vào cửa. JWT có chữ ký chống sửa, nhưng nội dung ai cũng đọc được.</div>
+</div>
+
+<!-- ================================================================== -->
+<div class="part"><h1>PHẦN B<br>Backend Tastoria</h1><p>Giờ áp dụng các khái niệm phần A vào đúng hệ thống của bạn: từng thành phần, từng dòng code quan trọng, từng thuật toán với ví dụ có số.</p></div>
+
+<!-- B1 -->
+<div class="lesson">
+<h2>B1. Bức tranh tổng thể</h2>
+<svg width="660" height="390" viewBox="0 0 660 390" font-family="Segoe UI" font-size="12">
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#6b3a1f"/></marker></defs>
+  <rect x="10" y="20" width="120" height="60" rx="10" fill="#e8f1fb" stroke="#4a78a8"/><text x="70" y="45" text-anchor="middle" font-weight="bold">App</text><text x="70" y="63" text-anchor="middle" font-size="10">Android / Web</text>
+  <rect x="170" y="20" width="110" height="60" rx="10" fill="#f3f3f3" stroke="#888"/><text x="225" y="45" text-anchor="middle" font-weight="bold">Cloudflare</text><text x="225" y="63" text-anchor="middle" font-size="10">tunnel HTTPS</text>
+  <rect x="320" y="20" width="110" height="60" rx="10" fill="#fff6e8" stroke="#e9a23b"/><text x="375" y="45" text-anchor="middle" font-weight="bold">nginx</text><text x="375" y="63" text-anchor="middle" font-size="10">cổng vào, trả tệp</text>
+  <line x1="130" y1="50" x2="168" y2="50" stroke="#6b3a1f" marker-end="url(#a)"/>
+  <line x1="280" y1="50" x2="318" y2="50" stroke="#6b3a1f" marker-end="url(#a)"/>
+  <rect x="300" y="130" width="150" height="70" rx="10" fill="#fbe3d8" stroke="#b5482a" stroke-width="2"/><text x="375" y="158" text-anchor="middle" font-weight="bold">api (FastAPI)</text><text x="375" y="176" text-anchor="middle" font-size="10">17 module nghiệp vụ</text>
+  <line x1="375" y1="80" x2="375" y2="128" stroke="#6b3a1f" marker-end="url(#a)"/>
+  <rect x="60" y="270" width="150" height="70" rx="10" fill="#e6f2ea" stroke="#3f8f5a"/><text x="135" y="298" text-anchor="middle" font-weight="bold">PostgreSQL 18</text><text x="135" y="316" text-anchor="middle" font-size="10">68 bảng</text>
+  <rect x="255" y="270" width="130" height="70" rx="10" fill="#f0e8f7" stroke="#7b55a0"/><text x="320" y="298" text-anchor="middle" font-weight="bold">Valkey 9</text><text x="320" y="316" text-anchor="middle" font-size="10">hàng đợi, bộ đếm</text>
+  <rect x="430" y="270" width="140" height="70" rx="10" fill="#fdecea" stroke="#c0392b"/><text x="500" y="298" text-anchor="middle" font-weight="bold">worker</text><text x="500" y="316" text-anchor="middle" font-size="10">AI quét ảnh (ONNX)</text>
+  <rect x="490" y="130" width="140" height="70" rx="10" fill="#f3f3f3" stroke="#888"/><text x="560" y="158" text-anchor="middle" font-weight="bold">scheduler</text><text x="560" y="176" text-anchor="middle" font-size="10">cron mỗi phút</text>
+  <rect x="60" y="130" width="160" height="70" rx="10" fill="#fffbe0" stroke="#b8a43a"/><text x="140" y="158" text-anchor="middle" font-weight="bold">Ổ đĩa (volume)</text><text x="140" y="176" text-anchor="middle" font-size="10">ảnh, tệp xuất, model AI</text>
+  <line x1="330" y1="200" x2="160" y2="268" stroke="#6b3a1f" marker-end="url(#a)"/>
+  <line x1="365" y1="200" x2="330" y2="268" stroke="#6b3a1f" marker-end="url(#a)"/>
+  <line x1="385" y1="290" x2="428" y2="300" stroke="#7b55a0" stroke-dasharray="4" marker-end="url(#a)"/>
+  <line x1="430" y1="330" x2="212" y2="330" stroke="#6b3a1f" marker-end="url(#a)"/>
+  <line x1="300" y1="165" x2="222" y2="165" stroke="#6b3a1f" marker-end="url(#a)"/>
+  <line x1="560" y1="200" x2="200" y2="275" stroke="#888" stroke-dasharray="3" marker-end="url(#a)"/>
+  <text x="330" y="378" text-anchor="middle" font-size="10" fill="#6b5a4e">Thêm container “migrate”: chạy một lần khi khởi động để cập nhật cấu trúc database.</text>
+</svg>
+<table>
+  <tr><th style="width:16%">Container</th><th>Làm gì</th><th style="width:28%">Liên hệ phần A</th></tr>
+  <tr><td><b>nginx</b></td><td>Cổng vào duy nhất; chuyển request cho api; tự gửi ảnh, trang web, file APK.</td><td>A7 reverse proxy</td></tr>
+  <tr><td><b>api</b></td><td>Chương trình chính (FastAPI). Mọi endpoint <code>/api/v1/...</code>.</td><td>A2, A3</td></tr>
+  <tr><td><b>postgres</b></td><td>68 bảng dữ liệu. Bản có <b>pgvector</b> (lưu vector cho AI).</td><td>A4, A5</td></tr>
+  <tr><td><b>valkey</b></td><td>Đếm đăng nhập sai, rate limit, hàng đợi scan.</td><td>A6</td></tr>
+  <tr><td><b>worker</b></td><td>Lấy việc từ hàng đợi, chạy mô hình YOLO nhận diện nguyên liệu.</td><td>A6 worker</td></tr>
+  <tr><td><b>scheduler</b></td><td>Mỗi phút: dọn token hết hạn, gửi email chờ, cứu scan bị kẹt, xoá ảnh &gt; 30 ngày.</td><td>A6 cron</td></tr>
+  <tr><td><b>migrate</b></td><td>Chạy <code>tastoria db upgrade</code> (Alembic) rồi tắt.</td><td>A4 migration</td></tr>
+</table>
+<div class="box say"><b class="t">Nói với giảng viên</b>“Backend gồm 7 container chạy bằng Docker Compose trên một máy chủ lab. nginx là cổng vào duy nhất, api viết bằng FastAPI xử lý nghiệp vụ, dữ liệu nằm trong PostgreSQL. Việc chậm là nhận diện ảnh được đẩy qua hàng đợi Valkey cho một worker riêng. Một scheduler chạy các việc dọn dẹp mỗi phút.”</div>
+</div>
+
+<!-- B2 -->
+<div class="lesson">
+<h2>B2. Cấu trúc thư mục và cách đọc code</h2>
+<pre>backend/
+  pyproject.toml              <span class="c">← danh sách thư viện và phiên bản (ghim chính xác)</span>
+  src/tastoria/
+    app.py                    <span class="c">← "lắp ráp": tạo ứng dụng, gắn mọi module vào. Đọc file này đầu tiên.</span>
+    core/                     <span class="c">← hạ tầng dùng chung cho mọi module</span>
+      config.py               <span class="c">  cấu hình (đọc biến môi trường TASTORIA_...)</span>
+      db.py                   <span class="c">  kết nối database + Unit of Work (transaction mỗi request)</span>
+      auth.py                 <span class="c">  lấy "người dùng hiện tại" từ token</span>
+      errors.py               <span class="c">  định dạng lỗi chuẩn</span>
+      idempotency.py          <span class="c">  chống làm 2 lần khi gửi lại</span>
+      middleware.py, logging.py, ratelimit.py, health.py ...
+    modules/                  <span class="c">← 16 thư mục nghiệp vụ: identity, pantry, meal, scan, cooking ...</span>
+    jobs/                     <span class="c">← việc định kỳ cho scheduler (sweep.py ...)</span>
+    migrations/               <span class="c">← Alembic: các phiên bản cấu trúc database</span>
+    cli/                      <span class="c">← lệnh dòng lệnh "tastoria" (db upgrade, catalog import, worker ...)</span>
+  tests/                      <span class="c">← unit/ và integration/</span></pre>
+<h3>Mỗi module có cùng 4 file chính</h3>
+<table>
+  <tr><th style="width:18%">File</th><th>Vai trò</th><th style="width:32%">Ví dụ đời thường</th></tr>
+  <tr><td><code>router.py</code></td><td>Khai báo endpoint (đường dẫn + method). Nhận request, gọi service, trả kết quả. Không chứa logic.</td><td>Bồi bàn: nhận order, đưa vào bếp.</td></tr>
+  <tr><td><code>service.py</code></td><td>Logic nghiệp vụ. Là <b>giao diện công khai</b>: module khác chỉ được gọi file này.</td><td>Đầu bếp: nấu thật.</td></tr>
+  <tr><td><code>models.py</code></td><td>Mô tả bảng database bằng class Python (ORM).</td><td>Sơ đồ kệ kho.</td></tr>
+  <tr><td><code>schemas.py</code></td><td>Hình dạng JSON vào/ra (Pydantic). Tự kiểm tra kiểu dữ liệu.</td><td>Mẫu phiếu order in sẵn.</td></tr>
+</table>
+<p>Module phức tạp có thêm file riêng: <code>meal/composer.py</code> (thuật toán ghép mâm), <code>meal/ranker.py</code> (chấm điểm khẩu vị), <code>meal/schedule.py</code> (lịch nấu), <code>pantry/urgency.py</code> (độ tươi), <code>scan/worker.py</code> (việc chạy AI), <code>profile/crypto.py</code> (mã hoá)…</p>
+<h3>Mẹo đọc code cho người mới</h3>
+<ol>
+  <li>Bắt đầu từ <code>router.py</code> của module bạn quan tâm: đọc tên hàm và đường dẫn.</li>
+  <li>Thấy <code>service.xxx(...)</code> → mở <code>service.py</code>, tìm <code>def xxx</code>.</li>
+  <li>Đọc phần chú thích <code>"""..."""</code> ở đầu mỗi file: tác giả đã tóm tắt file đó làm gì.</li>
+  <li>Gặp mã như <code>BR-ALG-01</code>, <code>UC13</code>, <code>FR-20-04</code>: đó là mã <b>quy tắc nghiệp vụ</b> (Business Rule), <b>use case</b>, <b>yêu cầu chức năng</b> trong tài liệu thiết kế — cho biết đoạn code thực hiện yêu cầu nào.</li>
+  <li>Gặp <code>ADR 000x</code>: mở <code>docs/adr/</code> để đọc <b>lý do</b> của quyết định đó.</li>
+</ol>
+<div class="box sum"><b class="t">Tóm tắt B2</b>
+• <code>app.py</code> lắp ráp; <code>core/</code> hạ tầng chung; <code>modules/</code> nghiệp vụ.<br>
+• Mỗi module: router (cửa) → service (logic) → models (bảng) + schemas (JSON).<br>
+• Mã BR/UC/FR trỏ về tài liệu yêu cầu; ADR giải thích lý do thiết kế.</div>
+</div>
+
+<!-- B3 -->
+<div class="lesson">
+<h2>B3. Lần theo một request từ đầu đến cuối</h2>
+<p>Ta theo đúng request ở bài A2: <b>thêm 500 g thịt ba chỉ</b> — <code>POST /api/v1/pantry/lots</code>.</p>
+<svg width="660" height="120" viewBox="0 0 660 120" font-family="Segoe UI" font-size="11">
+  <defs><marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#6b3a1f"/></marker></defs>
+  <rect x="0" y="25" width="80" height="50" rx="8" fill="#e8f1fb" stroke="#4a78a8"/><text x="40" y="54" text-anchor="middle">① nginx</text>
+  <rect x="95" y="25" width="100" height="50" rx="8" fill="#fff6e8" stroke="#e9a23b"/><text x="145" y="47" text-anchor="middle">② Middleware</text><text x="145" y="62" text-anchor="middle" font-size="9">request_id, log</text>
+  <rect x="210" y="25" width="85" height="50" rx="8" fill="#fff6e8" stroke="#e9a23b"/><text x="252" y="47" text-anchor="middle">③ Router</text><text x="252" y="62" text-anchor="middle" font-size="9">tìm hàm</text>
+  <rect x="310" y="25" width="105" height="50" rx="8" fill="#fff6e8" stroke="#e9a23b"/><text x="362" y="47" text-anchor="middle">④ Dependency</text><text x="362" y="62" text-anchor="middle" font-size="9">user, JSON, UoW</text>
+  <rect x="430" y="25" width="95" height="50" rx="8" fill="#fbe3d8" stroke="#b5482a"/><text x="477" y="47" text-anchor="middle">⑤ Service</text><text x="477" y="62" text-anchor="middle" font-size="9">create_lot</text>
+  <rect x="540" y="25" width="115" height="50" rx="8" fill="#e6f2ea" stroke="#3f8f5a"/><text x="597" y="47" text-anchor="middle">⑥ COMMIT</text><text x="597" y="62" text-anchor="middle" font-size="9">⑦ trả 201</text>
+  <line x1="80" y1="50" x2="93" y2="50" stroke="#6b3a1f" marker-end="url(#b)"/><line x1="195" y1="50" x2="208" y2="50" stroke="#6b3a1f" marker-end="url(#b)"/><line x1="295" y1="50" x2="308" y2="50" stroke="#6b3a1f" marker-end="url(#b)"/><line x1="415" y1="50" x2="428" y2="50" stroke="#6b3a1f" marker-end="url(#b)"/><line x1="525" y1="50" x2="538" y2="50" stroke="#6b3a1f" marker-end="url(#b)"/>
+  <path d="M597,75 Q597,110 330,110 Q40,110 40,78" fill="none" stroke="#3f8f5a" stroke-dasharray="4" marker-end="url(#b)"/>
+</svg>
+<h3>① nginx</h3><p>Nhận request từ Cloudflare, chuyển nguyên vẹn sang container api.</p>
+<h3>② Middleware (<code>core/middleware.py</code>)</h3>
+<p>“Middleware” là đoạn code mà <b>mọi</b> request đều đi qua, trước và sau khi xử lý. Nó: gắn một mã <code>X-Request-ID</code> duy nhất (mọi dòng log của request này mang mã đó → dễ dò lỗi); kiểm tra header <code>X-App-Version</code> — app cũ hơn mức tối thiểu bị trả <b>412 app_too_old</b>, bắt người dùng cập nhật; đo thời gian xử lý cho trang thống kê <code>/metrics</code>.</p>
+<h3>③ Router — code thật <code>modules/pantry/router.py</code></h3>
+<div class="box ex"><pre>router = APIRouter(prefix="/pantry", tags=["pantry"])       <span class="c"># mọi đường dẫn trong file bắt đầu bằng /pantry</span>
+
+@router.post("/lots", operation_id="pantry_create_lot", status_code=201)   <span class="c"># POST /pantry/lots, thành công trả 201</span>
+def create_lot(body: PantryLotCreate,      <span class="c"># ④a JSON gửi lên, kiểm theo mẫu PantryLotCreate</span>
+               user: CurrentUser,          <span class="c"># ④b người dùng hiện tại, lấy từ token</span>
+               uow: Uow,                   <span class="c"># ④c "Unit of Work" = phiên làm việc với DB (1 transaction)</span>
+               response: Response) -> PantryLotOut:      <span class="c"># kết quả trả về có dạng PantryLotOut</span>
+    lot = service.create_lot(uow.session, user, body)                 <span class="c"># ⑤ gọi logic</span>
+    response.headers["Location"] = f"/api/v1/pantry/lots/{lot.id}"   <span class="c"># báo địa chỉ lô mới</span>
+    return lot</pre></div>
+<p>Router chỉ có 3 dòng thân hàm — đúng vai “bồi bàn”. Dòng <code>@router.post(...)</code> phía trên gọi là <b>decorator</b>: nó “đăng ký” hàm này cho đường dẫn đó.</p>
+<h3>④ Dependency — FastAPI tự chuẩn bị đồ trước khi gọi hàm</h3>
+<p>Chỉ nhờ khai báo kiểu của tham số, FastAPI tự làm 3 việc trước khi chạy thân hàm:</p>
+<ul>
+  <li><b>④a <code>body: PantryLotCreate</code></b> — đọc JSON, kiểm theo mẫu trong <code>schemas.py</code>:
+  <pre>class PantryLotCreate(_Req):
+    ingredient_id: uuid.UUID          <span class="c"># bắt buộc, phải đúng dạng UUID</span>
+    quantity: QuantityInput           <span class="c"># 1 trong 3 cách: gam {g_min,g_max} | số đếm {count,unit_code} | mức {qty_level: it|vua|nhieu}</span>
+    acquired_at: datetime | None = None   <span class="c"># ngày mua, không bắt buộc</span></pre>
+  Sai (vd thiếu <code>ingredient_id</code>, hay <code>g_min &gt; g_max</code>) → trả ngay <b>422</b>, thân hàm không chạy.</li>
+  <li><b>④b <code>user: CurrentUser</code></b> — đọc header <code>Authorization</code>, kiểm chữ ký JWT, hạn dùng. Sai → <b>401</b>.</li>
+  <li><b>④c <code>uow: Uow</code></b> — mở một phiên database, bắt đầu transaction (xem bên dưới).</li>
+</ul>
+<h3>⑤ Service — code thật <code>modules/pantry/service.py</code> (rút gọn)</h3>
+<div class="box ex"><pre>def create_lot(session, user, body):
+    ing = catalog.ingredients_by_ids(session, [body.ingredient_id]).get(body.ingredient_id)  <span class="c"># hỏi module catalog</span>
+    if ing is None or not ing.is_active:
+        raise ApiError(422, ProblemCode.unknown_ingredient)       <span class="c"># nguyên liệu không có → lỗi 422</span>
+    g_min, g_max = to_grams(session, ing, body.quantity)          <span class="c"># "2 quả", "vừa" → đổi ra khoảng gam</span>
+    if body.acquired_at is not None:
+        acquired, basis = ..., "purchase_date_entered"             <span class="c"># người dùng nhập ngày mua</span>
+    else:
+        acquired, basis = now, "first_seen"                        <span class="c"># không nhập → tính từ lúc thấy lần đầu</span>
+    lot = PantryLot(id=uuid.uuid4(), user_id=user.id, ingredient_id=ing.id,
+                    initial_g_min=g_min, initial_g_max=g_max, acquired_at=acquired,
+                    acquired_basis=basis, status="in_stock", ...)
+    session.add(lot)                                               <span class="c"># chuẩn bị INSERT (chưa commit!)</span>
+    return _out(session, _one(session, user.id, lot))              <span class="c"># đọc lại kèm tên, độ tươi để trả về</span></pre></div>
+<p>Chú ý: service <b>không tự commit</b>. Nó chỉ “thêm vào nháp”.</p>
+<h3>⑥ Unit of Work — code thật <code>core/db.py</code> (rút gọn)</h3>
+<div class="box ex"><pre>def get_uow(request):
+    with sm() as session:                 <span class="c"># mở phiên DB</span>
+        uow = UnitOfWork(session)
+        try:
+            yield uow                      <span class="c"># ← "tạm dừng" ở đây: router + service chạy</span>
+        except ApiError as exc:
+            session.rollback()             <span class="c"># có lỗi nghiệp vụ → huỷ nháp</span>
+            raise
+        except BaseException:
+            session.rollback()             <span class="c"># lỗi bất ngờ → huỷ nháp</span>
+            raise
+        session.commit()                   <span class="c"># mọi thứ ổn → CHỐT một lần</span>
+    uow.run_after_commit()                 <span class="c"># sau khi chốt: gửi mail, xoá tệp... (nếu có)</span></pre></div>
+<p>Từ khoá <code>yield</code> chia hàm làm hai nửa: nửa trên chạy <b>trước</b> router, nửa dưới chạy <b>sau</b> router. Đây là mẫu thiết kế <b>Unit of Work</b> (ADR 0007): <b>một request = một transaction</b>.</p>
+<div class="box warn"><b class="t">Vì sao commit trước khi trả lời là quan trọng?</b>Nếu trả “201 đã tạo” rồi mới commit, mà commit lỗi (mất kết nối DB) → app tin là đã lưu nhưng thực ra không. Tastoria khai báo dependency với <code>scope="function"</code> để commit xảy ra <b>trước</b> khi gửi response: commit lỗi → app nhận 5xx, không bao giờ nhận 201 giả.</div>
+<div class="box idea"><b class="t">after_commit: vì sao gửi email phải đợi?</b>Đăng ký tài khoản: lưu user + gửi mail chào mừng. Nếu gửi mail trước rồi commit lỗi → người dùng nhận mail của một tài khoản không tồn tại. Nên mọi việc “ra ngoài” database được đăng ký bằng <code>uow.after_commit(...)</code> và chỉ chạy khi đã commit thành công. Email còn đi qua bảng <code>email_outbox</code> (hộp thư chờ) để scheduler gửi lại nếu máy chủ mail lỗi.</div>
+<h3>⑦ Trả lời — và khi có lỗi</h3>
+<p>FastAPI biến <code>PantryLotOut</code> thành JSON, gửi về với mã 201. Nếu có lỗi, <code>core/errors.py</code> tạo JSON lỗi theo chuẩn <b>RFC 9457</b>:</p>
+<pre>HTTP 422
+{"type": "https://tastoria.ctslab.net/problems/unknown_ingredient", "title": "...", "status": 422,
+ "code": "unknown_ingredient", "request_id": "3f9c..."}</pre>
+<p>Trường <code>code</code> là mã cố định (danh sách nằm trong hợp đồng OpenAPI). App dựa vào <code>code</code> để hiện thông báo tiếng Việt phù hợp, không phải đoán từ câu chữ.</p>
+<div class="box sum"><b class="t">Tóm tắt B3</b>
+• nginx → middleware → router → dependency (kiểm JSON, token, mở transaction) → service → commit → response.<br>
+• Router mỏng, service chứa logic và không tự commit.<br>
+• Unit of Work: 1 request = 1 transaction, commit trước khi trả lời; việc ngoài DB chạy after_commit.<br>
+• Lỗi theo chuẩn RFC 9457 với <code>code</code> cố định.</div>
+<div class="box say"><b class="t">Nói với giảng viên</b>“Mỗi module có router mỏng và service chứa logic. FastAPI dùng dependency injection để kiểm tra token, validate JSON bằng Pydantic và mở một Unit of Work. Service không tự commit; dependency commit một lần trước khi gửi response, nên lỗi commit không bao giờ thành 200 giả. Việc ngoài database như gửi mail chỉ chạy sau commit.”</div>
+</div>
+
+<!-- B4 -->
+<div class="lesson">
+<h2>B4. Kiến trúc modular monolith, 17 module</h2>
+<h3>Ba kiểu kiến trúc</h3>
+<div class="box idea"><b class="t">Ví dụ đời thường: tổ chức một nhà hàng</b>
+• <b>Monolith lộn xộn</b>: một bếp, ai cũng làm mọi việc, dao thớt dùng chung lung tung. Nhỏ thì nhanh, lớn thì loạn.<br>
+• <b>Microservices</b>: mỗi món một nhà hàng riêng ở một địa chỉ riêng, liên lạc bằng điện thoại. Linh hoạt nhưng điều phối rất mệt.<br>
+• <b>Modular monolith (Tastoria)</b>: một bếp chung, nhưng chia <b>khu</b> rõ ràng (khu thịt, khu rau, khu bánh), mỗi khu có <b>cửa sổ giao nhận</b>; khu này không thò tay vào khu kia.</div>
+<table>
+  <tr><th></th><th>Monolith lộn xộn</th><th><b>Modular monolith</b></th><th>Microservices</th></tr>
+  <tr><td>Số chương trình</td><td>1</td><td>1</td><td>Nhiều</td></tr>
+  <tr><td>Ranh giới giữa phần</td><td>Không</td><td>Có, kiểm tra tự động</td><td>Có, qua mạng</td></tr>
+  <tr><td>Giao dịch nhiều phần</td><td>Dễ</td><td>Dễ (1 transaction)</td><td>Rất khó</td></tr>
+  <tr><td>Vận hành</td><td>Dễ</td><td>Dễ</td><td>Phức tạp</td></tr>
+</table>
+<h3>Luật của Tastoria (ADR 0001)</h3>
+<ol>
+  <li>Mỗi module là một thư mục; mỗi bảng thuộc đúng một module.</li>
+  <li>Module A chỉ được gọi <code>service.py</code> (và <code>schemas.py</code>) của module B — đó là “cửa sổ giao nhận”.</li>
+  <li>Chỉ được gọi B nếu B nằm trong danh sách phụ thuộc cho phép, ghi trong <code>docs/sad/model.yaml</code>.</li>
+  <li>Công cụ <b>import-linter</b> chạy trong bộ test: ai vi phạm → test đỏ → không merge được.</li>
+</ol>
+<h3>17 module</h3>
+<table>
+  <tr><th style="width:15%">Module</th><th style="width:28%">Đường dẫn</th><th>Làm gì</th></tr>
+  <tr><td>core</td><td>/healthz, /readyz, /metrics</td><td>Hạ tầng chung: cấu hình, DB, lỗi, log, idempotency, rate limit</td></tr>
+  <tr><td>identity</td><td>/auth/*</td><td>Đăng ký, đăng nhập, token, đổi/quên mật khẩu, MFA</td></tr>
+  <tr><td>privacy</td><td>/me/consents, /me/data-requests</td><td>Đồng ý theo mục đích, xuất/xoá dữ liệu, nhật ký kiểm toán</td></tr>
+  <tr><td>profile</td><td>/me/profile, /me/allergens, /me/diet, /me/energy-target, /me/settings</td><td>Hồ sơ sức khoẻ (mã hoá), dị ứng, chế độ ăn, mục tiêu calo, số bếp</td></tr>
+  <tr><td>catalog</td><td>/recipes, /ingredients</td><td>Kho kiến thức: nguyên liệu, công thức, dinh dưỡng, chất gây dị ứng</td></tr>
+  <tr><td>pantry</td><td>/pantry/lots</td><td>Kho nhà theo lô, sổ cái, độ tươi</td></tr>
+  <tr><td>scan</td><td>/scans</td><td>Gửi ảnh, AI nhận diện, sửa, xác nhận</td></tr>
+  <tr><td>mlops</td><td>(nội bộ)</td><td>Phiên bản mô hình AI đang dùng, kiểm SHA-256</td></tr>
+  <tr><td>meal</td><td>/meal-plans</td><td>Ghép mâm, đổi món, ghim món, chấp nhận mâm</td></tr>
+  <tr><td>substitute</td><td>…/substitutes, /shopping-items</td><td>Nguyên liệu thay thế, danh sách đi chợ</td></tr>
+  <tr><td>cooking</td><td>/cook-sessions</td><td>Lịch nấu, nấu xong, hoàn tác, bỏ dở</td></tr>
+  <tr><td>journal</td><td>/journal</td><td>Nhật ký theo tuần</td></tr>
+  <tr><td>meal_logs</td><td>/meal-logs</td><td>Ghi bữa ăn (cả ăn ngoài), đồng bộ thiết bị</td></tr>
+  <tr><td>meal_calorie</td><td>/meal-calorie</td><td>Ước tính calo từ ảnh đĩa ăn, mã vạch</td></tr>
+  <tr><td>events</td><td>/events</td><td>Ghi tương tác (thích, nấu, đổi món) khi được đồng ý</td></tr>
+  <tr><td>survey</td><td>/survey/*</td><td>Khảo sát khẩu vị ẩn danh</td></tr>
+  <tr><td>admin</td><td>/admin/*</td><td>Quản trị, nhập dữ liệu, xử lý yêu cầu dữ liệu</td></tr>
+</table>
+<h3>Đảo ngược phụ thuộc (dependency inversion) — chi tiết “ăn điểm”</h3>
+<p>Vấn đề: module <b>meal</b> cần biết “người dùng có đang nấu dở không?” — thông tin của <b>cooking</b>. Nhưng cooking đã phụ thuộc meal (cần đọc mâm). Nếu meal cũng import cooking → <b>vòng tròn phụ thuộc</b>, cấm.</p>
+<p>Giải pháp trong <code>app.py</code>: meal chỉ khai báo “tôi cần một hàm <code>has_live_cook_session</code>”, còn <code>app.py</code> (nơi duy nhất biết mọi module) lấy hàm từ cooking và <b>đưa vào</b> cho meal:</p>
+<pre>app.state.meal = MealDeps(has_live_cook_session=has_live_cook_session, ...)   <span class="c"># app.py trao hàm của cooking cho meal</span></pre>
+<p>Tương tự: <b>privacy</b> cần xuất/xoá dữ liệu của mọi module, nhưng không import module nào. Mỗi module tự viết một “handler” (<code>PantrySubjectData</code>, <code>MealSubjectData</code>…), <code>app.py</code> đưa danh sách handler cho privacy. Giống ổ cắm điện: privacy chỉ biết “cắm vào”, không cần biết thiết bị là gì.</p>
+<div class="box sum"><b class="t">Tóm tắt B4</b>
+• Một chương trình, một database, chia 17 module có ranh giới.<br>
+• Chỉ gọi nhau qua <code>service.py</code>, theo danh sách phụ thuộc trong <code>model.yaml</code>, import-linter kiểm tra.<br>
+• Khi cần đi ngược chiều: <code>app.py</code> trao hàm/handler vào (dependency inversion).</div>
+<div class="box say"><b class="t">Nói với giảng viên</b>“Em chọn modular monolith vì nhóm nhỏ, một máy chủ, và nhiều thao tác phải nguyên tử qua nhiều module — như nấu xong phải trừ kho, đổi trạng thái mâm và ghi tương tác cùng một transaction. Ranh giới module được kiểm tra bằng import-linter trong CI; khi cần phụ thuộc ngược chiều em dùng dependency inversion qua app.py.”</div>
+</div>
+
+<!-- B5 -->
+<div class="lesson">
+<h2>B5. Cơ sở dữ liệu của Tastoria</h2>
+<p>68 bảng, định nghĩa trong <code>db/schema.sql</code>. Không cần nhớ hết — nhớ theo <b>nhóm</b>:</p>
+<table>
+  <tr><th style="width:20%">Nhóm</th><th>Bảng chính</th><th style="width:30%">Ghi chú</th></tr>
+  <tr><td>Tài khoản</td><td>users, refresh_tokens, password_resets, email_outbox, email_verification_tokens</td><td>Mật khẩu & token chỉ lưu dạng băm</td></tr>
+  <tr><td>Quyền riêng tư</td><td>consent_purposes, policy_versions, consent_events, dsr_requests, audit_log</td><td>consent_events chỉ ghi thêm</td></tr>
+  <tr><td>Kho kiến thức</td><td>ingredients, recipes, recipe_ingredients, recipe_steps, food_nutrients, allergen_groups, diets…</td><td>Nạp từ <code>data/kb</code> bằng lệnh import</td></tr>
+  <tr><td>Hồ sơ</td><td>profiles, user_allergens, user_settings, user_favorite_recipes</td><td>Cột <code>*_enc</code> mã hoá</td></tr>
+  <tr><td>Kho nhà</td><td>pantry_lots, pantry_transactions</td><td>Sổ cái</td></tr>
+  <tr><td>Quét / AI</td><td>scans, scan_images, scan_items, detections, model_versions, model_deployments</td><td></td></tr>
+  <tr><td>Mâm, nấu</td><td>meal_plans, meal_plan_items, meal_plan_pins, cook_sessions, cook_schedule_entries</td><td></td></tr>
+  <tr><td>Thay thế, đi chợ</td><td>substitution_pairs, ingredient_embeddings, shopping_items</td><td>embeddings dùng pgvector</td></tr>
+  <tr><td>Nhật ký, khảo sát</td><td>meal_logs, meal_log_items, interactions, survey_*</td><td></td></tr>
+  <tr><td>Hạ tầng</td><td>idempotency_keys, app_params</td><td></td></tr>
+</table>
+<h3>Ý tưởng 1: Sổ cái chỉ ghi thêm (append-only ledger)</h3>
+<div class="box idea"><b class="t">Ví dụ đời thường: sổ tiết kiệm</b>Sổ tiết kiệm không tẩy số dư rồi ghi số mới. Mỗi lần gửi/rút là <b>một dòng mới</b>. Số dư = tổng các dòng. Nhờ vậy luôn biết tiền đi đâu, và sửa sai bằng cách ghi thêm một dòng ngược lại.</div>
+<p>Kho Tastoria y như vậy. Bảng <code>pantry_lots</code> giữ số lượng <b>ban đầu</b>; mọi thay đổi là một dòng trong <code>pantry_transactions</code> với lý do (<code>reason</code>): <code>scan_add</code>, <code>cook_deduct</code> (nấu trừ), <code>manual_edit</code> (sửa tay), <code>discard</code> (bỏ đi), <code>undo</code> (hoàn tác).</p>
+<div class="box ex"><b class="t">Ví dụ: lô thịt ba chỉ</b>
+<table>
+<tr><th>Dòng</th><th>delta_g_min</th><th>delta_g_max</th><th>reason</th><th>reverses_id</th></tr>
+<tr><td>(ban đầu trong pantry_lots)</td><td>450</td><td>550</td><td>—</td><td></td></tr>
+<tr><td>tx #101</td><td>−300</td><td>−300</td><td>cook_deduct</td><td></td></tr>
+<tr><td>tx #102</td><td>+300</td><td>+300</td><td>undo</td><td>101</td></tr>
+<tr><td>tx #103</td><td>−300</td><td>−300</td><td>cook_deduct</td><td></td></tr>
+</table>
+Số còn lại = 450 − 300 + 300 − 300 = <b>[150, 250] g</b>. View <code>v_pantry_lot_balance</code> tính đúng phép cộng này (và không cho xuống dưới 0). Ràng buộc <code>UNIQUE (reverses_id)</code> đảm bảo một lần trừ chỉ được hoàn tác <b>một lần</b>.</div>
+<h3>Ý tưởng 2: Số lượng là một khoảng [g_min, g_max]</h3>
+<p>Người dùng nói “2 quả cà chua” hay “một ít hành” chứ không cân. Backend đổi ra <b>khoảng</b>: “2 quả cà chua” → có thể [180, 260] g. Mọi phép tính giữ cả hai đầu để luôn biết “chắc chắn có ít nhất bao nhiêu” và “có thể nhiều nhất bao nhiêu”.</p>
+<h3>Ý tưởng 3: Để database tự bảo vệ dữ liệu</h3>
+<p>Nhiều luật được viết thẳng vào database bằng CHECK, để kể cả code có lỗi cũng không ghi được dữ liệu sai. Ví dụ thật trong <code>pantry_lots</code>:</p>
+<pre>CHECK (initial_g_min &gt;= 0)
+CHECK (initial_g_min &lt;= initial_g_max)
+CHECK (p_tuoi BETWEEN 0 AND 1 AND ...)                            <span class="c">-- xác suất độ tươi trong [0,1]</span>
+CHECK (abs(p_tuoi + p_dung_som + p_dung_ngay + p_kiem_tra - 1) &lt;= 0.01)   <span class="c">-- 4 xác suất cộng lại = 1</span></pre>
+<h3>Ý tưởng 4: Trạng thái là danh sách cố định (enum)</h3>
+<p>Ví dụ <code>scan_status_t</code> chỉ nhận: queued, processing, done, failed, expired, confirmed, discarded. <code>meal_plan_status_t</code>: proposed, accepted, cooked, abandoned, expired. Ghi giá trị khác → database từ chối.</p>
+<div class="box sum"><b class="t">Tóm tắt B5</b>
+• 68 bảng, nhớ theo nhóm; mỗi bảng thuộc một module.<br>
+• Kho là sổ cái chỉ ghi thêm; số dư tính bằng view; hoàn tác = ghi dòng ngược.<br>
+• Số lượng là khoảng [g_min, g_max]. Database tự kiểm tra bằng CHECK, UNIQUE, enum, khoá ngoại.</div>
+<div class="box say"><b class="t">Nói với giảng viên</b>“Kho dùng mô hình sổ cái chỉ ghi thêm: mỗi biến động là một dòng pantry_transactions, số dư tính bằng view. Nhờ vậy có lịch sử đầy đủ, và hoàn tác ‘nấu xong’ chỉ là ghi bút toán ngược, có ràng buộc UNIQUE để không hoàn tác hai lần.”</div>
+</div>
+
+<!-- B6 -->
+<div class="lesson">
+<h2>B6. Đăng nhập và token chi tiết (module identity)</h2>
+<h3>Đăng ký</h3>
+<p><code>POST /auth/register</code>: kiểm email hợp lệ và chưa tồn tại, mật khẩu dài 10–128 ký tự, băm bằng argon2, lưu vào <code>users</code>. Email xác thực được ghi vào <code>email_outbox</code> và gửi sau commit.</p>
+<h3>Đăng nhập — từng bước</h3>
+<ol>
+  <li>App gửi <code>POST /auth/login</code> với email + mật khẩu.</li>
+  <li>Hỏi Valkey: cặp (email, IP) này đang bị khoá không? Sai <b>5 lần</b> → khoá <b>15 phút</b>: trả <b>429</b> <code>login_locked</code> kèm header <code>Retry-After</code> (số giây phải chờ).</li>
+  <li>Tìm user theo email, băm mật khẩu nhập vào, so với <code>password_hash</code>.</li>
+  <li>Sai → tăng bộ đếm trong Valkey. Đúng → xoá bộ đếm.</li>
+  <li>Nếu bật MFA: yêu cầu thêm mã 6 số từ app Authenticator (TOTP).</li>
+  <li>Tạo <b>access token</b> và <b>refresh token</b>, trả về app.</li>
+</ol>
+<div class="box warn"><b class="t">Valkey sập thì sao?</b>Không đếm được lần sai → không chống dò được. Tastoria chọn <b>“đóng an toàn”</b> (fail closed): đăng nhập trả <b>503</b> cho tới khi Valkey chạy lại. Thà tạm không cho đăng nhập còn hơn cho kẻ gian thử vô hạn. Đây là quyết định có chủ đích, ghi trong README.</div>
+<h3>Hai loại token (ADR 0004)</h3>
+<table>
+  <tr><th></th><th>Access token</th><th>Refresh token</th></tr>
+  <tr><td>Dạng</td><td>JWT có chữ ký (HS256)</td><td>Chuỗi ngẫu nhiên “mờ” (opaque) — không chứa thông tin gì</td></tr>
+  <tr><td>Thời hạn</td><td><b>15 phút</b></td><td><b>30 ngày</b></td></tr>
+  <tr><td>Lưu ở server?</td><td>Không lưu</td><td>Có — lưu <b>bản băm</b> trong <code>refresh_tokens</code></td></tr>
+  <tr><td>Gửi khi nào</td><td>Mọi request</td><td>Chỉ khi gọi <code>/auth/refresh</code></td></tr>
+  <tr><td>Kiểm tra</td><td>Kiểm chữ ký + hạn, rồi đọc dòng <code>users</code> (tra theo khoá chính, rất nhanh) để so <code>token_version</code> và trạng thái tài khoản</td><td>Tra bảng <code>refresh_tokens</code> theo bản băm</td></tr>
+</table>
+<p>Nội dung (claims) trong access token của Tastoria: <code>sub</code> (id người dùng), <code>role</code> (user/admin), <code>tv</code> (token version), <code>mfa</code>, <code>exp</code> (hết hạn), <code>iss</code>/<code>aud</code> (ai phát hành, cho ai dùng). Header có <code>kid</code> — mã của khoá ký, để có thể <b>đổi khoá</b> mà token cũ vẫn kiểm được trong thời gian chuyển tiếp.</p>
+<h3>Vì sao cần hai loại? — trả lời từng bước</h3>
+<ul>
+  <li>Nếu chỉ có một token dài hạn gửi kèm mọi request: token đó đi qua mạng hàng nghìn lần, lộ thì kẻ gian dùng được rất lâu.</li>
+  <li>Kết hợp: access token ngắn (lộ thì hại tối đa 15 phút) đi trong mọi request; refresh token dài hạn hiếm khi được gửi (chỉ lúc làm mới), lưu băm trong DB nên <b>thu hồi được</b> và có thể phát hiện bị trộm.</li>
+</ul>
+<div class="box warn"><b class="t">Lưu ý: Tastoria chặt hơn JWT “thuần”</b>JWT thuần chỉ kiểm chữ ký, không tra DB, nên không thu hồi được trước khi hết hạn. Tastoria (<code>BearerAuthenticator</code> trong <code>identity/service.py</code>) sau khi kiểm chữ ký còn đọc dòng <code>users</code>: nếu <code>tv</code> trong token khác <code>token_version</code> hiện tại hoặc tài khoản không còn <code>active</code> → <b>401 token_revoked</b>. Nhờ vậy đổi mật khẩu / đăng xuất mọi nơi / khoá tài khoản có hiệu lực <b>ngay lập tức</b>, không phải đợi 15 phút.</div>
+<h3>Xoay vòng và phát hiện dùng lại</h3>
+<div class="box ex"><b class="t">Kịch bản</b>
+1. App giữ refresh token <b>R1</b>. Hết 15 phút, gọi <code>/auth/refresh</code> với R1 → server huỷ R1, cấp <b>R2</b> + access mới.<br>
+2. Giả sử kẻ gian đã trộm được R1 từ trước, giờ dùng R1.<br>
+3. Server thấy R1 <b>đã bị dùng rồi</b> → chắc chắn có người thứ hai đang giữ token → <b>huỷ cả chuỗi phiên</b> (mọi token cùng “họ” <code>family_id</code>, R2 cũng chết), trả 401 <code>refresh_reused</code>. Cả kẻ gian và người thật đều phải đăng nhập lại; người thật đăng nhập được, kẻ gian thì không (không có mật khẩu).<br>
+<i>Ngoại lệ nhỏ:</i> nếu R1 bị gửi lại trong vòng <b>10 giây</b> sau khi xoay (thường do app gửi trùng vì mạng chập chờn), server chỉ trả <b>409</b> “thử lại”, không huỷ phiên — tránh đăng xuất oan người dùng thật.</div>
+<h3>Đăng xuất mọi thiết bị: <code>tv</code></h3>
+<p>Bảng <code>users</code> có cột <code>token_version</code>. Mỗi access token mang <code>tv</code> lúc tạo. “Đăng xuất mọi thiết bị” hoặc đổi mật khẩu → tăng <code>token_version</code> + huỷ mọi refresh token → access token cũ có <code>tv</code> nhỏ hơn bị từ chối.</p>
+<div class="box sum"><b class="t">Tóm tắt B6</b>
+• Mật khẩu băm argon2; sai 5 lần theo (email, IP) khoá 15 phút; Valkey sập → 503 (fail closed).<br>
+• Access JWT 15 phút (nhanh) + refresh opaque 30 ngày (thu hồi được, lưu băm).<br>
+• Refresh xoay vòng; dùng lại token cũ → huỷ cả phiên. token_version để đăng xuất mọi nơi. Có MFA TOTP.</div>
+<div class="box say"><b class="t">Nói với giảng viên</b>“Xác thực dùng access JWT 15 phút cộng refresh token opaque 30 ngày lưu dạng băm, xoay vòng mỗi lần dùng; nếu một refresh token đã xoay bị dùng lại thì em coi là bị đánh cắp và huỷ cả chuỗi. Mật khẩu băm argon2, khoá sau 5 lần sai theo email và IP, và nếu Valkey không sẵn sàng thì đăng nhập fail closed với 503.”</div>
+</div>
+
+<!-- B7 -->
+<div class="lesson">
+<h2>B7. Hồ sơ, năng lượng và mã hoá sức khoẻ (module profile)</h2>
+<h3>Mục tiêu calo được tính thế nào (<code>profile/energy.py</code>)</h3>
+<p>Ba bước, dùng công thức FAO/WHO/UNU 1985:</p>
+<ol>
+  <li><b>BMR</b> — năng lượng cơ thể tiêu hao khi nghỉ, tính theo cân nặng W (kg), giới tính, nhóm tuổi:
+  <table><tr><th>Tuổi</th><th>Nam</th><th>Nữ</th></tr>
+  <tr><td>18–29</td><td>15.3 W + 679</td><td>14.7 W + 496</td></tr>
+  <tr><td>30–59</td><td>11.6 W + 879</td><td>8.7 W + 829</td></tr>
+  <tr><td>≥ 60</td><td>13.5 W + 487</td><td>10.5 W + 596</td></tr></table></li>
+  <li><b>TEE</b> (tổng năng lượng ngày) = BMR × <b>PAL</b> (mức vận động: nhẹ 1.50, vừa 1.75, nặng 2.00).</li>
+  <li>Mục tiêu <b>giảm cân</b>: E = TEE − 500, nhưng không thấp hơn 1200 kcal (nữ) / 1500 kcal (nam). Rồi <b>E bữa</b> = E × 0.35 (trưa) hoặc × 0.30 (tối).</li>
+</ol>
+<div class="box ex"><b class="t">Tự tính: chị Lan, nữ, 25 tuổi, 55 kg, vận động vừa</b>
+BMR = 14.7 × 55 + 496 = 808.5 + 496 = <b>1304.5 kcal</b><br>
+TEE = 1304.5 × 1.75 = 2282.9 → <b>2283 kcal/ngày</b><br>
+Giữ cân → bữa trưa = 2283 × 0.35 ≈ <b>799 kcal</b><br>
+Nếu muốn giảm cân: E = 2283 − 500 = 1783 (≥ 1200 nên hợp lệ) → bữa trưa ≈ <b>624 kcal</b>.</div>
+<p>Code dùng số thập phân chính xác (<code>Decimal</code>) và làm tròn “nửa lên”, để kết quả giống hệt tính tay. Người dùng mục tiêu “chuyên gia” có thể tự nhập mục tiêu qua <code>PUT /me/energy-target</code>.</p>
+<h3>Mã hoá sức khoẻ (<code>profile/crypto.py</code>, ADR 0005)</h3>
+<p>Cân nặng, chiều cao… được lưu trong các cột kết thúc bằng <code>_enc</code> dưới dạng bản mã AES-256-GCM. Cấu tạo một bản mã:</p>
+<pre>[1 byte phiên bản = 0x01] [12 byte nonce ngẫu nhiên] [bản mã + tem chống giả 16 byte]</pre>
+<ul>
+  <li><b>Nonce</b> ngẫu nhiên mỗi lần: mã hoá cùng số “55” hai lần ra hai bản mã khác nhau → không đoán được ai cùng cân nặng.</li>
+  <li><b>Associated data</b> = <code>"tastoria:profiles:" + user_id + ":" + tên_cột</code>. Bản mã bị “dính” vào đúng người và đúng cột: chép bản mã cân nặng của Lan sang hồ sơ Minh → giải mã <b>thất bại</b>.</li>
+  <li><b>Nhiều khoá</b> có mã (<code>key_id</code>): khoá mới dùng để ghi, khoá cũ vẫn đọc được → đổi khoá dần dần.</li>
+  <li>Khoá được sao lưu <b>riêng</b> khỏi bản sao lưu database: kẻ trộm bản sao lưu DB không có khoá.</li>
+</ul>
+<div class="box warn"><b class="t">Lưu ý</b>Mất khoá = mất vĩnh viễn số liệu sức khoẻ (<code>GET /me/profile</code> → 500 <code>decryption_failed</code>). README ghi rõ phải sao lưu khoá riêng.</div>
+<p>Các phần khác của profile: <b>dị ứng</b> (<code>PUT /me/allergens</code>), <b>chế độ ăn</b> (<code>PUT /me/diet</code>: chay…), <b>cài đặt</b> (<code>PUT /me/settings</code>: số bếp nấu, thời gian…), <b>món yêu thích</b> (<code>PUT /me/favorites</code>) dùng cho chấm điểm khẩu vị.</p>
+<div class="box sum"><b class="t">Tóm tắt B7</b>
+• BMR (FAO/WHO) × PAL = TEE; giảm cân −500 có sàn; trưa 35%, tối 30%.<br>
+• Sức khoẻ mã hoá AES-256-GCM theo cột; associated data buộc bản mã vào user + cột; hỗ trợ đổi khoá.</div>
+</div>
+
+<!-- B8 -->
+<div class="lesson">
+<h2>B8. Kho nguyên liệu và độ tươi (module pantry)</h2>
+<h3>Lô (lot)</h3>
+<p>Mỗi lần mua hoặc quét một nguyên liệu tạo ra một <b>lô</b>. Hai bó rau muống mua hai ngày khác nhau = hai lô, vì độ tươi khác nhau.</p>
+<h3>Độ khẩn cấp u (<code>pantry/urgency.py</code>)</h3>
+<p>Mỗi nguyên liệu có <b>hạn dùng điển hình</b> L ngày (trong catalog). Độ khẩn cấp theo thời gian:</p>
+<pre>u_time = d / L       d = số ngày đã để (có lẻ), L = hạn dùng điển hình</pre>
+<table><tr><th>u</th><th>Nhãn hiển thị</th></tr>
+<tr><td>&lt; 0.5</td><td>tươi</td></tr><tr><td>0.5 – 0.8</td><td>dùng sớm</td></tr><tr><td>0.8 – 1.0</td><td>dùng ngay</td></tr><tr><td>&gt; 1.0</td><td>kiểm tra trước khi dùng</td></tr>
+<tr><td>không có L, không có ảnh</td><td>chưa rõ</td></tr></table>
+<div class="box ex"><b class="t">Tự tính (số minh hoạ)</b>Rau muống giả sử L = 3 ngày, mua cách đây 2 ngày → u = 2/3 = 0.67 → <b>dùng sớm</b>.<br>
+Thịt ba chỉ giả sử L = 2 ngày (ngăn mát), mua cách đây 2.2 ngày → u = 1.1 → <b>kiểm tra trước khi dùng</b>.</div>
+<p>Nếu AI có nhìn ảnh và cho xác suất 4 mức tươi, backend tính thêm <code>u_img = Σ P(mức) × hệ số</code> (hệ số 0.25 / 0.65 / 0.9 / 1.2) và lấy <b>giá trị lớn hơn</b> giữa u_time và u_img (thận trọng). Lô “kiểm tra” không được dùng để ghép mâm cho tới khi người dùng xác nhận “vẫn dùng được”.</p>
+<div class="box idea"><b class="t">Vì sao u không lưu vào database?</b>Vì u thay đổi theo từng giờ. Lưu lại thì phải cập nhật liên tục và dễ sai. Tính lúc đọc thì luôn đúng.</div>
+<h3>Trừ kho khi có nhiều lô (khó nhất — đọc chậm)</h3>
+<p>Nấu cần 300 g thịt. Có 2 lô, lấy <b>lô khẩn cấp nhất trước</b>:</p>
+<div class="box ex"><b class="t">Ví dụ</b>
+Lô 1 (khẩn hơn): [200, 250] g · Lô 2: [400, 500] g · Cần: 300 g<br><br>
+<b>Lô 1</b>: dù thật sự là 200 hay 250 g, đều nhỏ hơn 300 → dùng hết. Còn <b>[0, 0]</b> → used_up.<br>
+<b>Lô 2</b>: phải bù phần lô 1 thiếu:<br>
+&nbsp;&nbsp;• Nếu lô 1 thật ra chỉ có 200 g → lấy từ lô 2: 300 − 200 = 100 g → lô 2 còn 400 − 100 = <b>300</b> (trường hợp ít nhất)<br>
+&nbsp;&nbsp;• Nếu lô 1 thật ra có 250 g → lấy từ lô 2: 300 − 250 = 50 g → lô 2 còn 500 − 50 = <b>450</b> (trường hợp nhiều nhất)<br>
+→ Lô 2 còn <b>[300, 450] g</b>.</div>
+<p>Đó chính là công thức trong đầu file <code>pantry/service.py</code>, viết tổng quát cho n lô. Hiểu ví dụ này là đủ để giải thích.</p>
+<div class="box sum"><b class="t">Tóm tắt B8</b>
+• Mỗi lần mua/quét = 1 lô. Độ khẩn u = ngày đã để / hạn dùng (kết hợp ảnh nếu có), tính lúc đọc.<br>
+• Nhãn: tươi / dùng sớm / dùng ngay / kiểm tra / chưa rõ.<br>
+• Trừ kho lô khẩn nhất trước, tính trên cả hai đầu khoảng → giảm lãng phí, không bao giờ “tưởng còn”.</div>
+</div>
+
+<!-- B9 -->
+<div class="lesson">
+<h2>B9. Quét ảnh bằng AI (module scan + worker)</h2>
+<h3>Máy trạng thái của một lần quét</h3>
+<svg width="640" height="150" viewBox="0 0 640 150" font-family="Segoe UI" font-size="11">
+  <defs><marker id="s" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#6b3a1f"/></marker></defs>
+  <rect x="0" y="40" width="90" height="36" rx="18" fill="#f0e8f7" stroke="#7b55a0"/><text x="45" y="62" text-anchor="middle">queued</text>
+  <rect x="130" y="40" width="100" height="36" rx="18" fill="#fdecea" stroke="#c0392b"/><text x="180" y="62" text-anchor="middle">processing</text>
+  <rect x="270" y="40" width="80" height="36" rx="18" fill="#fff6e8" stroke="#e9a23b"/><text x="310" y="62" text-anchor="middle">done</text>
+  <rect x="400" y="10" width="110" height="36" rx="18" fill="#e6f2ea" stroke="#3f8f5a"/><text x="455" y="32" text-anchor="middle">confirmed ✓</text>
+  <rect x="400" y="70" width="110" height="36" rx="18" fill="#f3f3f3" stroke="#888"/><text x="455" y="92" text-anchor="middle">discarded</text>
+  <rect x="130" y="110" width="100" height="32" rx="16" fill="#f3f3f3" stroke="#888"/><text x="180" y="130" text-anchor="middle">failed / expired</text>
+  <line x1="90" y1="58" x2="128" y2="58" stroke="#6b3a1f" marker-end="url(#s)"/><line x1="230" y1="58" x2="268" y2="58" stroke="#6b3a1f" marker-end="url(#s)"/>
+  <line x1="350" y1="52" x2="398" y2="32" stroke="#6b3a1f" marker-end="url(#s)"/><line x1="350" y1="64" x2="398" y2="86" stroke="#6b3a1f" marker-end="url(#s)"/>
+  <line x1="180" y1="76" x2="180" y2="108" stroke="#888" stroke-dasharray="3" marker-end="url(#s)"/>
+  <text x="560" y="34" font-size="10" fill="#3f8f5a">→ ghi vào kho</text>
+</svg>
+<p>Trạng thái lưu trong <code>scans.status</code>. Mỗi bước chuyển trạng thái có luật rõ ràng — đây là <b>máy trạng thái</b> (state machine), một khái niệm hay được hỏi.</p>
+<h3>Từng bước</h3>
+<ol>
+  <li><b>App gửi ảnh</b> <code>POST /scans</code>. api kiểm tra ảnh, <b>làm sạch</b> (xoá metadata như vị trí GPS, chặn “ảnh bom” — ảnh nén nhỏ nhưng giải nén ra khổng lồ để làm sập máy), lưu vào ổ đĩa tại <code>tmp/scans/&lt;user&gt;/&lt;scan&gt;/1.jpg</code>. Tạo dòng <code>scans</code> trạng thái <b>queued</b>.</li>
+  <li><b>Xếp hàng</b>: đẩy việc vào hàng đợi <code>scan</code> trong Valkey (sau commit). Trả lời app ngay.</li>
+  <li><b>App chờ kết quả</b> bằng <b>long-poll</b>: app hỏi “xong chưa?”, server “giữ máy” tới khi có kết quả hoặc hết vài chục giây, rồi app hỏi lại. Tiết kiệm hơn hỏi mỗi giây.</li>
+  <li><b>Worker nhận việc</b> (<code>scan/worker.py</code>): <code>UPDATE scans SET status='processing' ... WHERE status='queued'</code>. Nếu không cập nhật được dòng nào (scan đã bị huỷ/hết hạn) → bỏ qua. Đây là cách “nhận việc” an toàn.</li>
+  <li><b>Chạy AI</b>: mô hình <b>YOLO</b> (đã xuất sang định dạng <b>ONNX</b>, chạy bằng onnxruntime trên CPU) tìm nguyên liệu trong ảnh, gộp thành các “chip” (vd “cà chua ×3”). Giới hạn <b>30 giây</b>.</li>
+  <li><b>Ghi kết quả</b>: <code>scan_items</code>, <code>detections</code>, trạng thái <b>done</b>; báo qua Valkey để api đang giữ máy trả lời app ngay.</li>
+  <li><b>Người dùng sửa chip</b> (đổi tên, xoá, thêm, sửa số lượng) rồi bấm <b>Xác nhận</b>: <code>POST /scans/{id}/confirm</code>.</li>
+  <li><b>Ghi kho</b>: trong cùng một transaction, khoá dòng scan (<code>FOR UPDATE</code>), tạo các lô + dòng sổ cái <code>scan_add</code>, scan → <b>confirmed</b>.</li>
+</ol>
+<h3>Những tình huống xấu đã được xử lý</h3>
+<table>
+  <tr><th style="width:38%">Tình huống</th><th>Cách xử lý</th></tr>
+  <tr><td>AI nhận sai</td><td>AI chỉ gợi ý; chỉ bước xác nhận của người dùng mới ghi kho.</td></tr>
+  <tr><td>Hai thiết bị cùng bấm xác nhận</td><td>Khoá dòng scan; thiết bị sau nhận cùng kết quả, kho chỉ ghi một lần.</td></tr>
+  <tr><td>Worker chết giữa chừng / api tắt trước khi kịp xếp hàng</td><td>Scheduler mỗi phút quét scan kẹt: xếp hàng lại hoặc đánh dấu <b>expired</b>.</td></tr>
+  <tr><td>File mô hình AI bị hỏng / bị tráo</td><td>Mỗi phiên bản mô hình có mã <b>SHA-256</b> trong DB (module mlops). Sai mã → worker không khởi động, <code>/readyz</code> báo chưa sẵn sàng.</td></tr>
+  <tr><td>Ảnh riêng tư</td><td>Ảnh không đồng ý đóng góp bị xoá sau <b>30 ngày</b>. Ảnh chỉ trả cho đúng chủ sở hữu (xem X-Accel-Redirect ở B15).</td></tr>
+</table>
+<div class="box sum"><b class="t">Tóm tắt B9</b>
+• queued → processing → done → confirmed / discarded (hoặc failed / expired).<br>
+• api lưu ảnh + xếp hàng rồi trả lời ngay; worker chạy YOLO ONNX ≤ 30 s; app long-poll.<br>
+• Chỉ xác nhận mới ghi kho, có khoá dòng; scheduler cứu scan kẹt; SHA-256 bảo vệ mô hình.</div>
+<div class="box say"><b class="t">Nói với giảng viên</b>“Nhận diện ảnh là việc chậm nên em tách sang worker qua hàng đợi Valkey/RQ. Scan có máy trạng thái rõ ràng; worker nhận việc bằng một UPDATE có điều kiện nên không xử lý trùng. AI chỉ đưa gợi ý, người dùng xác nhận thì mới ghi kho, dưới khoá dòng để không ghi hai lần.”</div>
+</div>
+
+<!-- B10 -->
+<div class="lesson">
+<h2>B10. Ghép mâm cơm (module meal)</h2>
+<p>Đây là phần “thông minh” nhất. Đầu vào: bữa (trưa/tối), số người, người ăn cùng có dị ứng gì, món muốn ghim, thời gian tối đa. Đầu ra: một mâm gồm món mặn, món rau, canh (+ cơm).</p>
+<svg width="640" height="170" viewBox="0 0 640 170" font-family="Segoe UI" font-size="11">
+  <defs><marker id="m" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#6b3a1f"/></marker></defs>
+  <polygon points="0,10 150,10 130,160 20,160" fill="#e6f2ea" stroke="#3f8f5a"/><text x="75" y="60" text-anchor="middle" font-weight="bold">Mọi công thức</text><text x="75" y="78" text-anchor="middle" font-size="10">trong catalog</text>
+  <polygon points="170,25 300,25 285,145 185,145" fill="#fdecea" stroke="#c0392b"/><text x="235" y="70" text-anchor="middle" font-weight="bold">① Lọc cứng</text><text x="235" y="88" text-anchor="middle" font-size="10">dị ứng, chế độ ăn</text>
+  <polygon points="320,40 430,40 420,130 330,130" fill="#fff6e8" stroke="#e9a23b"/><text x="375" y="78" text-anchor="middle" font-weight="bold">② Chấm điểm</text><text x="375" y="96" text-anchor="middle" font-size="10">khẩu vị ŝ</text>
+  <polygon points="450,50 545,50 540,120 455,120" fill="#fbe3d8" stroke="#b5482a"/><text x="497" y="82" text-anchor="middle" font-weight="bold">③ Tối ưu</text><text x="497" y="98" text-anchor="middle" font-size="10">tổ hợp mâm</text>
+  <rect x="565" y="60" width="75" height="50" rx="8" fill="#e8f1fb" stroke="#4a78a8"/><text x="602" y="82" text-anchor="middle" font-weight="bold">④ Cơm</text><text x="602" y="98" text-anchor="middle" font-size="10">→ mâm</text>
+  <line x1="148" y1="85" x2="172" y2="85" stroke="#6b3a1f" marker-end="url(#m)"/><line x1="298" y1="85" x2="322" y2="85" stroke="#6b3a1f" marker-end="url(#m)"/><line x1="428" y1="85" x2="452" y2="85" stroke="#6b3a1f" marker-end="url(#m)"/><line x1="545" y1="85" x2="563" y2="85" stroke="#6b3a1f" marker-end="url(#m)"/>
+</svg>
+<h3>① Lọc cứng: an toàn trên hết</h3>
+<p>Loại <b>tuyệt đối</b> mọi món có nguyên liệu thuộc nhóm dị ứng của bạn <b>hoặc của người ăn cùng</b> (quy tắc BR-ALG-01), và món vi phạm chế độ ăn (BR-DIET-01). Đây không phải “trừ điểm” mà là loại bỏ. Có test so sánh kết quả lọc với SQL viết tay trên <b>mọi công thức × mọi nhóm dị ứng</b>, kể cả gia vị cơ bản, nguyên liệu tuỳ chọn và phần làm sẵn.</p>
+<h3>② Chấm điểm khẩu vị (<code>meal/ranker.py</code>)</h3>
+<pre>ŝ = 0.5 × độ_phổ_biến + 0.5 × độ_giống_món_yêu_thích  (+ 0.25 × tín_hiệu_riêng, nếu bạn đồng ý cá nhân hoá)</pre>
+<p><b>Độ phổ biến</b> dùng công thức “co về giữa” (shrinkage) với k = 5:</p>
+<pre>phổ_biến = (thích + 5 × 0.5) / (thích + không_thích + 5)</pre>
+<div class="box ex"><b class="t">Tự tính: vì sao cần “co về giữa”?</b>
+Món A: 20 lượt tích cực, 5 tiêu cực → (20 + 2.5) / (25 + 5) = <b>0.75</b><br>
+Món B (mới): 1 tích cực, 0 tiêu cực → (1 + 2.5) / (1 + 5) = <b>0.58</b><br>
+Nếu tính thẳng tỉ lệ thì B = 1/1 = 100% — cao hơn A chỉ nhờ một lượt thích may mắn. Cộng thêm “5 phiếu ảo ở mức 0.5” làm món ít dữ liệu bị kéo về 0.5, món nhiều dữ liệu thì gần tỉ lệ thật.</div>
+<p>“Tích cực” = thích + đã nấu; “tiêu cực” = không thích + đổi món với lý do “không hợp gu”. <b>Độ giống món yêu thích</b>: mỗi món được biểu diễn thành một vector (nguyên liệu chính, cách nấu, thẻ), so độ giống (cosine) với trung bình 5 món yêu thích của bạn.</p>
+<div class="box warn"><b class="t">Lưu ý trung thực</b>Đây là <b>BaselineRanker</b> (bộ xếp hạng cơ sở). Code đã thiết kế sẵn “chỗ cắm” để thay bằng mô hình học máy (biased MF, LightFM, LambdaMART…) khi triển khai. Đừng nói là app đang dùng deep learning để gợi ý món.</div>
+<h3>③ Tối ưu tổ hợp (<code>meal/composer.py</code>)</h3>
+<p>Chọn tổ hợp món làm <b>lớn nhất</b> điểm:</p>
+<pre>Điểm(mâm) = Σ khẩu_vị  +  α × tận_dụng_đồ_sắp_hỏng  −  β × độ_lệch_calo  −  γ × độ_trùng_lặp</pre>
+<table>
+  <tr><th style="width:28%">Thành phần</th><th>Ý nghĩa</th></tr>
+  <tr><td>Σ khẩu vị</td><td>Tổng điểm ŝ (đã quy đổi thành thứ hạng phần trăm trong bữa đó).</td></tr>
+  <tr><td>Tận dụng đồ sắp hỏng U</td><td>Mâm dùng các lô có u từ 0.5 đến 1.0 (dùng sớm, dùng ngay) thì được thưởng.</td></tr>
+  <tr><td>Độ lệch calo</td><td>|calo mâm − mục tiêu bữa| / mục tiêu. Không có mục tiêu (không đồng ý cung cấp sức khoẻ) → bỏ thành phần này.</td></tr>
+  <tr><td>Độ trùng lặp D</td><td>Tỉ lệ cặp món cùng cách nấu hoặc cùng nguyên liệu chính (tránh mâm toàn món xào, toàn thịt heo).</td></tr>
+</table>
+<p>…với các <b>ràng buộc bắt buộc</b>: đúng cấu trúc mâm (BR-TRAY-01); <b>đủ nguyên liệu</b> trong kho tính theo g_min — số chắc chắn có (BR-TRAY-04); <b>nấu kịp</b> thời gian tối đa — dùng chính lịch CP-SAT ở B11 (BR-TRAY-05); giữ món người dùng ghim (BR-TRAY-08).</p>
+<h3>④ Tính cơm</h3>
+<pre>số_bát = làm_tròn_0.5( (mục_tiêu_bữa − Σ kcal các món) / E_bát ),  giới hạn trong [0.5, 3]</pre>
+<div class="box ex"><b class="t">Tự tính (E_bát giả sử ≈ 200 kcal để minh hoạ)</b>
+Mục tiêu bữa trưa của chị Lan: 799 kcal. Mâm: thịt kho 320 + rau muống xào 90 + canh chua 110 = 520 kcal/người.<br>
+Thiếu 279 kcal → 279 / 200 = 1.4 → làm tròn 0.5 → <b>1.5 bát cơm</b>. Tổng ≈ 520 + 300 = 820 kcal.</div>
+<p>Giá trị E_bát thật được tính từ bảng thành phần dinh dưỡng khi nạp catalog.</p>
+<h3>Sau khi có mâm</h3>
+<p>Người dùng có thể: <b>đổi món</b> (<code>POST /meal-plans/{id}/items/{itemId}/swap</code>, kèm lý do — “không hợp gu” sẽ thành tín hiệu tiêu cực); <b>thêm món</b>; <b>xem thay thế</b> khi thiếu một nguyên liệu (module substitute — cùng nhóm thực phẩm, không vi phạm dị ứng, ưu tiên đúng ngữ cảnh món); thêm vào <b>danh sách đi chợ</b>; <b>chấp nhận</b> mâm (<code>/accept</code>) để bắt đầu nấu.</p>
+<div class="box sum"><b class="t">Tóm tắt B10</b>
+• ① Lọc cứng dị ứng + chế độ ăn (của cả người ăn cùng). ② Chấm điểm ŝ = phổ biến (co về giữa) + giống món yêu thích.<br>
+• ③ Tối ưu: khẩu vị + dùng đồ sắp hỏng − lệch calo − trùng lặp; ràng buộc cấu trúc, tồn kho, thời gian, ghim.<br>
+• ④ Bù cơm 0.5–3 bát theo calo còn thiếu.</div>
+<div class="box say"><b class="t">Nói với giảng viên</b>“Ghép mâm là bài toán tối ưu có ràng buộc. Dị ứng và chế độ ăn là lọc cứng, có test đối chiếu SQL trên toàn bộ công thức. Sau đó em tối đa hoá điểm khẩu vị cộng mức tận dụng đồ sắp hỏng, trừ độ lệch năng lượng và độ trùng lặp, dưới ràng buộc cấu trúc mâm, tồn kho và thời gian nấu. Bộ xếp hạng hiện là baseline có shrinkage, đã có giao diện để thay bằng mô hình học máy.”</div>
+</div>
+
+<!-- B11 -->
+<div class="lesson">
+<h2>B11. Lịch nấu CP-SAT (<code>meal/schedule.py</code>)</h2>
+<p>Nấu 3 món cùng lúc với 2 bếp: làm bước nào trước để <b>xong sớm nhất</b> mà <b>các món cùng nóng</b>? Đây là bài toán <b>lập lịch</b>. Tastoria giao cho <b>CP-SAT</b> — bộ giải của Google OR-Tools: ta chỉ cần <b>mô tả luật</b>, bộ giải tự tìm lịch tốt nhất (ADR 0009).</p>
+<h3>Các luật (ràng buộc)</h3>
+<ol>
+  <li>Các bước của một món làm <b>đúng thứ tự</b>.</li>
+  <li>Người nấu chỉ làm <b>một việc chủ động</b> một lúc (thái, xào). Việc <b>thụ động</b> (ninh, kho, hầm) thì để bếp tự chạy.</li>
+  <li>Số bước dùng bếp cùng lúc ≤ <b>số bếp</b> (mặc định 2, chỉnh trong cài đặt).</li>
+  <li>Mọi món xong trong <b>5 phút cuối</b> (để dọn ra cùng nóng).</li>
+  <li>Món <b>xào</b> xong sau cùng (xào nguội nhanh nhất).</li>
+  <li>Mục tiêu: <b>tổng thời gian M nhỏ nhất</b>.</li>
+</ol>
+<div class="box ex"><b class="t">Ví dụ (thời lượng giả định để minh hoạ)</b>
+Thịt kho: sơ chế 10' (chủ động) → kho 30' (thụ động, 1 bếp)<br>
+Canh chua: sơ chế 10' (chủ động) → nấu 15' (thụ động, 1 bếp)<br>
+Rau muống xào: nhặt rau 8' (chủ động) → xào 5' (chủ động, 1 bếp)
+<svg width="620" height="190" viewBox="0 0 620 190" font-family="Segoe UI" font-size="10">
+  <g stroke="#ccc"><line x1="110" y1="20" x2="110" y2="160"/><line x1="230" y1="20" x2="230" y2="160"/><line x1="350" y1="20" x2="350" y2="160"/><line x1="470" y1="20" x2="470" y2="160"/><line x1="590" y1="20" x2="590" y2="160"/></g>
+  <rect x="530" y="20" width="60" height="140" fill="#3f8f5a" opacity=".12"/><text x="560" y="15" text-anchor="middle" fill="#3f8f5a">5' cuối</text>
+  <text x="0" y="48">Thịt kho</text><text x="0" y="93">Canh chua</text><text x="0" y="138">Rau muống</text>
+  <rect x="110" y="35" width="120" height="22" fill="#b5482a"/><text x="170" y="50" text-anchor="middle" fill="#fff">sơ chế</text>
+  <rect x="230" y="35" width="360" height="22" fill="#e9a23b" opacity=".8"/><text x="410" y="50" text-anchor="middle">kho (thụ động, bếp 1)</text>
+  <rect x="230" y="80" width="120" height="22" fill="#b5482a"/><text x="290" y="95" text-anchor="middle" fill="#fff">sơ chế</text>
+  <rect x="350" y="80" width="180" height="22" fill="#e9a23b" opacity=".8"/><text x="440" y="95" text-anchor="middle">nấu (thụ động, bếp 2)</text>
+  <rect x="350" y="125" width="96" height="22" fill="#b5482a"/><text x="398" y="140" text-anchor="middle" fill="#fff">nhặt rau</text>
+  <rect x="530" y="125" width="60" height="22" fill="#b5482a"/><text x="560" y="140" text-anchor="middle" fill="#fff">xào (bếp 2)</text>
+  <g fill="#6b5a4e"><text x="110" y="178" text-anchor="middle">0'</text><text x="230" y="178" text-anchor="middle">10'</text><text x="350" y="178" text-anchor="middle">20'</text><text x="470" y="178" text-anchor="middle">30'</text><text x="590" y="178" text-anchor="middle">40'</text></g>
+</svg>
+Kiểm tra: việc chủ động (đỏ) không chồng nhau: 0–10, 10–20, 20–28, 35–40 ✓. Bếp: kho dùng bếp 1 từ 10–40; canh dùng bếp 2 từ 20–35; xào dùng bếp 2 từ 35–40 → không lúc nào quá 2 bếp ✓. Các món xong lúc 40, 35, 40 → đều trong [35, 40] ✓. Xào xong sau cùng ✓. <b>M = 40 phút</b> — không thể ngắn hơn vì riêng thịt kho đã cần 10 + 30 = 40.</div>
+<p>Nếu luật “cùng nóng trong 5 phút” không thể thoả (vd 1 bếp, món kho 30' và món xào), bộ giải chạy lại <b>bỏ luật đó</b> và báo trạng thái <code>relaxed</code> — app vẫn có lịch, chỉ báo là các món không xong cùng lúc.</p>
+<p>Cùng một hàm lịch này dùng ở <b>hai chỗ</b>: khi ghép mâm (kiểm tra “nấu kịp không”) và khi tạo phiên nấu (<code>POST /cook-sessions</code>, hiện hướng dẫn từng bước). Một thuật toán, hai nơi dùng → luôn nhất quán.</p>
+<div class="box sum"><b class="t">Tóm tắt B11</b>
+• CP-SAT: mô tả ràng buộc, bộ giải tìm lịch có tổng thời gian nhỏ nhất.<br>
+• Ràng buộc: thứ tự bước, 1 việc chủ động/lúc, số bếp, cùng nóng trong 5', xào cuối.<br>
+• Không thoả được thì nới lỏng (relaxed). Dùng chung cho ghép mâm và phiên nấu.</div>
+</div>
+
+<!-- B12 -->
+<div class="lesson">
+<h2>B12. Nấu xong, idempotency và hoàn tác (module cooking)</h2>
+<h3>“Nấu xong” làm gì</h3>
+<p><code>POST /cook-sessions/{id}/complete</code>, trong <b>một transaction</b>:</p>
+<ol>
+  <li>Phiên nấu: in_progress → <b>completed</b>.</li>
+  <li>Trừ kho theo công thức × số người, <b>lô khẩn nhất trước</b> (B8), ghi các dòng <code>cook_deduct</code>.</li>
+  <li>Mâm: accepted → <b>cooked</b>.</li>
+  <li>Ghi tương tác <code>cooked</code> / <code>liked</code> / <code>disliked</code> — <b>chỉ khi</b> người dùng đồng ý cá nhân hoá.</li>
+</ol>
+<h3>Vấn đề: mạng chập chờn</h3>
+<div class="box idea"><b class="t">Ví dụ đời thường: nút thang máy</b>Bấm nút gọi thang máy 5 lần cũng chỉ gọi 1 thang. Thao tác “bấm nhiều lần = bấm một lần” gọi là <b>idempotent</b> (luỹ đẳng). Chuyển khoản thì phải như vậy — bấm “Chuyển” hai lần vì mạng lag không được trừ tiền hai lần.</div>
+<p>App gửi “Nấu xong”, server làm xong, nhưng câu trả lời bị rớt mạng. App không biết đã xong chưa → gửi lại. Không cẩn thận: kho bị trừ <b>hai lần</b>.</p>
+<h3>Giải pháp: Idempotency-Key (<code>core/idempotency.py</code>)</h3>
+<p>Trước khi gửi, app tạo một <b>mã ngẫu nhiên duy nhất</b> cho thao tác và gửi trong header <code>Idempotency-Key</code>. Gửi lại thì dùng <b>cùng mã</b>. Code router thật:</p>
+<div class="box ex"><pre>@router.post("/{id}/complete", ...)
+def complete_session(id, user: CurrentUser, uow: Uow, deps: Deps, idem: IdempotencyKeyDep, body=None):
+    if (replayed := idempotency.begin(uow.session, user.id, idem)) is not None:
+        return replayed                                  <span class="c"># mã này đã làm rồi → trả lại đúng kết quả cũ</span>
+    res = service.complete_session(uow.session, deps, user, id, body or CookCompleteRequest())
+    return idempotency.finish(uow.session, user.id, idem, 200, res)   <span class="c"># lưu kết quả kèm mã, cùng transaction</span></pre></div>
+<p><code>begin</code> xử lý 4 trường hợp:</p>
+<table>
+  <tr><th style="width:40%">Tình huống</th><th>Kết quả</th></tr>
+  <tr><td>Một request khác cùng mã <b>đang chạy</b></td><td><b>409</b> <code>idempotency_in_progress</code> + <code>Retry-After: 1</code> (dùng khoá advisory của PostgreSQL)</td></tr>
+  <tr><td>Mã đã có, <b>cùng nội dung</b> request</td><td>Trả <b>nguyên văn</b> response đã lưu, header <code>Idempotent-Replayed: true</code></td></tr>
+  <tr><td>Mã đã có, <b>khác nội dung</b></td><td><b>422</b> <code>idempotency_key_reused</code> (app dùng lại mã sai cách)</td></tr>
+  <tr><td>Mã mới</td><td>Làm việc thật; <code>finish</code> lưu response vào bảng <code>idempotency_keys</code> <b>trong cùng transaction</b></td></tr>
+</table>
+<div class="box warn"><b class="t">Câu hỏi bẫy: “Vì sao lưu response trong cùng transaction?”</b>Nếu trừ kho đã commit mà lưu key thì lỗi → lần gửi lại không thấy key → trừ kho lần nữa. Cùng transaction thì hai việc cùng thành công hoặc cùng thất bại. Ngoài ra, kể cả gửi lại với <b>mã mới</b>, service thấy phiên đã completed nên trả lại tóm tắt lần đầu mà <b>không trừ kho nữa</b> — hai lớp bảo vệ. Key được giữ 48 giờ rồi scheduler xoá.</div>
+<h3>Hoàn tác trong 10 phút</h3>
+<p><code>POST /cook-sessions/{id}/undo</code>: ghi các dòng <code>undo</code> ngược lại từng dòng <code>cook_deduct</code> (sổ cái — B5), phiên → <b>reverted</b>. Quá 10 phút thì không cho hoàn tác.</p>
+<div class="box sum"><b class="t">Tóm tắt B12</b>
+• Nấu xong = 1 transaction: phiên, trừ kho, mâm, tương tác.<br>
+• Idempotency-Key: gửi lại cùng mã → nhận kết quả cũ, không làm lại; response lưu cùng transaction.<br>
+• Hoàn tác 10 phút = ghi bút toán ngược trong sổ cái.</div>
+<div class="box say"><b class="t">Nói với giảng viên</b>“Các POST tạo dữ liệu dùng Idempotency-Key: em khoá advisory theo user và key, nếu đã có response cùng hash thì trả lại nguyên văn, còn không thì làm việc và lưu response trong cùng transaction. Vì vậy app retry khi mất mạng không bao giờ trừ kho hai lần.”</div>
+</div>
+
+<!-- B13 -->
+<div class="lesson">
+<h2>B13. Các module còn lại</h2>
+<h3>catalog — kho kiến thức món ăn</h3>
+<p>Dữ liệu nguyên liệu, công thức, bước nấu, dinh dưỡng, nhóm dị ứng, chế độ ăn nằm trong thư mục <code>data/kb</code> (file do nhóm biên soạn). Lệnh <code>tastoria catalog import data/kb</code> kiểm tra toàn bộ, báo mọi lỗi kiểu <code>file:dòng: mã: thông_báo</code>; có lỗi thì <b>không ghi gì</b>. Chạy lại với dữ liệu không đổi → báo “0 thay đổi”. Công thức sửa nội dung thì tạo <b>phiên bản mới</b>, mâm cũ vẫn giữ “ảnh chụp” dinh dưỡng lúc đó.</p>
+<h3>substitute — thay thế và đi chợ</h3>
+<p>Thiếu nguyên liệu? Tra bảng <code>substitution_pairs</code>: ưu tiên cặp khớp <b>đúng ngữ cảnh</b> (vị trí trong mâm và cách nấu), rồi lỏng dần. Lọc cứng: cùng nhóm thực phẩm, không vi phạm dị ứng/chế độ ăn. Danh sách đi chợ gộp lần thêm trùng cùng nguyên liệu.</p>
+<h3>journal và meal_logs — nhật ký</h3>
+<p><b>journal</b> (<code>GET /journal</code>): tổng hợp theo <b>tuần ISO</b>, theo <b>múi giờ của người dùng</b> (bữa tối 23h ở Việt Nam không bị tính sang ngày hôm sau theo giờ UTC): đã nấu gì, kcal/người = món + cơm. <b>meal_logs</b>: ghi bữa ăn bất kỳ (kể cả ăn ngoài), đồng bộ nhiều thiết bị.</p>
+<h3>meal_calorie — calo từ ảnh và mã vạch</h3>
+<p>Chụp đĩa ăn → mô hình nhận diện món + mô hình ước tính calo (ONNX, chạy ngay trong api). Quét mã vạch (cả từ ảnh) → tra dinh dưỡng sản phẩm đóng gói. Mô hình có thể cập nhật “nóng”: api kiểm tra phiên bản đang triển khai trong mlops và nạp bản mới khi thay đổi.</p>
+<h3>events — tương tác</h3>
+<p>Ghi “đã xem, đã nấu, thích, đổi món…” vào <code>interactions</code>, <b>chỉ khi có đồng ý cá nhân hoá</b>. Mỗi sự kiện có id riêng: gửi trùng thì <code>ON CONFLICT DO NOTHING</code> — idempotent ở mức dòng.</p>
+<h3>survey — khảo sát khẩu vị ẩn danh</h3>
+<p>Người làm khảo sát <b>không cần tài khoản</b>; nhận một token riêng (khác loại với token người dùng — token này không vào được app và ngược lại). Mỗi người chấm một tập món được chia đều theo thiết kế khối (vài món “neo” chung + món ngẫu nhiên). Dữ liệu dùng để huấn luyện mô hình gợi ý.</p>
+<h3>admin và mlops</h3>
+<p><b>admin</b>: nhập catalog, bảng thay thế, xử lý yêu cầu dữ liệu, xem nhật ký kiểm toán, xuất dữ liệu huấn luyện (ẩn danh hoá bằng HMAC). Có rate limit theo IP. <b>mlops</b>: bảng <code>model_versions</code> (mỗi phiên bản mô hình + SHA-256) và <code>model_deployments</code> (phiên bản nào đang chạy). Đổi mô hình = ghi một dòng triển khai, không cần sửa code.</p>
+</div>
+
+<!-- B14 -->
+<div class="lesson">
+<h2>B14. Quyền riêng tư (module privacy)</h2>
+<h3>Đồng ý theo mục đích (ADR 0006)</h3>
+<p>Người dùng không “đồng ý tất cả” một lần, mà đồng ý <b>từng mục đích</b>. Có 4 mục đích (mã thật): <code>personalization</code> — cá nhân hoá, ghi tương tác để gợi ý sát hơn; <code>health_profile</code> — dữ liệu sức khoẻ để tính calo; <code>photo_contribution</code> — đóng góp ảnh để cải thiện AI; <code>survey</code> — khảo sát. Mỗi lần đồng ý/rút lại là một dòng mới trong <code>consent_events</code> (chỉ ghi thêm), gắn với <b>phiên bản chính sách</b> cụ thể (<code>policy_versions</code>, có mã băm SHA-256 để chứng minh nội dung không bị sửa).</p>
+<table>
+  <tr><th>Không đồng ý…</th><th>Thì backend…</th></tr>
+  <tr><td>Cá nhân hoá</td><td>Không ghi tương tác; xếp hạng chỉ dùng độ phổ biến chung + món yêu thích.</td></tr>
+  <tr><td>Sức khoẻ</td><td>Không có mục tiêu calo → ghép mâm bỏ thành phần lệch calo, không bù cơm.</td></tr>
+  <tr><td>Đóng góp ảnh</td><td>Ảnh quét bị xoá sau 30 ngày, không dùng huấn luyện.</td></tr>
+</table>
+<h3>Yêu cầu về dữ liệu (DSR — Data Subject Request)</h3>
+<p><code>POST /me/data-requests</code>: <b>xuất</b> toàn bộ dữ liệu (file zip tải về), <b>xoá tài khoản</b>, hoặc rút đồng ý kèm xoá dữ liệu của mục đích đó. Privacy gọi lần lượt các handler mà mỗi module cung cấp (dependency inversion ở B4). File xuất cũ được job dọn dẹp tự xoá.</p>
+<h3>Nhật ký kiểm toán</h3>
+<p>Thao tác nhạy cảm (admin xử lý yêu cầu, xuất dữ liệu…) được ghi vào <code>audit_log</code>.</p>
+<div class="box say"><b class="t">Nói với giảng viên</b>“Quyền riêng tư được thiết kế theo mục đích: mỗi đồng ý là một sự kiện chỉ ghi thêm, gắn phiên bản chính sách có hash. Không có đồng ý cá nhân hoá thì backend không ghi tương tác. Người dùng có thể xuất hoặc xoá dữ liệu; privacy làm việc đó qua các handler do từng module đăng ký, nên không phụ thuộc trực tiếp vào module nghiệp vụ.”</div>
+</div>
+
+<!-- B15 -->
+<div class="lesson">
+<h2>B15. Triển khai, giám sát, kiểm thử</h2>
+<h3>Triển khai</h3>
+<ol>
+  <li>Build image: <code>deploy/backend.Dockerfile</code> (api, worker, scheduler, migrate dùng chung image), <code>deploy/web.Dockerfile</code> (nginx + trang web).</li>
+  <li><code>deploy/scripts/deploy.sh</code> → Docker Compose bật theo thứ tự: postgres, valkey → migrate → api (đợi khoẻ) → nginx, worker, scheduler.</li>
+  <li>Chỉ nginx mở cổng, và chỉ trên <code>127.0.0.1:6880</code>; cloudflared đưa tên miền HTTPS vào.</li>
+  <li>Mỗi container: giới hạn CPU/RAM (api 2 CPU, 4 GB), <code>cap_drop: ALL</code> (bỏ mọi đặc quyền hệ thống), <code>no-new-privileges</code>, tự khởi động lại, log xoay vòng.</li>
+  <li>Mọi thư viện ghim <b>đúng phiên bản</b> trong <code>pyproject.toml</code> — nâng cấp là một commit có chủ đích.</li>
+  <li>Chế độ production: tắt trang tài liệu API, từ chối khoá mặc định của môi trường dev.</li>
+</ol>
+<h3>X-Accel-Redirect — trả ảnh vừa an toàn vừa nhanh (ADR 0002)</h3>
+<p>App xin ảnh scan: <code>GET /scans/{id}/images/1</code>. api kiểm tra <b>ảnh này có phải của bạn không</b>, rồi thay vì tự đọc file gửi đi, nó trả header <code>X-Accel-Redirect: /_protected/tmp/scans/…/1.jpg</code>. nginx thấy header này thì tự gửi file. Đường dẫn <code>/_protected/</code> chỉ nginx dùng nội bộ, người ngoài gõ trực tiếp không vào được. Python lo phân quyền, nginx lo truyền file — mỗi bên làm việc mình giỏi.</p>
+<h3>Giám sát</h3>
+<table>
+  <tr><th style="width:22%">Endpoint</th><th>Ý nghĩa</th></tr>
+  <tr><td><code>/healthz</code></td><td>“Còn sống không?” — Docker dùng để khởi động lại khi treo.</td></tr>
+  <tr><td><code>/readyz</code></td><td>“Sẵn sàng phục vụ chưa?” — kiểm DB, Valkey, file mô hình đúng SHA-256.</td></tr>
+  <tr><td><code>/metrics</code></td><td>Số liệu cho Prometheus: số request, thời gian xử lý theo endpoint, độ dài hàng đợi scan.</td></tr>
+</table>
+<p>Log ghi dạng <b>JSON</b>, mỗi dòng có <code>request_id</code>: tìm một mã là thấy toàn bộ hành trình của request đó.</p>
+<h3>Kiểm thử</h3>
+<p><code>pytest</code>; test tích hợp tự bật PostgreSQL và Valkey <b>thật</b> trong Docker ở cổng ngẫu nhiên, xong thì xoá. Ngoài test từng API, bộ test còn kiểm:</p>
+<ul>
+  <li>Migration cho ra <b>đúng</b> cấu trúc như <code>db/schema.sql</code>; ORM khớp 100% bảng thật.</li>
+  <li>Mọi endpoint có trong hợp đồng OpenAPI; mọi trường trả về đều đã khai báo; file OpenAPI hợp lệ chuẩn 3.1.</li>
+  <li>Danh sách mã lỗi trong code trùng khớp hợp đồng, đúng thứ tự.</li>
+  <li>Lọc dị ứng: mọi công thức × mọi nhóm dị ứng, đối chiếu SQL viết tay.</li>
+  <li><b>Kiểm thử thuộc tính</b> (thư viện hypothesis): sinh kho, ghim, số người, thời gian <b>ngẫu nhiên</b> → mâm trả về luôn vừa kho, đúng cấu trúc; lịch CP-SAT luôn qua bộ kiểm tra luật.</li>
+  <li>Nấu xong gửi lại (cùng hay khác key) chỉ trừ kho một lần.</li>
+  <li>import-linter: ranh giới module không bị vi phạm.</li>
+</ul>
+<div class="box idea"><b class="t">Kiểm thử thuộc tính là gì?</b>Test thường: “với kho X thì mâm phải là Y” — chỉ thử vài trường hợp người viết nghĩ ra. Kiểm thử thuộc tính: “với <b>mọi</b> kho, mâm trả về <b>luôn</b> không dùng quá số có trong kho” — máy tự sinh hàng trăm trường hợp ngẫu nhiên, kể cả trường hợp quái mà người không nghĩ tới.</div>
+<h3>Chạy thử ở máy cá nhân</h3>
+<pre>uv run --package tastoria-backend tastoria db upgrade                    <span class="c"># tạo bảng</span>
+uv run --package tastoria-backend tastoria catalog import data/kb        <span class="c"># nạp dữ liệu món ăn</span>
+uv run --package tastoria-backend uvicorn tastoria.app:create_app --factory --port 8000
+<span class="c"># mở http://127.0.0.1:8000/api/v1/docs để xem và bấm thử mọi API</span></pre>
+<div class="box sum"><b class="t">Tóm tắt B15</b>
+• Docker Compose, chỉ nginx mở cổng loopback, Cloudflare Tunnel; container bị giới hạn quyền và tài nguyên.<br>
+• X-Accel-Redirect: api phân quyền, nginx gửi file.<br>
+• healthz / readyz / metrics + log JSON có request_id.<br>
+• Test với DB thật, kiểm khớp hợp đồng, kiểm thử thuộc tính, import-linter.</div>
+</div>
+
+<!-- ================================================================== -->
+<div class="part"><h1>PHẦN C<br>Ôn tập</h1><p>Che đáp án lại. Tự trả lời bằng lời của mình — nói to càng tốt. Câu nào sai thì quay lại bài được ghi trong ngoặc.</p></div>
+
+<!-- C1 -->
+<div class="lesson">
+<h2>C1. Câu hỏi tự kiểm tra</h2>
+<p><b>Mức 1 — nền tảng</b></p>
+<div class="q"><b>1.</b> Vì sao không để app tự kiểm tra mật khẩu và tự lưu dữ liệu? (A1)</div>
+<div class="q"><b>2.</b> Một request gồm những phần nào? Phân biệt 401, 403, 422, 500. (A2)</div>
+<div class="q"><b>3.</b> PUT khác PATCH thế nào? Cho ví dụ trong Tastoria. (A2)</div>
+<div class="q"><b>4.</b> Khoá chính, khoá ngoại là gì? <code>pantry_lots.user_id</code> là loại nào? (A4)</div>
+<div class="q"><b>5.</b> ORM là gì, lợi ích bảo mật của nó? (A4)</div>
+<div class="q"><b>6.</b> Transaction là gì? Kể một tình huống trong Tastoria cần transaction. (A5)</div>
+<div class="q"><b>7.</b> Băm khác mã hoá thế nào? Tastoria dùng cái nào cho mật khẩu, cái nào cho cân nặng? (A8)</div>
+<div class="q"><b>8.</b> Nội dung JWT có bí mật không? Chữ ký để làm gì? (A8)</div>
+<p><b>Mức 2 — Tastoria</b></p>
+<div class="q"><b>9.</b> Kể tên 7 container và vai trò mỗi cái. (B1)</div>
+<div class="q"><b>10.</b> Router và service khác nhau thế nào? Vì sao service không tự commit? (B2, B3)</div>
+<div class="q"><b>11.</b> Giải thích Unit of Work và vì sao commit trước khi trả response. (B3)</div>
+<div class="q"><b>12.</b> Modular monolith là gì? Ranh giới module được kiểm tra bằng cách nào? (B4)</div>
+<div class="q"><b>13.</b> Meal cần biết người dùng đang nấu dở, nhưng không được import cooking. Giải quyết thế nào? (B4)</div>
+<div class="q"><b>14.</b> Sổ cái chỉ ghi thêm là gì? Hoàn tác nấu xong hoạt động ra sao? (B5, B12)</div>
+<div class="q"><b>15.</b> Vì sao cần cả access token và refresh token? Mỗi loại sống bao lâu? (B6)</div>
+<div class="q"><b>16.</b> Dùng lại một refresh token đã xoay thì chuyện gì xảy ra, vì sao? (B6)</div>
+<div class="q"><b>17.</b> Valkey sập thì đăng nhập thế nào? Vì sao chọn vậy? (B6)</div>
+<div class="q"><b>18.</b> Tính BMR, TEE, mục tiêu bữa tối cho: nam, 40 tuổi, 70 kg, vận động nhẹ, giữ cân. (B7)</div>
+<div class="q"><b>19.</b> Associated data trong mã hoá sức khoẻ chống được gì? (B7)</div>
+<div class="q"><b>20.</b> Lô cà chua [100, 150] g (khẩn hơn) và [200, 260] g. Cần 120 g. Mỗi lô còn bao nhiêu? (B8)</div>
+<p><b>Mức 3 — luồng và thiết kế</b></p>
+<div class="q"><b>21.</b> Vẽ lại máy trạng thái scan. Bước nào mới ghi vào kho? (B9)</div>
+<div class="q"><b>22.</b> Vì sao nhận diện ảnh chạy ở worker chứ không trong api? (A6, B9)</div>
+<div class="q"><b>23.</b> Worker chết giữa chừng thì scan đó ra sao? (B9)</div>
+<div class="q"><b>24.</b> Bốn bước ghép mâm là gì? Bước nào là “tuyệt đối”? (B10)</div>
+<div class="q"><b>25.</b> Món C có 3 thích, 1 không thích. Tính độ phổ biến. Vì sao không dùng 3/4? (B10)</div>
+<div class="q"><b>26.</b> CP-SAT giải bài toán gì trong Tastoria? Kể 4 ràng buộc. (B11)</div>
+<div class="q"><b>27.</b> Idempotency-Key giải quyết vấn đề gì? 4 trường hợp của <code>begin</code>? (B12)</div>
+<div class="q"><b>28.</b> Không đồng ý cá nhân hoá thì gợi ý món thay đổi thế nào? (B10, B14)</div>
+<div class="q"><b>29.</b> X-Accel-Redirect là gì, vì sao dùng? (B15)</div>
+<div class="q"><b>30.</b> Kiểm thử thuộc tính khác test thường thế nào? Tastoria dùng nó để kiểm gì? (B15)</div>
+</div>
+
+<!-- C2 -->
+<div class="lesson">
+<h2>C2. Đáp án</h2>
+<div class="ans"><b>1.</b> Dữ liệu cần dùng chung và còn khi đổi máy; app có thể bị sửa nên không tin được; việc nặng (AI, tối ưu); bí mật (khoá, mật khẩu DB) không được nằm trong app.</div>
+<div class="ans"><b>2.</b> Method, URL, header, body. 401 chưa đăng nhập/token sai; 403 đã đăng nhập nhưng không có quyền; 422 dữ liệu gửi lên không hợp lệ; 500 lỗi phía server.</div>
+<div class="ans"><b>3.</b> PUT thay toàn bộ (<code>PUT /me/allergens</code> gửi cả danh sách mới); PATCH sửa một phần (<code>PATCH /pantry/lots/{id}</code> chỉ gửi trường cần đổi).</div>
+<div class="ans"><b>4.</b> Khoá chính định danh duy nhất một dòng; khoá ngoại trỏ sang dòng ở bảng khác. <code>user_id</code> là khoá ngoại trỏ tới <code>users.id</code>.</div>
+<div class="ans"><b>5.</b> ORM cho thao tác DB bằng đối tượng Python, tự sinh SQL; giá trị truyền tách khỏi câu lệnh nên chống SQL injection.</div>
+<div class="ans"><b>6.</b> Nhóm thao tác tất cả-hoặc-không. Ví dụ: nấu xong (phiên, kho, mâm, tương tác); xác nhận scan (lô + sổ cái + trạng thái).</div>
+<div class="ans"><b>7.</b> Băm một chiều, mã hoá hai chiều khi có khoá. Mật khẩu: băm argon2. Cân nặng: mã hoá AES-256-GCM.</div>
+<div class="ans"><b>8.</b> Không bí mật (base64, ai cũng đọc). Chữ ký chứng minh token do server phát và không bị sửa.</div>
+<div class="ans"><b>9.</b> nginx (cổng vào), api (FastAPI), postgres (dữ liệu), valkey (hàng đợi, bộ đếm), worker (AI), scheduler (cron), migrate (cập nhật cấu trúc DB).</div>
+<div class="ans"><b>10.</b> Router khai báo endpoint, nhận/trả; service chứa logic. Service không commit để nhiều service (nhiều module) gộp chung một transaction, do Unit of Work chốt một lần.</div>
+<div class="ans"><b>11.</b> 1 request = 1 transaction: dependency mở phiên, endpoint chạy, xong thì commit; lỗi thì rollback. Commit trước response để commit lỗi thành 5xx, không có 200 giả. Việc ngoài DB chạy after_commit.</div>
+<div class="ans"><b>12.</b> Một chương trình, một DB, chia module có ranh giới; chỉ gọi nhau qua service.py theo danh sách trong model.yaml; import-linter kiểm tra trong test/CI.</div>
+<div class="ans"><b>13.</b> Dependency inversion: app.py lấy hàm <code>has_live_cook_session</code> của cooking và truyền vào MealDeps.</div>
+<div class="ans"><b>14.</b> Không sửa số dư, mỗi thay đổi là một dòng pantry_transactions; số dư = ban đầu + tổng delta (view). Hoàn tác = ghi dòng <code>undo</code> ngược lại, UNIQUE(reverses_id) chống hoàn tác hai lần; trong 10 phút.</div>
+<div class="ans"><b>15.</b> Access JWT 15 phút: đi kèm mọi request, lộ thì hại ngắn (Tastoria còn so token_version với DB để thu hồi ngay). Refresh opaque 30 ngày: ít khi gửi, lưu băm trong DB nên thu hồi được và phát hiện bị trộm.</div>
+<div class="ans"><b>16.</b> Server coi là token bị đánh cắp (có hai người giữ) → huỷ cả chuỗi phiên; người thật đăng nhập lại bằng mật khẩu.</div>
+<div class="ans"><b>17.</b> Trả 503 (fail closed). Vì không đếm được lần sai thì không chống dò mật khẩu được; an toàn quan trọng hơn tiện.</div>
+<div class="ans"><b>18.</b> BMR = 11.6 × 70 + 879 = 812 + 879 = <b>1691</b>. TEE = 1691 × 1.50 = <b>2536.5 → 2537</b>. Bữa tối = 2537 × 0.30 = 761.1 → <b>≈ 761 kcal</b>.</div>
+<div class="ans"><b>19.</b> Bản mã bị buộc vào user_id + tên cột: chép bản mã sang người khác hoặc cột khác sẽ giải mã thất bại.</div>
+<div class="ans"><b>20.</b> Lô 1: cần 120, lô 1 có 100–150. Nếu lô 1 có 100 → dùng hết, còn 0; nếu có 150 → dùng 120, còn 30 → lô 1 còn <b>[0, 30]</b>. Lô 2: nếu lô 1 có 100 thì lấy 20 từ lô 2 → còn 180; nếu lô 1 có 150 thì không lấy → còn 260 → lô 2 còn <b>[180, 260]</b>.</div>
+<div class="ans"><b>21.</b> queued → processing → done → confirmed hoặc discarded; nhánh failed/expired. Chỉ bước confirm (người dùng xác nhận) mới ghi kho.</div>
+<div class="ans"><b>22.</b> AI chậm vài giây; chạy trong api sẽ chiếm tài nguyên, làm chậm/treo request khác. Worker + hàng đợi: api trả lời ngay, việc nặng xếp hàng, giới hạn 30 s.</div>
+<div class="ans"><b>23.</b> Scheduler mỗi phút tìm scan kẹt: xếp hàng lại nếu chưa từng được xếp, hoặc đánh dấu expired nếu không worker nào chạy nó.</div>
+<div class="ans"><b>24.</b> Lọc cứng → chấm điểm khẩu vị → tối ưu tổ hợp → tính cơm. Lọc dị ứng/chế độ ăn là tuyệt đối.</div>
+<div class="ans"><b>25.</b> (3 + 2.5) / (4 + 5) = 5.5 / 9 ≈ <b>0.61</b>. Không dùng 0.75 vì ít dữ liệu dễ “ăn may”; shrinkage kéo về 0.5 cho tới khi có đủ phiếu.</div>
+<div class="ans"><b>26.</b> Lập lịch các bước nấu nhiều món. Ràng buộc: thứ tự bước; một việc chủ động một lúc; số bếp; mọi món xong trong 5 phút cuối; xào xong cuối. Mục tiêu tổng thời gian nhỏ nhất.</div>
+<div class="ans"><b>27.</b> Gửi lại do mất mạng không làm hai lần. Đang chạy → 409; có rồi cùng nội dung → trả lại response cũ; có rồi khác nội dung → 422; mới → làm và lưu response cùng transaction.</div>
+<div class="ans"><b>28.</b> Không ghi tương tác, bỏ thành phần “tín hiệu riêng”; chỉ dùng độ phổ biến chung + độ giống món yêu thích.</div>
+<div class="ans"><b>29.</b> api kiểm quyền rồi trả header bảo nginx tự gửi file từ đường dẫn nội bộ. Vừa an toàn (phân quyền ở Python) vừa nhanh (nginx truyền file).</div>
+<div class="ans"><b>30.</b> Test thường thử vài ví dụ cụ thể; kiểm thử thuộc tính khẳng định một tính chất đúng với mọi đầu vào và máy sinh hàng trăm ca ngẫu nhiên. Tastoria dùng cho: mâm luôn vừa kho và đúng cấu trúc; lịch CP-SAT luôn thoả luật; lọc dị ứng.</div>
+</div>
+
+<!-- C3 -->
+<div class="lesson">
+<h2>C3. Kịch bản trình bày 5 phút</h2>
+<p>Gợi ý: mở animation song song, chuyển tab theo từng phần.</p>
+<table>
+  <tr><th style="width:12%">Thời gian</th><th>Nói gì</th><th style="width:22%">Cho xem</th></tr>
+  <tr><td>0:00–0:45</td><td>“Backend Tastoria là REST API viết bằng Python FastAPI, theo kiến trúc modular monolith với 17 module. Dữ liệu trong PostgreSQL, Valkey làm hàng đợi và bộ đếm, worker riêng chạy AI. Tất cả chạy bằng Docker Compose trên máy chủ lab, ra Internet qua Cloudflare Tunnel.”</td><td>Animation tab <i>Tổng quan</i></td></tr>
+  <tr><td>0:45–1:45</td><td>“Mỗi request đi qua middleware, router, dependency kiểm token và dữ liệu, rồi service. Em dùng Unit of Work: một request một transaction, commit trước khi trả lời. Ranh giới module kiểm tra bằng import-linter.”</td><td>Tab <i>Bên trong api</i></td></tr>
+  <tr><td>1:45–2:30</td><td>“Bảo mật: argon2, access JWT 15 phút và refresh token 30 ngày xoay vòng có phát hiện dùng lại, khoá sau 5 lần sai, dữ liệu sức khoẻ mã hoá AES-256-GCM, đồng ý theo mục đích.”</td><td>Tab <i>Đăng nhập</i></td></tr>
+  <tr><td>2:30–3:15</td><td>“Quét tủ lạnh: ảnh vào hàng đợi, worker chạy YOLO ONNX, người dùng xác nhận thì mới ghi kho. Kho là sổ cái chỉ ghi thêm, số lượng là khoảng, độ tươi tính lúc đọc.”</td><td>Tab <i>Quét ảnh</i></td></tr>
+  <tr><td>3:15–4:15</td><td>“Ghép mâm: lọc cứng dị ứng, chấm điểm khẩu vị, tối ưu tổ hợp với ràng buộc tồn kho, cấu trúc mâm và thời gian nấu tính bằng CP-SAT, rồi bù cơm theo calo.”</td><td>Tab <i>Ghép mâm</i></td></tr>
+  <tr><td>4:15–5:00</td><td>“Nấu xong là một transaction có Idempotency-Key nên retry không trừ kho hai lần, hoàn tác được trong 10 phút. Hệ thống có test với DB thật, kiểm khớp hợp đồng OpenAPI và kiểm thử thuộc tính.”</td><td>Tab <i>Nấu xong</i></td></tr>
+</table>
+</div>
+
+<!-- C4 -->
+<div class="lesson">
+<h2>C4. Giảng viên hỏi — gợi ý trả lời</h2>
+<table>
+  <tr><th style="width:33%">Câu hỏi</th><th>Gợi ý trả lời</th></tr>
+  <tr><td>Sao không dùng microservices?</td><td>Nhóm nhỏ, một máy chủ, nhiều thao tác phải nguyên tử qua nhiều module. Microservices thêm mạng, giao dịch phân tán, nhiều thứ phải vận hành mà không có lợi ở quy mô này. Ranh giới đã rõ nên tách sau vẫn được (ADR 0001).</td></tr>
+  <tr><td>Sao dùng đồng bộ (sync) chứ không async?</td><td>Với vài chục người dùng đồng thời, FastAPI chạy endpoint sync trong threadpool nên DB không chặn event loop. Code đơn giản hơn, service là hàm thường nhận Session (ghi trong <code>core/db.py</code>).</td></tr>
+  <tr><td>Sao dùng Valkey/RQ mà không Kafka/RabbitMQ/Celery?</td><td>Đã cần Valkey cho bộ đếm đăng nhập; RQ rất đơn giản, đủ cho một hàng đợi scan; ít dịch vụ phải giám sát (ADR 0003).</td></tr>
+  <tr><td>Hệ thống chịu tải được bao nhiêu?</td><td>Thiết kế cho quy mô lab (vài chục người đồng thời): pool 5 kết nối DB, api 2 CPU. Điểm nghẽn là AI, đã tách sang worker có hàng đợi; tăng tải thì thêm worker. Nói thật là chưa đo tải lớn nếu chưa đo.</td></tr>
+  <tr><td>Nếu database chết?</td><td><code>/readyz</code> báo không sẵn sàng; request trả 5xx; dữ liệu đã commit không mất (durability). Volume DB được sao lưu; khoá mã hoá sao lưu riêng.</td></tr>
+  <tr><td>Làm sao biết code đúng hợp đồng API?</td><td>Test so mọi endpoint với openapi-v1.yaml (method, path, operationId, các trường trả về), và validate file theo chuẩn OpenAPI 3.1.</td></tr>
+  <tr><td>Chống tấn công thế nào?</td><td>SQL injection: ORM. Dò mật khẩu: argon2 + khoá 5 lần + rate limit. Token lộ: hạn ngắn, xoay vòng, thu hồi. Ảnh độc: làm sạch, chặn ảnh bom. Hạ tầng: chỉ một cổng loopback, container không đặc quyền.</td></tr>
+  <tr><td>AI có chính xác không?</td><td>Phần đánh giá mô hình thuộc báo cáo ML. Về backend: AI chỉ gợi ý, người dùng xác nhận; mô hình có phiên bản, kiểm SHA-256, đổi được không sửa code.</td></tr>
+  <tr><td>Phần nào em tự hào nhất?</td><td>Chọn một: Unit of Work + idempotency (không bao giờ trừ kho hai lần), hoặc ghép mâm có ràng buộc với lịch CP-SAT dùng chung, hoặc test thuộc tính.</td></tr>
+  <tr><td>Hạn chế / hướng phát triển?</td><td>Ranker đang là baseline, sẽ thay mô hình học máy; gợi ý thay thế bằng embedding chưa phục vụ; một máy chủ nên chưa có dự phòng khi máy hỏng.</td></tr>
+</table>
+<div class="box warn"><b class="t">Nguyên tắc khi bị hỏi điều chưa chắc</b>Nói: “Phần đó em chưa nắm chắc chi tiết, nhưng nguyên lý là …, và trong code nằm ở file …”. Trung thực + chỉ đúng chỗ trong code gây ấn tượng tốt hơn trả lời bịa.</div>
+</div>
+
+<!-- C5 -->
+<div class="lesson">
+<h2>C5. Bảng thuật ngữ</h2>
+<table>
+  <tr><th style="width:26%">Thuật ngữ</th><th>Nghĩa dễ hiểu</th><th style="width:12%">Bài</th></tr>
+  <tr><td>Frontend / Backend</td><td>Phần người dùng thấy / phần chạy trên máy chủ</td><td>A1</td></tr>
+  <tr><td>Server (máy chủ)</td><td>Máy tính bật 24/7 phục vụ yêu cầu qua mạng</td><td>A1</td></tr>
+  <tr><td>HTTP / HTTPS</td><td>Ngôn ngữ app–server nói chuyện / bản có mã hoá</td><td>A2</td></tr>
+  <tr><td>Request / Response</td><td>Yêu cầu / trả lời</td><td>A2</td></tr>
+  <tr><td>Method (GET, POST…)</td><td>Loại việc muốn làm</td><td>A2</td></tr>
+  <tr><td>Status code</td><td>Mã kết quả: 2xx ổn, 4xx lỗi app, 5xx lỗi server</td><td>A2</td></tr>
+  <tr><td>Header</td><td>Thông tin kèm theo request/response (token, kiểu nội dung…)</td><td>A2</td></tr>
+  <tr><td>JSON</td><td>Định dạng chữ để gửi dữ liệu</td><td>A3</td></tr>
+  <tr><td>API / Endpoint / REST</td><td>Thực đơn các cửa / một cửa / kiểu thiết kế đường dẫn là danh từ</td><td>A3</td></tr>
+  <tr><td>OpenAPI / Swagger</td><td>Bản hợp đồng API / trang xem và thử API</td><td>A3</td></tr>
+  <tr><td>Database, bảng, cột, dòng</td><td>Nơi lưu dữ liệu có cấu trúc</td><td>A4</td></tr>
+  <tr><td>Primary / Foreign key</td><td>Khoá định danh / khoá trỏ sang bảng khác</td><td>A4</td></tr>
+  <tr><td>Constraint (CHECK, UNIQUE)</td><td>Luật database tự kiểm tra</td><td>A4</td></tr>
+  <tr><td>SQL / ORM</td><td>Ngôn ngữ truy vấn / viết bằng Python thay SQL</td><td>A4</td></tr>
+  <tr><td>Migration</td><td>Phiên bản hoá cấu trúc database</td><td>A4</td></tr>
+  <tr><td>View</td><td>Bảng ảo = câu SELECT có tên</td><td>A4</td></tr>
+  <tr><td>UUID</td><td>Mã định danh ngẫu nhiên 128 bit</td><td>A4</td></tr>
+  <tr><td>Transaction, Commit, Rollback</td><td>Nhóm thao tác tất cả-hoặc-không / chốt / huỷ</td><td>A5</td></tr>
+  <tr><td>Lock, FOR UPDATE</td><td>Khoá dòng, bắt yêu cầu đồng thời xếp hàng</td><td>A5</td></tr>
+  <tr><td>ACID</td><td>4 tính chất của transaction</td><td>A5</td></tr>
+  <tr><td>Cache / Valkey</td><td>Bộ nhớ nhanh trong RAM</td><td>A6</td></tr>
+  <tr><td>Queue / Worker</td><td>Hàng đợi việc / tiến trình làm việc nền</td><td>A6</td></tr>
+  <tr><td>Cron / Scheduler</td><td>Chạy việc theo lịch</td><td>A6</td></tr>
+  <tr><td>Long-poll</td><td>Server giữ máy tới khi có kết quả</td><td>B9</td></tr>
+  <tr><td>Docker, image, container, Compose</td><td>Đóng gói / bản đóng gói / bản đang chạy / chạy nhiều container</td><td>A7</td></tr>
+  <tr><td>Reverse proxy (nginx)</td><td>Cổng vào đứng trước server</td><td>A7</td></tr>
+  <tr><td>Hash, salt, argon2</td><td>Băm một chiều, muối ngẫu nhiên, thuật toán băm mật khẩu</td><td>A8</td></tr>
+  <tr><td>Encryption, AES-GCM</td><td>Mã hoá hai chiều, có tem chống giả</td><td>A8</td></tr>
+  <tr><td>Token, JWT, claims</td><td>Vé vào cửa / vé có chữ ký / thông tin trong vé</td><td>A8</td></tr>
+  <tr><td>Refresh token rotation</td><td>Đổi refresh token mới mỗi lần dùng</td><td>B6</td></tr>
+  <tr><td>MFA / TOTP</td><td>Xác thực 2 lớp / mã 6 số đổi mỗi 30 giây</td><td>B6</td></tr>
+  <tr><td>Rate limit</td><td>Giới hạn số lần gọi trong một khoảng thời gian</td><td>A6</td></tr>
+  <tr><td>Middleware</td><td>Code mọi request đều đi qua</td><td>B3</td></tr>
+  <tr><td>Dependency injection</td><td>Framework tự chuẩn bị và “tiêm” thứ hàm cần</td><td>B3</td></tr>
+  <tr><td>Pydantic / validation</td><td>Kiểm hình dạng dữ liệu vào/ra</td><td>B3</td></tr>
+  <tr><td>Unit of Work</td><td>1 request = 1 transaction</td><td>B3</td></tr>
+  <tr><td>Outbox pattern</td><td>Ghi email vào bảng chờ, gửi sau commit</td><td>B3</td></tr>
+  <tr><td>RFC 9457</td><td>Chuẩn định dạng lỗi JSON</td><td>B3</td></tr>
+  <tr><td>Modular monolith</td><td>Một chương trình chia module có ranh giới</td><td>B4</td></tr>
+  <tr><td>Dependency inversion</td><td>Đưa hàm/handler vào thay vì import trực tiếp</td><td>B4</td></tr>
+  <tr><td>import-linter</td><td>Công cụ kiểm luật import giữa module</td><td>B4</td></tr>
+  <tr><td>Append-only ledger</td><td>Sổ cái chỉ ghi thêm</td><td>B5</td></tr>
+  <tr><td>Enum</td><td>Kiểu chỉ nhận danh sách giá trị cố định</td><td>B5</td></tr>
+  <tr><td>State machine</td><td>Tập trạng thái + luật chuyển trạng thái</td><td>B9</td></tr>
+  <tr><td>ONNX, YOLO</td><td>Định dạng chạy mô hình AI / mô hình phát hiện vật thể</td><td>B9</td></tr>
+  <tr><td>SHA-256</td><td>Mã băm để kiểm file không bị sửa</td><td>B9</td></tr>
+  <tr><td>Shrinkage</td><td>Kéo điểm của mục ít dữ liệu về mức trung bình</td><td>B10</td></tr>
+  <tr><td>Cosine similarity</td><td>Độ giống nhau giữa hai vector</td><td>B10</td></tr>
+  <tr><td>CP-SAT</td><td>Bộ giải ràng buộc/tối ưu của Google OR-Tools</td><td>B11</td></tr>
+  <tr><td>Makespan</td><td>Tổng thời gian từ bước đầu đến khi xong hết</td><td>B11</td></tr>
+  <tr><td>Idempotent / Idempotency-Key</td><td>Làm 1 hay n lần cùng kết quả / mã chống làm lại</td><td>B12</td></tr>
+  <tr><td>Consent / DSR</td><td>Sự đồng ý / yêu cầu xuất-xoá dữ liệu cá nhân</td><td>B14</td></tr>
+  <tr><td>X-Accel-Redirect</td><td>api kiểm quyền, nginx gửi file</td><td>B15</td></tr>
+  <tr><td>Health / readiness check</td><td>Còn sống? / sẵn sàng phục vụ?</td><td>B15</td></tr>
+  <tr><td>Property-based testing</td><td>Kiểm thử tính chất với dữ liệu sinh ngẫu nhiên</td><td>B15</td></tr>
+  <tr><td>ADR</td><td>Hồ sơ một quyết định kiến trúc và lý do</td><td>B2</td></tr>
+</table>
+<p class="small" style="margin-top:16px">Tài liệu viết dựa trên mã nguồn thật trong <code>backend/</code>, <code>deploy/</code>, <code>db/schema.sql</code> và <code>docs/adr/</code> của dự án Tastoria. Các con số đánh dấu “giả sử”/“minh hoạ” (hạn dùng, thời lượng nấu, E_bát, kcal món) chỉ để luyện tính toán, không phải dữ liệu thật trong catalog.</p>
+</div>
+
+</body>
+</html>

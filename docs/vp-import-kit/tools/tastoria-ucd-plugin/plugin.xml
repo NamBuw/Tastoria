@@ -1,0 +1,2 @@
+<plugin id="tastoria.ucd" name="Tastoria use case diagram builder" description="Draws the system-wide use case diagram (CLI only)" provider="Tastoria" class="tastoria.ucd.UcdPlugin" version="1.0.0">
+</plugin>
