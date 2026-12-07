@@ -3,6 +3,8 @@
 
   var SVG_NS = 'http://www.w3.org/2000/svg';
   var ASSET_VER = 'wave2-2026';
+  // App screenshots change with the UI; bump this when they are retaken.
+  var SCREEN_VER = 'ui-2026-12-07';
 
   var motionMql = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 
@@ -17,7 +19,7 @@
   function syncDeviceImg() {
     if (!previewImg) return;
     var screen = previewImg.getAttribute('data-screen') || 'quet';
-    previewImg.setAttribute('src', '/gioi-thieu/img/' + screen + '-light.webp?v=' + ASSET_VER);
+    previewImg.setAttribute('src', '/gioi-thieu/img/' + screen + '-light.webp?v=' + SCREEN_VER);
   }
 
   if (themeMeta) themeMeta.setAttribute('content', '#FAF8F5');
