@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backend Tastoria chuyển động</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: calm, warm, clear
+   IDEA a kitchen ticket rail: an order slip travels from station to station
+   PICTURE the live system map, a glowing order slip moving between stations, one scene per flow
+   COLOUR warm paper ground, terracotta stations, saffron slip, herb green for "saved", slate for clients
+   TYPE Be Vietnam Pro 800 for titles, 400/600 for text (full Vietnamese glyphs)
+   LAYOUT laptop: title row, stage left 2/3 with step list right; phone: title, stage, controls, list */
+:root{color-scheme:light dark;--bg:light-dark(#fff8ef,#1a120d);--ink:light-dark(#2a1d16,#f6eadf);--mute:light-dark(#76655a,#b9a698);--panel:light-dark(#ffffff,#251a13);--line:light-dark(#ecd9c6,#3e2c20);--terra:light-dark(#c2410c,#f07a45);--saff:light-dark(#e9a23b,#f2b851);--herb:light-dark(#2f7d4a,#5cc285);--slate:light-dark(#3d5a80,#8fb3dd);--plum:light-dark(#7b55a0,#b593d8);--red:light-dark(#b42318,#f07167)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro","Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.lead{color:var(--mute);margin:0;max-width:68ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px}
+.tabs button{font:600 15px/1 inherit;font-family:inherit;padding:12px 16px;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--terra);border-color:var(--terra);color:#fff}
+button:focus-visible{outline:3px solid var(--saff);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column}
+.fig{position:relative;min-height:400px;flex:1}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{min-height:5.2em;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--saff) 16%,transparent);margin-top:10px}
+.cap b{color:var(--terra)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.ctrl button{font:600 15px inherit;font-family:inherit;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.ctrl button.main{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:120px}
+.ctrl .count{margin-left:auto;color:var(--mute);font-size:14px;white-space:nowrap}
+.ctrl label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.ctrl input{accent-color:var(--terra);width:90px}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column}
+.side h2{font-size:20px;margin:0 0 4px;line-height:1.2}
+.side p{margin:0 0 10px;color:var(--mute);font-size:15px}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s;overflow:auto;flex:1;max-height:430px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;padding:8px 6px;border-radius:10px;cursor:pointer;font-size:15px;line-height:1.4}
+ol.steps li::before{content:counter(s);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--line);font-size:13px;font-weight:600}
+ol.steps li.done::before{background:var(--herb);color:#fff}
+ol.steps li.on{background:color-mix(in srgb,var(--terra) 12%,transparent)}
+ol.steps li.on::before{background:var(--terra);color:#fff}
+.say{margin-top:12px;padding:12px 14px;border-left:4px solid var(--herb);background:color-mix(in srgb,var(--herb) 10%,transparent);border-radius:8px;font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;font-family:"Be Vietnam Pro","Segoe UI",sans-serif}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.fig{min-height:460px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="band"><div class="wrap">
+  <h1>Backend Tastoria hoạt động thế nào</h1>
+  <p class="lead">Chọn một luồng, bấm Phát. “Phiếu order” màu vàng chạy giữa các trạm, giống phiếu gọi món trong bếp nhà hàng. Mỗi bước có lời giải thích bên dưới.</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="grid">
+    <section class="stage">
+      <div class="fig"><svg id="svg" role="img" aria-label="Sơ đồ luồng backend"></svg></div>
+      <div class="cap" id="cap" aria-live="polite"></div>
+      <div class="ctrl">
+        <button id="prev" type="button">← Lùi</button>
+        <button id="play" class="main" type="button">▶ Phát</button>
+        <button id="next" type="button">Tiếp →</button>
+        <label for="speed">Tốc độ <input id="speed" type="range" min="0.5" max="2" step="0.25" value="1"></label>
+        <span class="count" id="count"></span>
+      </div>
+    </section>
+    <aside class="side">
+      <h2 id="stitle"></h2>
+      <p id="sdesc"></p>
+      <ol class="steps" id="steps"></ol>
+      <div class="say" id="say"></div>
+    </aside>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--slate)"></i>Phía người dùng</span>
+    <span><i style="background:var(--terra)"></i>Máy chủ xử lý</span>
+    <span><i style="background:var(--herb)"></i>Nơi lưu dữ liệu</span>
+    <span><i style="background:var(--plum)"></i>Valkey (bộ nhớ nhanh, hàng đợi)</span>
+    <span><i style="background:var(--red)"></i>Worker chạy AI</span>
+  </div>
+</div></main>
+<script>
+{
+// node: id, label, sub, x, y (0..100 of the stage), kind; mobile layout transposes x/y
+const K={c:'--slate',s:'--terra',d:'--herb',q:'--plum',w:'--red',x:'--mute'};
+const S=[
+ {id:'tong-quan',tab:'Tổng quan',title:'Một yêu cầu đi khắp hệ thống',desc:'Người dùng mở màn hình Kho. App cần danh sách nguyên liệu.',
+  say:'“App gọi REST API qua HTTPS; nginx là cổng vào duy nhất, api FastAPI xử lý và đọc PostgreSQL.”',
+  nodes:[['app','App','điện thoại',8,50,'c'],['cf','Cloudflare','HTTPS',28,50,'x'],['ngx','nginx','cổng vào',48,50,'s'],['api','api','FastAPI',68,50,'s'],['pg','PostgreSQL','68 bảng',90,25,'d'],['vk','Valkey','bộ nhớ nhanh',90,78,'q']],
+  steps:[['app','cf','GET /pantry/lots','App gửi yêu cầu <b>GET /api/v1/pantry/lots</b> kèm access token. Dữ liệu được mã hoá HTTPS.'],
+   ['cf','ngx','request','Cloudflare Tunnel đưa yêu cầu vào máy chủ lab. Máy chủ <b>không mở cổng nào</b> ra Internet.'],
+   ['ngx','api','request','nginx chuyển yêu cầu cho <b>api</b>. nginx cũng tự trả ảnh và tệp lớn.'],
+   ['api','api','kiểm tra token','api kiểm tra chữ ký của <b>access token</b> (JWT) để biết ai đang hỏi. Sai hoặc hết hạn → <b>401</b>.'],
+   ['api','pg','SELECT lô kho','api đọc các lô nguyên liệu của đúng người dùng này trong <b>PostgreSQL</b>.'],
+   ['pg','api','dữ liệu','Database trả dữ liệu. api tính <b>độ tươi</b> của từng lô ngay lúc đọc.'],
+   ['api','app','200 + JSON','api trả <b>200 OK</b> kèm JSON. App vẽ danh sách với nhãn “tươi / dùng sớm / dùng ngay”.']]},
+ {id:'ben-trong',tab:'Bên trong api',title:'Các trạm bên trong api',desc:'Người dùng bấm “Gợi ý mâm cơm”: POST /meal-plans.',
+  say:'“Mỗi request là một transaction (Unit of Work). Service không tự commit; commit một lần trước khi gửi response, nên lỗi commit không bao giờ thành 200.”',
+  nodes:[['app','App','',7,50,'c'],['mw','Middleware','request_id, log',24,25,'s'],['rt','Router','tìm đường dẫn',41,50,'s'],['dep','Kiểm tra','token + JSON',58,25,'s'],['svc','Service','logic nghiệp vụ',75,50,'s'],['uow','Database','COMMIT',92,25,'d'],['err','Lỗi chuẩn','RFC 9457',58,82,'x']],
+  steps:[['app','mw','POST /meal-plans','Request vào <b>Middleware</b>: gắn mã <b>X-Request-ID</b>, ghi log, kiểm tra phiên bản app.'],
+   ['mw','rt','request','<b>Router</b> của module meal nhận đúng đường dẫn <b>/meal-plans</b>.'],
+   ['rt','dep','kiểm tra','FastAPI tự chạy “dependency”: đọc token → biết người dùng; <b>Pydantic</b> kiểm tra JSON đúng hình dạng.'],
+   ['dep','err','nếu sai','Nếu có vấn đề: thiếu token → <b>401</b>, dữ liệu sai → <b>422</b>. Lỗi luôn có dạng chuẩn với một <b>code</b> cố định.'],
+   ['dep','svc','hợp lệ','Hợp lệ → gọi <b>service.py</b> của module meal: đọc kho, hồ sơ, chọn món.'],
+   ['svc','uow','ghi mâm','Mọi thay đổi nằm trong <b>một transaction</b>. Xong việc mới <b>COMMIT</b> một lần. Lỗi giữa chừng → ROLLBACK, không có dữ liệu nửa vời.'],
+   ['uow','app','201 + mâm','Commit thành công rồi mới trả <b>201 Created</b>. Gửi email (nếu có) chỉ chạy <b>sau</b> commit.']]},
+ {id:'dang-nhap',tab:'Đăng nhập',title:'Đăng nhập và hai loại token',desc:'Access token sống 15 phút, refresh token 30 ngày.',
+  say:'“JWT 15 phút cộng refresh token opaque 30 ngày, xoay vòng mỗi lần dùng; dùng lại token cũ thì huỷ cả phiên. Sai 5 lần theo email+IP thì khoá 15 phút.”',
+  nodes:[['app','App','',8,50,'c'],['api','identity','module đăng nhập',45,50,'s'],['vk','Valkey','đếm lần sai',82,18,'q'],['pg','PostgreSQL','users, refresh_tokens',82,82,'d']],
+  steps:[['app','api','email + mật khẩu','App gửi <b>POST /auth/login</b> với email và mật khẩu.'],
+   ['api','vk','đã sai mấy lần?','Hỏi Valkey: cặp (email, IP) này đã sai bao nhiêu lần? Sai <b>5 lần</b> → khoá <b>15 phút</b>.'],
+   ['api','pg','tìm user','Tìm người dùng. Mật khẩu chỉ lưu dạng <b>băm argon2</b>; băm mật khẩu vừa nhập rồi so sánh.'],
+   ['pg','api','khớp','Khớp. Tạo <b>access token</b> (JWT, 15 phút) và <b>refresh token</b> (chuỗi ngẫu nhiên, 30 ngày, lưu dạng băm).'],
+   ['api','app','2 token','Trả về hai token. Từ giờ mọi request gửi kèm access token.'],
+   ['app','api','refresh','15 phút sau access token hết hạn. App gửi <b>POST /auth/refresh</b> với refresh token.'],
+   ['api','pg','xoay vòng','Huỷ refresh token cũ, cấp cái mới (<b>xoay vòng</b>). Ai dùng lại token cũ → nghi bị đánh cắp → huỷ cả phiên.'],
+   ['api','app','token mới','App nhận cặp token mới, người dùng không phải đăng nhập lại.']]},
+ {id:'quet-anh',tab:'Quét ảnh',title:'Quét tủ lạnh bằng AI',desc:'Việc chậm (AI) chạy ở worker riêng, api trả lời ngay.',
+  say:'“Ảnh được xếp hàng trong Valkey/RQ; worker chạy YOLO dạng ONNX với timeout 30 giây. AI chỉ gợi ý, người dùng xác nhận thì mới ghi kho.”',
+  nodes:[['app','App','',8,50,'c'],['api','scan','module quét',34,50,'s'],['disk','Ổ đĩa','ảnh đã làm sạch',34,12,'d'],['vk','Valkey','hàng đợi scan',62,12,'q'],['wk','worker','YOLO (ONNX)',90,30,'w'],['pg','PostgreSQL','scans, pantry',76,85,'d']],
+  steps:[['app','api','ảnh tủ lạnh','App gửi <b>POST /scans</b> kèm ảnh.'],
+   ['api','disk','lưu ảnh','Ảnh được làm sạch (xoá metadata, chống ảnh bom) và lưu lên ổ đĩa. Scan ở trạng thái <b>queued</b>.'],
+   ['api','vk','xếp hàng','Đưa một “việc” vào hàng đợi <b>scan</b> trong Valkey.'],
+   ['api','app','202 đang xử lý','api trả lời <b>ngay</b>, không phải chờ AI. App bắt đầu hỏi chờ kết quả (long-poll).'],
+   ['vk','wk','lấy việc','Worker lấy việc, chuyển scan sang <b>processing</b>.'],
+   ['wk','wk','nhận diện','Mô hình <b>YOLO</b> tìm nguyên liệu trong ảnh. Tối đa <b>30 giây</b>.'],
+   ['wk','pg','kết quả','Ghi các nguyên liệu tìm được, scan → <b>done</b>.'],
+   ['pg','app','chip gợi ý','App hiện các “chip” nguyên liệu. Người dùng sửa nếu AI nhầm.'],
+   ['app','api','xác nhận','Người dùng bấm <b>Xác nhận</b>: POST /scans/{id}/confirm.'],
+   ['api','pg','thêm vào kho','Chỉ lúc này kho mới được ghi. Dòng scan bị khoá để hai máy bấm cùng lúc cũng chỉ ghi <b>một lần</b>.']]},
+ {id:'ghep-mam',tab:'Ghép mâm',title:'Ghép mâm cơm phù hợp',desc:'Từ hàng trăm công thức chọn ra một mâm: mặn, rau, canh và cơm.',
+  say:'“Lọc cứng dị ứng trước, chấm điểm khẩu vị, rồi tối ưu tổ hợp dưới ràng buộc tồn kho, cấu trúc mâm, thời gian nấu; bù cơm theo mục tiêu calo.”',
+  nodes:[['app','App','',7,50,'c'],['cat','catalog','kho công thức',26,18,'d'],['flt','Lọc an toàn','dị ứng, chế độ ăn',42,50,'s'],['rk','Chấm điểm','khẩu vị ŝ',60,18,'s'],['pan','pantry','kho nhà',60,84,'d'],['cmp','Tối ưu','chọn tổ hợp',78,50,'s'],['rice','Tính cơm','theo calo',93,84,'s']],
+  steps:[['app','flt','tạo mâm','App gửi <b>POST /meal-plans</b>: bữa trưa, 3 người, có người ăn cùng dị ứng tôm.'],
+   ['cat','flt','công thức','Lấy toàn bộ công thức đã xuất bản từ <b>catalog</b>.'],
+   ['flt','rk','món an toàn','<b>Loại cứng</b> mọi món chứa chất gây dị ứng của bạn <i>và người ăn cùng</i>, món vi phạm chế độ ăn. Quy tắc tuyệt đối.'],
+   ['rk','cmp','điểm từng món','Chấm điểm khẩu vị: <b>0.5 × phổ biến + 0.5 × giống món yêu thích</b> (+ tín hiệu riêng nếu bạn đồng ý cá nhân hoá).'],
+   ['pan','cmp','tồn kho + độ tươi','Đọc kho: còn gì, lô nào <b>sắp hỏng</b> thì được thưởng điểm khi dùng.'],
+   ['cmp','cmp','tối ưu','Chọn tổ hợp: <b>khẩu vị + dùng đồ sắp hỏng − lệch calo − trùng lặp</b>, phải đủ nguyên liệu, đúng cấu trúc mâm, nấu kịp giờ.'],
+   ['cmp','rice','mâm','Tính số bát cơm (0.5–3 bát/người) để bù phần calo còn thiếu so với mục tiêu bữa.'],
+   ['rice','app','mâm cơm','App nhận mâm cơm. Người dùng có thể đổi món, ghim món, xem nguyên liệu thay thế.']]},
+ {id:'nau-xong',tab:'Nấu xong',title:'Nấu xong: tất cả hoặc không gì cả',desc:'Một nút bấm, bốn thay đổi, một transaction. Mạng rớt cũng không trừ kho hai lần.',
+  say:'“Hoàn tất nấu là một transaction: phiên nấu, trừ kho, trạng thái mâm, tương tác. Idempotency-Key giúp gửi lại không trừ kho lần hai; hoàn tác được trong 10 phút.”',
+  nodes:[['app','App','',7,50,'c'],['api','cooking','Idempotency-Key',32,50,'s'],['ses','Phiên nấu','→ completed',64,10,'d'],['pan','Kho','trừ lô khẩn trước',88,36,'d'],['plan','Mâm','→ cooked',88,70,'d'],['ev','Tương tác','nếu đồng ý',64,92,'d']],
+  steps:[['app','api','complete + key','Bấm <b>Nấu xong</b>. App gửi kèm <b>Idempotency-Key</b> (mã duy nhất cho thao tác này).'],
+   ['api','ses','1','Bắt đầu transaction. Phiên nấu → <b>completed</b>.'],
+   ['api','pan','2','Trừ kho, <b>lô sắp hỏng trước</b>. Mỗi lần trừ là một dòng mới trong sổ cái.'],
+   ['api','plan','3','Mâm cơm → <b>cooked</b>.'],
+   ['api','ev','4','Ghi “đã nấu / thích” nếu bạn đồng ý cá nhân hoá. Rồi <b>COMMIT</b> cả 4 cùng lúc.'],
+   ['api','app','200','Trả kết quả. Giả sử mạng rớt, app <b>không nhận được</b>.'],
+   ['app','api','gửi lại, cùng key','App tự gửi lại với <b>cùng Idempotency-Key</b>.'],
+   ['api','app','kết quả cũ','Server nhận ra key cũ → trả <b>đúng kết quả lần đầu</b>. Kho chỉ bị trừ <b>một lần</b>. Bấm nhầm thì có nút hoàn tác trong 10 phút.']]}
+];
+const $=id=>document.getElementById(id), svg=$('svg');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let sc=0, st=-1, playing=false, timer=0, anim=0, tok={x:0,y:0,label:''}, pos={};
+// light-dark() values must be resolved before they go into SVG attributes
+const probe=document.body.appendChild(document.createElement('i'));probe.hidden=true;
+const css=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color;};
+const esc=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+function layout(){
+  const W=svg.clientWidth,H=svg.clientHeight,mob=W<560,pad=mob?50:70;
+  pos={};
+  for(const [id,,,x,y] of S[sc].nodes){
+    const [px,py]=mob?[y,x]:[x,y];
+    pos[id]={x:pad+(W-2*pad)*px/100,y:44+(H-96)*py/100};
+  }
+  return {W,H,mob};
+}
+function draw(){
+  const {W,H,mob}=layout(), s=S[sc], step=s.steps[st];
+  const used=new Set(s.steps.slice(0,st+1).flatMap(([a,b])=>[a+'>'+b]));
+  const pairs=[...new Set(s.steps.filter(([a,b])=>a!==b).map(([a,b])=>[a,b].sort().join('|')))];
+  let h=`<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="${css('--mute')}"/></marker></defs>`;
+  for(const p of pairs){const [a,b]=p.split('|'),A=pos[a],B=pos[b];const lit=used.has(a+'>'+b)||used.has(b+'>'+a);
+    h+=`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${lit?css('--terra'):css('--line')}" stroke-width="${lit?3:2}" stroke-dasharray="${lit?'':'6 6'}"/>`;}
+  const r=mob?30:40, active=step?new Set([step[0],step[1]]):new Set();
+  for(const [id,label,sub,, ,k] of s.nodes){const P=pos[id],c=css(K[k]),on=active.has(id);
+    h+=`<g><ellipse cx="${P.x}" cy="${P.y+r*0.9}" rx="${r*1.05}" ry="${r*0.22}" fill="${css('--ink')}" opacity=".08"/>
+    <circle cx="${P.x}" cy="${P.y}" r="${r+(on?6:0)}" fill="${c}" opacity="${on?.22:.1}"/>
+    <circle cx="${P.x}" cy="${P.y}" r="${r}" fill="${css('--panel')}" stroke="${c}" stroke-width="${on?4:2.5}"/>
+    <circle cx="${P.x}" cy="${P.y}" r="${r*0.42}" fill="${c}"/>
+    <path d="M${P.x-r*0.25},${P.y-r*0.12}a${r*0.3},${r*0.3} 0 0 1 ${r*0.36},-${r*0.18}" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>
+    <text x="${P.x}" y="${P.y+r+18}" text-anchor="middle" font-weight="700" font-size="${mob?13:15}" fill="${css('--ink')}">${esc(label)}</text>
+    ${sub?`<text x="${P.x}" y="${P.y+r+34}" text-anchor="middle" font-size="13" fill="${css('--mute')}">${esc(sub)}</text>`:''}</g>`;}
+  if(step){const w=Math.max(70,tok.label.length*7.6+22);
+    h+=`<g transform="translate(${tok.x},${tok.y})"><rect x="${-w/2}" y="-15" width="${w}" height="30" rx="6" fill="${css('--saff')}" stroke="${css('--ink')}" stroke-width="1.5"/>
+    <text text-anchor="middle" y="5" font-size="13" font-weight="700" fill="#2a1d16" style="stroke:none">${esc(tok.label)}</text></g>`;}
+  svg.innerHTML=h;
+}
+function go(i){
+  const s=S[sc]; st=Math.max(-1,Math.min(i,s.steps.length-1)); cancelAnimationFrame(anim);
+  const step=s.steps[st];
+  $('cap').innerHTML=step?step[3]:'Bấm <b>▶ Phát</b> để xem từng bước, hoặc bấm vào một bước ở danh sách bên cạnh.';
+  $('count').textContent=`Bước ${st+1} / ${s.steps.length}`;
+  [...$('steps').children].forEach((li,j)=>{li.className=j<st?'done':j===st?'on':'';});
+  $('steps').children[st]?.scrollIntoView({block:'nearest'});
+  if(!step){draw();return;}
+  layout(); const A=pos[step[0]],B=pos[step[1]]; tok.label=step[2];
+  const dur=reduce?0:900/+$('speed').value, t0=performance.now();
+  const self=step[0]===step[1];
+  const tick=now=>{const k=dur?Math.min(1,(now-t0)/dur):1,e=k<.5?2*k*k:1-((-2*k+2)**2)/2;
+    if(self){tok.x=A.x;tok.y=A.y-50*Math.sin(Math.PI*e)-(k>=1?0:0);}
+    else{tok.x=A.x+(B.x-A.x)*e;tok.y=A.y+(B.y-A.y)*e-40*Math.sin(Math.PI*e);}
+    draw(); if(k<1)anim=requestAnimationFrame(tick);};
+  anim=requestAnimationFrame(tick);
+}
+function setPlay(p){playing=p;$('play').textContent=p?'⏸ Dừng':'▶ Phát';clearTimeout(timer);if(p)loop();}
+function loop(){
+  if(!playing)return;
+  if(st>=S[sc].steps.length-1){setPlay(false);return;}
+  go(st+1); timer=setTimeout(loop,3400/+$('speed').value);
+}
+function scene(i,push){
+  sc=i; setPlay(false); const s=S[i];
+  [...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-selected',j===i));
+  $('stitle').textContent=s.title; $('sdesc').textContent=s.desc; $('say').innerHTML='<b>Nói với giảng viên:</b> '+esc(s.say);
+  $('steps').innerHTML=s.steps.map(x=>`<li><span>${x[3]}</span></li>`).join('');
+  [...$('steps').children].forEach((li,j)=>li.onclick=()=>{setPlay(false);go(j);});
+  if(push&&location.hash!=='#'+s.id)history.replaceState(null,'','#'+s.id);
+  go(-1);
+}
+$('tabs').innerHTML=S.map((s,i)=>`<button type="button" role="tab" id="t-${s.id}">${s.tab}</button>`).join('');
+[...$('tabs').children].forEach((b,i)=>b.onclick=()=>scene(i,true));
+$('play').onclick=()=>{if(!playing&&st>=S[sc].steps.length-1)go(-1);setPlay(!playing);};
+$('next').onclick=()=>{setPlay(false);go(st+1);};
+$('prev').onclick=()=>{setPlay(false);go(st-1);};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click();if(e.key===' '){e.preventDefault();$('play').click();}});
+const fromHash=()=>{const j=S.findIndex(s=>'#'+s.id===location.hash);scene(j<0?0:j,false);};
+addEventListener('hashchange',fromHash);
+const ro=new ResizeObserver(()=>draw()); ro.observe(svg);
+new MutationObserver(()=>draw()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+fromHash();
+}
+</script>
+</body>
+</html>

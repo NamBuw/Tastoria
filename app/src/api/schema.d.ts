@@ -645,7 +645,7 @@ export interface paths {
         };
         /**
          * Tìm nguyên liệu
-         * @description Tìm theo tên hoặc từ đồng nghĩa; chỉ is_active = true. Dùng khi sửa chip quét, thêm lô, thêm đồ đi chợ.
+         * @description Tìm theo tên hoặc từ đồng nghĩa; chỉ is_active = true. Dùng khi sửa chip quét, thêm lô, thêm đồ đi chợ. Có q thì kết quả khớp nhất đứng trước (trùng tên, rồi bắt đầu bằng q, rồi một từ bắt đầu bằng q, rồi chứa q); con trỏ trang giữ thứ tự đó.
          */
         get: operations["catalog_list_ingredients"];
         put?: never;

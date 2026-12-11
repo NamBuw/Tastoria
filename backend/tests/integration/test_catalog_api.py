@@ -96,6 +96,37 @@ def test_ingredient_search_by_name_or_synonym(kb_client: TestClient) -> None:
     assert len(ids) == len(set(ids))
 
 
+def test_ingredient_search_puts_the_closest_name_first(kb_client: TestClient) -> None:
+    """The catalog has many "cà chua …" products; the plain ingredient must still be the first chip."""
+    s = bearer(register(kb_client))
+    for typed in ("cà chua", "ca chua", "CÀ CHUA"):
+        items = kb_client.get(f"{API}/ingredients", params={"q": typed, "limit": 12}, headers=s).json()["items"]
+        assert items[0]["name_vi"] == "cà chua", typed
+    names = [x["name_vi"] for x in kb_client.get(f"{API}/ingredients", params={"q": "cà chua", "limit": 100},
+                                                 headers=s).json()["items"]]  # fmt: skip
+    starts = [n for n in names if n.startswith("cà chua")]
+    mid = [n for n in names if " cà chua" in n and not n.startswith("cà chua")]  # e.g. "xốt cà chua …"
+    assert starts and mid
+    assert max(names.index(n) for n in starts) < min(names.index(n) for n in mid if n.startswith("xốt"))
+    # paging through a search keeps the order and never repeats or drops a result
+    whole = kb_client.get(f"{API}/ingredients", params={"q": "trứng", "limit": 100}, headers=s).json()
+    assert whole["next_cursor"] is None
+    paged: list[str] = []
+    cursor = None
+    while True:
+        params = {"q": "trứng", "limit": 5} | ({"cursor": cursor} if cursor else {})
+        page = kb_client.get(f"{API}/ingredients", params=params, headers=s).json()
+        paged += [x["id"] for x in page["items"]]
+        cursor = page["next_cursor"]
+        if not cursor:
+            break
+    assert paged == [x["id"] for x in whole["items"]]
+    # a cursor from the plain list is not a search cursor
+    plain = kb_client.get(f"{API}/ingredients", params={"limit": 1}, headers=s).json()
+    bad = kb_client.get(f"{API}/ingredients", params={"q": "trứng", "cursor": plain["next_cursor"]}, headers=s)
+    assert bad.status_code == 400
+
+
 def test_snapshot_has_the_whole_catalog_and_an_etag(kb_client: TestClient) -> None:
     s = bearer(register(kb_client))
     r = kb_client.get(f"{API}/catalog/snapshot", headers=s)

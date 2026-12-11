@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '@/components/domain';
 import { groupLotsByIngredient } from '@/lib/pantryDisplay';
 import { useLots } from '@/lib/queries';
-import { FONT, isCompactRail, RAIL, space, TABLET_MIN, uiScale, useScaled, useTheme, useUiScale } from '@/theme';
+import { BADGE_INK, FONT, isCompactRail, RAIL, space, TABLET_MIN, uiScale, useScaled, useTheme, useUiScale } from '@/theme';
 
 import { BowlMark, BrandWordmark } from './Brand';
 import { homeHeaderMode, HomeShortcutRow } from './HomeShortcuts';
@@ -177,7 +177,7 @@ function TopIcon({
       <Icon name={icon} color={c.onBrand} size={26} />
       {badge ? (
         <View style={[styles.badge, { backgroundColor: c.brandDot, borderColor: c.brand }]}>
-          <Text style={[styles.badgeText, { color: c.espresso }]}>{badge > 9 ? '9+' : badge}</Text>
+          <Text style={[styles.badgeText, { color: BADGE_INK }]}>{badge > 9 ? '9+' : badge}</Text>
         </View>
       ) : null}
     </Pressable>

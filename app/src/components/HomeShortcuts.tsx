@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useShoppingItems } from '@/lib/queries';
-import { FONT, useScaled, useTheme } from '@/theme';
+import { BADGE_INK, FONT, useScaled, useTheme } from '@/theme';
 
 import { Icon, type IconName } from './domain';
 
@@ -64,7 +64,7 @@ function ShortcutButton({ icon, label, onPress, testID, badge, layout }: Shortcu
       <Icon name={icon} size={iconSize} color="#FFFFFF" />
       {badge ? (
         <View style={[styles.badge, { backgroundColor: c.brandDot, borderColor: c.brand }]}>
-          <Text style={{ ...FONT.bold, fontSize: 10, lineHeight: 12, color: c.espresso }}>{badge > 9 ? '9+' : badge}</Text>
+          <Text style={{ ...FONT.bold, fontSize: 10, lineHeight: 12, color: BADGE_INK }}>{badge > 9 ? '9+' : badge}</Text>
         </View>
       ) : null}
     </View>

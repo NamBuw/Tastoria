@@ -166,7 +166,7 @@ export function ShoppingListBody() {
             styles.tick,
             { width: k(30), height: k(30), borderColor: done ? c.herb : c.border, backgroundColor: done ? c.herb : 'transparent' },
           ]}>
-          {done ? <Icon name="check" size={18} color="#FFFFFF" /> : null}
+          {done ? <Icon name="check" size={18} color={c.onLime} /> : null}
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text

@@ -1,5 +1,7 @@
 """E2E flow on the web export (python playwright): register → onboarding → pantry by hand → tray → swap → cook →
-finish → undo, with a light and a dark screenshot of each screen (390×844).
+finish → undo → journal → Hồ sơ → settings (incl. Giao diện sáng/tối), with a light and a dark screenshot of each
+screen (390×844). The app follows the browser's colour scheme until a mode is picked in Cài đặt, so the dark shots
+come from `emulate_media(color_scheme='dark')`.
 Run against `npm run serve:web` backed by a real API with the catalog imported:
     WEB_URL=http://127.0.0.1:8080 python scripts/e2e_flow.py docs/screenshots
 """
@@ -80,10 +82,11 @@ def run():
         tid('add-lot-submit').click()
         tid('sheet-add-lot').wait_for(state='detached')
         pg.wait_for_timeout(300)
-    pg.get_by_text('10/10 lô').wait_for()
+    pg.get_by_text('10 món').first.wait_for()
     shot('12-kho')
     # tray
-    pg.goto(BASE+'/mam'); tid('screen-tray').wait_for()
+    pg.goto(BASE+'/mam'); tid('screen-tray').wait_for(); pg.wait_for_timeout(1500); shot('12b-nau-nhanh')
+    tid('cook-mode-tray').click()  # Nấu ăn opens on "Nấu nhanh 1–2 món" until a tray exists
     tid('make-plan').wait_for(); shot('13-mam-ghep')
     tid('make-plan').click()
     tid('plan-view').wait_for(); shot('14-mam-com-hom-nay')
@@ -121,7 +124,7 @@ def run():
     tid('cook-step-done').click(); pg.wait_for_timeout(300)
     tid('cook-finish').click()
     tid('screen-finish').wait_for()
-    pg.get_by_role('radio', name='Hợp gu').first.click()
+    pg.get_by_role('radio', name='Ngon, sẽ nấu lại').first.click()
     shot('21-nau-xong-cham')
     tid('finish-submit').click()
     tid('screen-finished').wait_for(timeout=20000); shot('22-da-tru-kho')
@@ -132,11 +135,20 @@ def run():
     pg.goto(BASE+'/kho'); tid('screen-pantry').wait_for(); pg.wait_for_timeout(500); shot('25-kho-sau-hoan-tac')
     pg.goto(BASE+'/di-cho'); tid('screen-shopping').wait_for(); shot('26-di-cho')
     # cook the tray again and keep it, so the journal has a day with data
-    pg.goto(BASE+'/mam'); tid('start-cooking').click(); tid('screen-cooking').wait_for()
+    pg.goto(BASE+'/mam'); tid('screen-tray').wait_for(); pg.wait_for_timeout(800)
+    if not tid('start-cooking').count(): tid('cook-mode-tray').click()
+    tid('start-cooking').click(); tid('screen-cooking').wait_for()
     tid('cook-finish').click(); tid('finish-submit').click(); tid('screen-finished').wait_for(timeout=20000)
     pg.goto(BASE+'/nhat-ky'); tid('screen-journal').wait_for(); pg.wait_for_timeout(800); shot('27-nhat-ky')
     pg.goto(BASE+'/bep'); tid('screen-home').wait_for(); pg.wait_for_timeout(800); shot('28-trang-chu')
+    pg.goto(BASE+'/ho-so'); tid('screen-profile').wait_for(); pg.wait_for_timeout(800); shot('35-ho-so')
     pg.goto(BASE+'/cai-dat'); tid('screen-settings').wait_for(); shot('29-cai-dat')
+    # Giao diện: follow the device by default; picking "Tối" turns the app dark even in a light browser
+    tid('settings-appearance').click(); tid('settings-appearance-body').wait_for(); shot('29b-cai-dat-giao-dien')
+    pg.get_by_role('radio', name='Tối', exact=True).click(); pg.wait_for_timeout(500)
+    pg.screenshot(path=f'{OUT}/29c-cai-dat-chon-toi.png'); print('shot 29c-cai-dat-chon-toi', flush=True)
+    pg.get_by_role('radio', name='Theo cài đặt của máy').click(); pg.wait_for_timeout(300)
+    tid('settings-appearance').click()
     tid('settings-consent').click(); pg.wait_for_timeout(800); shot('30-cai-dat-dong-y')
     pg.goto(BASE+'/kham-pha'); tid('screen-explore').wait_for(); shot('34-kham-pha')
     pg.goto(BASE+'/quet?mode=fridge'); tid('screen-scan').wait_for(); shot('31-quet')

@@ -101,7 +101,7 @@ Hệ thống Tastoria đáp ứng đầy đủ 7 nhóm yêu cầu chức năng c
 - **NFR-USABILITY (Trải nghiệm người dùng UI/UX)**:
   - Thiết kế theo hệ thống **Tastoria Editorial (`editorial-v10`, đồng bộ `ui-design-craft` & W3C DTCG)** tại [04-figma-va-design-system.md](../../handover/04-figma-va-design-system.md): Chế độ sáng (`#FFFFFF` / `#F7F5F2`, mực `#1C1917`, nhấn đất nung `#B84225`, độ tươi `#2E6B4F`) và Chế độ tối tự động theo hệ điều hành (`#141210` / `#1E1B18`, mực `#F7F3EC`, nhấn `#F0A389`), kiểu chữ đồng nhất `Newsreader` (logo/tiêu đề) + `Manrope` (nội dung).
   - Đảm bảo độ tương phản tiếp cận **WCAG 2.1 Level AA** ($\ge 4.5:1$ cho văn bản thường), kích thước vùng chạm (Touch targets) $\ge 48 \times 48\text{ dp}$.
-  - Hỗ trợ song song Chế độ sáng (Light Mode) và Chế độ tối (Dark Mode) tự động theo cài đặt hệ thống (`useColorScheme()` / `prefers-color-scheme`).
+  - Hỗ trợ song song Chế độ sáng (Light Mode) và Chế độ tối (Dark Mode) mặc định theo cài đặt hệ thống (`useColorScheme()` / `prefers-color-scheme`); người dùng có thể chọn cố định Sáng hoặc Tối trong Cài đặt → Giao diện sáng / tối (lưu trên máy).
 
 #### c. Biểu đồ Use Case tổng quát của ứng dụng di động
 
@@ -358,7 +358,7 @@ erDiagram
 #### 1. Mô tả chi tiết chức năng
 - **Mục tiêu**: Cung cấp giao diện trực quan cho người dùng quản lý toàn bộ thực phẩm trong gia đình theo từng vị trí (Ngăn mát, Ngăn đông, Tủ gia vị); cung cấp công cụ quét thông minh (Smart Scan) bằng camera để nhận diện tức thì hàng loạt thực phẩm.
 - **Luồng thực hiện (Activity Flow)** *(chi tiết xem [AD01a-quet-va-xac-nhan.svg](../../uml/out/activity/AD01a-quet-va-xac-nhan.svg) & [03-luong-activity-va-compose.md](../../handover/03-luong-activity-va-compose.md))*:
-  1. Người dùng mở tab "Kho", xem danh sách lô nguyên liệu sắp xếp theo độ khẩn cấp tăng dần.
+  1. Người dùng mở tab "Tủ lạnh", xem danh sách lô nguyên liệu sắp xếp theo độ khẩn cấp tăng dần.
   2. Người dùng nhấn "Quét ảnh" / "Quét tủ lạnh" (`quet/index.tsx`), dùng `expo-image-picker` chụp ảnh mới hoặc chọn ảnh có sẵn (1–2 ảnh, thu nhỏ cạnh dài tối đa 1280 px định dạng JPEG trước khi gửi).
   3. Ứng dụng gửi `POST /api/v1/scans` (kèm `Idempotency-Key`) và long-poll `GET /api/v1/scans/{id}` để nhận kết quả từ worker.
   4. Worker RQ chạy mô hình ONNX `YOLO26n` nhận diện khung bao và phân loại nhãn nguyên liệu.
@@ -398,7 +398,7 @@ erDiagram
 #### 1. Mô tả chi tiết chức năng
 - **Mục tiêu**: Đưa ra các gợi ý món ăn phù hợp với khẩu vị gia đình; tự động ghép bộ 3 món (Mặn, Canh, Rau) tạo nên mâm cơm cân bằng, ưu tiên sử dụng nguyên liệu sẵn có trong kho để giảm lãng phí thực phẩm.
 - **Luồng thực hiện (Activity Flow)**:
-  1. Người dùng mở tab "Mâm", hệ thống tự động tải gợi ý mâm cơm tối ưu nhất cho bữa ăn hôm nay.
+  1. Người dùng mở tab "Nấu ăn" → "Mâm cơm 3 món", hệ thống tự động tải gợi ý mâm cơm tối ưu nhất cho bữa ăn hôm nay.
   2. Người dùng có thể nhấn "Đổi mâm khác" hoặc tùy chỉnh từng món trong mâm.
   3. Khi một món thiếu nguyên liệu, người dùng nhấn vào nguyên liệu thiếu: Hệ thống hiển thị danh sách các nguyên liệu thay thế tương thích cao nhất.
   4. Người dùng xác nhận mâm cơm và chuyển sang bước lên lịch nấu.
@@ -478,18 +478,18 @@ erDiagram
 #### 1. Mô tả chi tiết chức năng
 - **Mục tiêu**: Giúp người dùng lên kế hoạch đi chợ thông minh, chỉ mua đúng những thứ còn thiếu; ghi nhận lịch sử dinh dưỡng để theo dõi sức khỏe dài hạn; đảm bảo ứng dụng hoạt động thông suốt cả khi mất mạng.
 - **Luồng thực hiện (Activity Flow)**:
-  1. Khi người dùng lên kế hoạch mâm cơm tuần, hệ thống tự động so khớp với kho thực phẩm hiện tại để tính toán danh sách các món còn thiếu và đưa vào tab "Đi chợ".
-  2. Tại siêu thị/chợ, người dùng mở tab "Đi chợ" (kể cả khi mất sóng điện thoại) và tích chọn các món đã mua.
+  1. Khi người dùng lên kế hoạch mâm cơm tuần, hệ thống tự động so khớp với kho thực phẩm hiện tại để tính toán danh sách các món còn thiếu và đưa vào danh sách "Đi chợ".
+  2. Tại siêu thị/chợ, người dùng mở màn "Đi chợ" (từ lối tắt trên Hôm nay hoặc thẻ Đi chợ trong Tủ lạnh; kể cả khi mất sóng điện thoại) và tích chọn các món đã mua.
   3. Nhấn nút "Nhập kho đã mua": Các nguyên liệu tích chọn tự động chuyển thành lô mới trong kho tủ lạnh.
-  4. Người dùng theo dõi tab "Nhật ký" để xem biểu đồ thống kê dinh dưỡng theo tuần/tháng và tỷ lệ giải cứu thực phẩm.
+  4. Người dùng mở tab "Hồ sơ" → "Nhật ký ăn uống" để xem biểu đồ thống kê dinh dưỡng theo tuần/tháng và tỷ lệ giải cứu thực phẩm.
 - **Ràng buộc nghiệp vụ**:
   - *BR-SHOP-01*: Số lượng nguyên liệu trong danh sách đi chợ được tự động làm tròn theo quy cách đóng gói thông thường (ví dụ: mua theo lạng, túi, quả).
   - *BR-SYNC-01*: Dữ liệu tạo cục bộ ngoại tuyến phải mang UUID duy nhất phía client để tránh xung đột định danh khi đồng bộ lên máy chủ.
 
 #### 2. Thiết kế giao diện (UI/UX)
-- Màn hình Tab Đi chợ (`app/src/app/(tabs)/di-cho.tsx`) & Tab Nhật ký (`app/src/app/(tabs)/nhat-ky.tsx`):
-  - Tab Đi chợ cho phép thêm đồ cần mua (`POST /api/v1/shopping-items`), đánh dấu đã mua và nhấn **Đưa vào kho** (`POST /api/v1/shopping-items/{id}/to-pantry`) để nạp thẳng vào kho tủ lạnh.
-  - Tab Nhật ký hiển thị các bữa đã nấu trong tuần kèm tổng calo/người so với mục tiêu, khẩu phần đa lượng và số lô thực phẩm cận hạn được dùng kịp.
+- Màn hình Đi chợ (`app/src/app/di-cho.tsx`) & Nhật ký ăn uống (`app/src/app/nhat-ky.tsx`, hiện trong tab Hồ sơ `app/src/app/(tabs)/ho-so.tsx`):
+  - Màn Đi chợ cho phép thêm đồ cần mua (`POST /api/v1/shopping-items`), đánh dấu đã mua và nhấn **Đưa vào kho** (`POST /api/v1/shopping-items/{id}/to-pantry`) để nạp thẳng vào kho tủ lạnh.
+  - Nhật ký ăn uống hiển thị các bữa đã nấu trong tuần kèm tổng calo/người so với mục tiêu, khẩu phần đa lượng và số lô thực phẩm cận hạn được dùng kịp.
 
 #### 3. Giải pháp kỹ thuật xây dựng chức năng
 - **Cơ chế Đồng bộ Ngoại tuyến Outbox Pattern (`app/src/lib/outbox.ts`)**:
