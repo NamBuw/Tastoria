@@ -12,7 +12,7 @@ import { Icon, SLOT_LABEL } from '@/components/domain';
 import { Button, Card, Chip, Empty, ErrorBox, Field, Loading, Notice, Row, Screen, T } from '@/components/ui';
 import { useCatalog } from '@/lib/catalog';
 import { qk, useLots, useReference } from '@/lib/queries';
-import { font, radius, space, TOUCH, useLayout, useTheme } from '@/theme';
+import { FONT, radius, space, TOUCH, useLayout, useTheme } from '@/theme';
 
 type RecipeSummary = Schemas['RecipeSummary'];
 type SlotFilter = 'all' | 'man' | 'rau' | 'canh';
@@ -62,7 +62,7 @@ const RecipeCard = memo(function RecipeCard({
         <View style={{ padding: space.lg, gap: space.xs }}>
           <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }} gap={space.xs}>
               <View style={{ backgroundColor: c.accentSoft, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: 2 }}>
-                <T v="small" tone="accent" style={{ fontWeight: '600' }}>
+                <T v="small" tone="accent" style={FONT.medium}>
                   {SLOT_LABEL[recipe.slot]}
                 </T>
               </View>
@@ -74,13 +74,13 @@ const RecipeCard = memo(function RecipeCard({
                     paddingHorizontal: space.sm,
                     paddingVertical: 2,
                   }}>
-                  <T v="small" tone={fullMatch ? 'herb' : 'warn'} tabular style={{ fontWeight: '600' }}>
+                  <T v="small" tone={fullMatch ? 'herb' : 'warn'} tabular style={FONT.medium}>
                     {fullMatch ? 'Đủ đồ' : `${Math.round(ratio * 100)}% đồ`}
                   </T>
                 </View>
               ) : null}
             </Row>
-            <T v="title" style={{ marginTop: 2, fontFamily: font.displaySemibold }}>{recipe.name_vi}</T>
+            <T v="title" style={{ marginTop: 2, ...FONT.bold }}>{recipe.name_vi}</T>
             <T v="small" tone="muted" tabular>
               {methodName}, {recipe.total_minutes} phút
               {recipe.kcal_per_serving != null ? `, ${Math.round(recipe.kcal_per_serving)} kcal` : ''}

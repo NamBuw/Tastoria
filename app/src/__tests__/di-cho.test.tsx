@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
 import { api } from '@/api/client';
-import Shopping from '@/app/(tabs)/di-cho';
+import Shopping from '@/app/di-cho';
 
 import { errRes, okRes, renderWithProviders, setWindowWidth } from './test-utils';
 

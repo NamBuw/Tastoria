@@ -76,8 +76,12 @@ def test_T3_01_meal_estimate_disambiguation_modifiers_to_journal(
     page.goto(f"{base_url}/nhat-ky", wait_until="networkidle")
     today_summary = page.get_by_test_id("journal-today-summary")
     today_summary.wait_for(state="visible", timeout=15000)
-    today_summary.get_by_test_id("macro-pie-chart").wait_for(state="visible", timeout=10000)
-    today_summary.get_by_test_id("macro-nutrition-ledger").wait_for(state="visible", timeout=10000)
+    # Today's macros are a compact strip; the pie chart and ledger open in the detail card.
+    today_summary.get_by_test_id("journal-macro-detail").click()
+    macro_card = page.get_by_test_id("journal-macro-modal")
+    macro_card.get_by_test_id("macro-pie-chart").wait_for(state="visible", timeout=10000)
+    macro_card.get_by_test_id("macro-nutrition-ledger").wait_for(state="visible", timeout=10000)
+    page.get_by_test_id("detail-close").click()
 
     quick_logs = page.get_by_test_id("journal-quick-logs")
     quick_logs.wait_for(state="visible", timeout=15000)

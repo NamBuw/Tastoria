@@ -6,7 +6,7 @@ import { Platform, Pressable, View } from 'react-native';
 import { api, API_URL, ApiError, call, refreshSession, setSession, type Schemas } from '@/api/client';
 import { errorText, fieldErrors } from '@/api/errors';
 import { useSession } from '@/auth/session';
-import { maskEmail } from '@/components/AppShell';
+import { maskEmail } from '@/components/AppNav';
 import { Icon } from '@/components/domain';
 import { PolicyCard } from '@/components/PolicyCard';
 import {
@@ -20,17 +20,29 @@ import {
   validateBodyDraft,
   type BodyDraft,
 } from '@/components/profileForms';
-import { Button, Card, ErrorBox, Field, Loading, Notice, Row, Screen, Segmented, Stepper, T } from '@/components/ui';
+import { Button, Card, Columns, ErrorBox, Field, Loading, Notice, Row, Screen, Segmented, Stepper, T } from '@/components/ui';
 import { qk, useConsents, useProfile, useSettings } from '@/lib/queries';
-import { radius, space, TOUCH, useTheme } from '@/theme';
+import { FONT, radius, space, TOUCH, useTheme, type ThemeMode } from '@/theme';
 
-/** Cài đặt (UC03, UC05–UC08, UC10, UC11). */
+/** Cài đặt (UC03, UC05–UC08, UC10, UC11) and the display theme. */
 export default function Settings() {
+  return (
+    <Screen testID="screen-settings">
+      <SettingsBody />
+    </Screen>
+  );
+}
+
+/**
+ * Grouped, collapsible settings. `embedded` drops the page title (the Hồ sơ tab shows its own
+ * profile header); `openKey` opens one group on first render, e.g. "profile" from the Sửa button.
+ */
+export function SettingsBody({ embedded = false, openKey = null }: { embedded?: boolean; openKey?: string | null }) {
   const { user, signOut } = useSession();
-  const { c } = useTheme();
+  const { c, mode, scheme } = useTheme();
   const qc = useQueryClient();
   const router = useRouter();
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(openKey);
   const isStaff = user?.role === 'admin' || user?.role === 'ml_operator';
   const cachedProfile = qc.getQueryData<Schemas['Profile']>(qk.profile);
   const cachedSettings = qc.getQueryData<Schemas['UserSettings']>(qk.settings);
@@ -57,6 +69,9 @@ export default function Settings() {
     if (k === 'mfa') {
       return user?.mfa_enabled ? 'Đang bật' : 'Đang tắt';
     }
+    if (k === 'appearance') {
+      return mode === 'system' ? `Theo máy (đang ${scheme === 'dark' ? 'tối' : 'sáng'})` : mode === 'dark' ? 'Tối' : 'Sáng';
+    }
     return undefined;
   };
 
@@ -64,7 +79,7 @@ export default function Settings() {
     const items = GROUPS.filter(([k]) => keys.includes(k));
     return (
       <View style={{ gap: space.xs }}>
-        <T v="small" tone="muted" style={{ fontWeight: '600', paddingHorizontal: space.xs }}>
+        <T v="small" tone="muted" style={{ ...FONT.medium, paddingHorizontal: space.xs }}>
           {title}
         </T>
         <Card style={{ padding: 0, gap: 0, overflow: 'hidden' }}>
@@ -86,13 +101,15 @@ export default function Settings() {
   };
 
   return (
-    <Screen testID="screen-settings" variant="focused">
-      <View style={{ gap: 4 }}>
-        <T v="h1" accessibilityRole="header">
-          Cài đặt
-        </T>
-        <T tone="muted">Tài khoản: {user?.email ? maskEmail(user.email) : ''}</T>
-      </View>
+    <>
+      {embedded ? null : (
+        <View style={{ gap: 4 }}>
+          <T v="h1" accessibilityRole="header">
+            Cài đặt
+          </T>
+          <T tone="muted">Tài khoản: {user?.email ? maskEmail(user.email) : ''}</T>
+        </View>
+      )}
 
       {isStaff ? (
         <Card style={{ borderColor: c.info, backgroundColor: c.infoSoft, gap: space.sm }}>
@@ -112,26 +129,38 @@ export default function Settings() {
         </Card>
       ) : null}
 
-      {renderSectionGroup('Bếp & Dinh dưỡng', ['profile', 'allergen', 'favs', 'kitchen'])}
-      {renderSectionGroup('Tài khoản & Bảo mật', ['verify-email', 'password', 'sessions', 'mfa'])}
-      {renderSectionGroup('Quyền riêng tư & Dữ liệu', ['consent', 'export', 'dsr'])}
+      <Columns
+        split={[1, 1]}
+        left={
+          <>
+          {renderSectionGroup('Bếp & Dinh dưỡng', ['profile', 'allergen', 'favs', 'kitchen'])}
+          {renderSectionGroup('Hiển thị', ['appearance'])}
+          {renderSectionGroup('Tài khoản & Bảo mật', ['verify-email', 'password', 'sessions', 'mfa'])}
+          </>
+        }
+        right={
+          <>
+          {renderSectionGroup('Quyền riêng tư & Dữ liệu', ['consent', 'export', 'dsr'])}
 
-      {GROUPS.filter(([k]) => k === 'delete').map(([k, title, Body]) => (
-        <Card key={k} style={{ padding: 0, gap: 0, overflow: 'hidden', borderColor: c.danger, borderWidth: 1 }}>
-          <Group
-            k={k}
-            title={title}
-            danger
-            open={open === k}
-            toggle={() => setOpen(open === k ? null : k)}>
-            <Body />
-          </Group>
-        </Card>
-      ))}
-      <Button label="Làm khảo sát khẩu vị món ăn" kind="secondary" onPress={() => router.push('/khao-sat')} />
-      <Button label="Đăng xuất" kind="secondary" testID="sign-out" onPress={() => signOut(false)} />
-      <Button label="Đăng xuất mọi thiết bị" kind="ghost" onPress={() => signOut(true)} />
-    </Screen>
+          {GROUPS.filter(([k]) => k === 'delete').map(([k, title, Body]) => (
+            <Card key={k} style={{ padding: 0, gap: 0, overflow: 'hidden', borderColor: c.danger, borderWidth: 1 }}>
+              <Group
+                k={k}
+                title={title}
+                danger
+                open={open === k}
+                toggle={() => setOpen(open === k ? null : k)}>
+                <Body />
+              </Group>
+            </Card>
+          ))}
+          <Button label="Làm khảo sát khẩu vị món ăn" kind="secondary" onPress={() => router.push('/khao-sat')} />
+          <Button label="Đăng xuất" kind="secondary" testID="sign-out" onPress={() => signOut(false)} />
+          <Button label="Đăng xuất mọi thiết bị" kind="ghost" onPress={() => signOut(true)} />
+          </>
+        }
+      />
+    </>
   );
 }
 
@@ -176,13 +205,13 @@ function Group({
           <T v="title" tone={danger ? 'danger' : 'text'}>
             {title}
           </T>
-          {summary && !isOpen ? (
+          {summary ? (
             <T v="small" tone="muted" numberOfLines={1}>
               {summary}
             </T>
           ) : null}
         </View>
-        <Icon name={isOpen ? 'minus' : 'plus'} size={20} color={danger ? c.danger : c.accent} />
+        <Icon name={isOpen ? 'chevron-up' : 'chevron-down'} size={20} color={c.muted} />
       </Pressable>
       {isOpen ? <View style={{ paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.md }}>{children}</View> : null}
     </View>
@@ -702,7 +731,7 @@ function SessionsSection() {
             </T>
             {sess.is_current ? (
               <View style={{ backgroundColor: c.surface, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: 2 }}>
-                <T v="small" tone="herb" style={{ fontWeight: '600' }}>
+                <T v="small" tone="herb" style={FONT.medium}>
                   Phiên hiện tại
                 </T>
               </View>
@@ -1034,11 +1063,31 @@ function DeleteSection() {
   );
 }
 
+const MODE_OPTIONS: readonly (readonly [ThemeMode, string])[] = [
+  ['system', 'Theo cài đặt của máy'],
+  ['light', 'Sáng'],
+  ['dark', 'Tối'],
+];
+
+/** Light, dark or follow the phone/browser; saved on this device only (no account data, nothing sent). */
+function AppearanceSection() {
+  const { mode, setMode } = useTheme();
+  return (
+    <View style={{ gap: space.sm }} testID="settings-appearance-body">
+      <Segmented label="Chế độ màu" options={MODE_OPTIONS} value={mode} onChange={setMode} column={space.xs} />
+      <T v="small" tone="muted">
+        Chế độ tối dịu mắt khi nấu buổi tối. Lựa chọn chỉ lưu trên máy này.
+      </T>
+    </View>
+  );
+}
+
 const GROUPS: [string, string, () => ReactNode][] = [
   ['profile', 'Hồ sơ & mục tiêu calo', ProfileSection],
   ['allergen', 'Dị ứng & chế độ ăn', AllergenSection],
   ['favs', '5 món nhà hay ăn', FavsSection],
   ['kitchen', 'Bếp & số người ăn', KitchenSection],
+  ['appearance', 'Giao diện sáng / tối', AppearanceSection],
   ['verify-email', 'Xác minh email', VerifyEmailSection],
   ['password', 'Đổi mật khẩu', ChangePasswordSection],
   ['sessions', 'Thiết bị đang đăng nhập', SessionsSection],

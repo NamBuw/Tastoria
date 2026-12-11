@@ -1,16 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Pressable, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { api, call, isCode, type Schemas } from '@/api/client';
 import { errorText } from '@/api/errors';
 import { useSession } from '@/auth/session';
 import { Icon } from '@/components/domain';
 import { AddLotSheet, IngredientSearch } from '@/components/pantryForms';
-import { Button, Card, Checkbox, Chip, Empty, ErrorBox, Field, Loading, Notice, Row, Screen, Section, Sheet, T } from '@/components/ui';
+import { Button, Chip, Columns, Empty, ErrorBox, Field, Loading, Notice, Row, Screen, Sheet, T } from '@/components/ui';
 import { useCatalog } from '@/lib/catalog';
 import { fetchAllPages, qk, useReference } from '@/lib/queries';
-import { radius, space, TOUCH, useTheme } from '@/theme';
+import { FONT, space, useScaled, useTheme } from '@/theme';
 
 type ShoppingItem = Schemas['ShoppingItem'];
 const MERGE = { headers: { 'Content-Type': 'application/merge-patch+json' } };
@@ -31,10 +31,10 @@ function quantityToGrams(
 }
 
 /** Shared body for Đi chợ (usable standalone at /di-cho and inline inside Tủ lạnh). */
-export function ShoppingListBody({ showPageTitle = true }: { showPageTitle?: boolean }) {
+/** Shopping list: items to buy, items bought, and moving them into the fridge. */
+export function ShoppingListBody() {
   const { c } = useTheme();
-  const { width } = useWindowDimensions();
-  const desktop = width >= 1024;
+  const k = useScaled();
   const qc = useQueryClient();
   const { status } = useSession();
   const catalog = useCatalog();
@@ -148,134 +148,99 @@ export function ShoppingListBody({ showPageTitle = true }: { showPageTitle?: boo
     }
   };
 
-  const openSection = open.length ? (
-    <Section title={`Cần mua (${open.length})`}>
-      <Card style={{ gap: space.sm }}>
-        {open.map((i, idx) => (
-          <View
-            key={i.id}
+  const qtyLine = (i: ShoppingItem) =>
+    [i.qty_g ? `~${Math.round(i.qty_g)} g` : null, i.note, i.source_meal_plan_item_id ? 'cho mâm' : null].filter(Boolean).join(' · ');
+
+  const row = (i: ShoppingItem, done: boolean) => (
+    <View key={i.id} style={[styles.row, { borderRadius: k(18), padding: k(12), gap: k(12), backgroundColor: c.surfaceCard, borderColor: c.hairline }]}>
+      <Pressable
+        testID={done ? undefined : `shop-item-${i.ingredient_name_vi}`}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: done }}
+        accessibilityLabel={done ? `Bỏ đánh dấu đã mua ${i.ingredient_name_vi}` : `Đánh dấu đã mua ${i.ingredient_name_vi}`}
+        onPress={() => patch.mutate({ id: i.id, body: { status: done ? 'open' : 'bought' } })}
+        hitSlop={6}
+        style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: k(12) }}>
+        <View
+          style={[
+            styles.tick,
+            { width: k(30), height: k(30), borderColor: done ? c.herb : c.border, backgroundColor: done ? c.herb : 'transparent' },
+          ]}>
+          {done ? <Icon name="check" size={18} color={c.onLime} /> : null}
+        </View>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text
+            numberOfLines={1}
             style={{
-              borderTopWidth: idx ? 1 : 0,
-              borderTopColor: c.hairline,
-              paddingTop: idx ? space.sm : 0,
+              ...FONT.semibold,
+              fontSize: k(18),
+              lineHeight: k(24),
+              color: done ? c.muted : c.text,
+              textDecorationLine: done ? 'line-through' : 'none',
             }}>
-            <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }} gap={space.sm}>
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Checkbox
-                  testID={`shop-item-${i.ingredient_name_vi}`}
-                  checked={false}
-                  onChange={() => patch.mutate({ id: i.id, body: { status: 'bought' } })}
-                  label={i.ingredient_name_vi}
-                  sub={
-                    <T v="small" tone="muted" tabular>
-                      {[i.qty_g ? `khoảng ${Math.round(i.qty_g)} g` : null, i.note, i.source_meal_plan_item_id ? 'cho mâm hôm nay' : null]
-                        .filter(Boolean)
-                        .join(', ') || 'chưa ghi lượng'}
-                    </T>
-                  }
-                />
-              </View>
-              <Row gap={space.xs} style={{ flexWrap: 'nowrap' }}>
-                <Button
-                  label="Cất vào tủ"
-                  kind="secondary"
-                  testID={`shop-to-pantry-${i.ingredient_name_vi}`}
-                  loading={busyId === i.id && toPantry.isPending}
-                  onPress={() => void handleToPantryPress(i)}
-                  style={{ paddingHorizontal: space.md, minHeight: 40 }}
-                />
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Bỏ ${i.ingredient_name_vi} khỏi danh sách`}
-                  onPress={() => patch.mutate({ id: i.id, body: { status: 'dropped' } })}
-                  style={({ pressed }) => ({
-                    minWidth: TOUCH,
-                    minHeight: TOUCH,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    borderRadius: radius.md,
-                    backgroundColor: pressed ? c.surfaceAlt : 'transparent',
-                  })}>
-                  <Icon name="trash" size={18} color={c.muted} />
-                </Pressable>
-              </Row>
-            </Row>
-          </View>
-        ))}
-      </Card>
-    </Section>
+            {i.ingredient_name_vi}
+          </Text>
+          {qtyLine(i) ? <Text style={{ ...FONT.regular, fontSize: k(14), color: c.muted }}>{qtyLine(i)}</Text> : null}
+        </View>
+      </Pressable>
+      <Pressable
+        testID={`shop-to-pantry-${i.ingredient_name_vi}`}
+        accessibilityRole="button"
+        accessibilityLabel={`Cất ${i.ingredient_name_vi} vào tủ`}
+        onPress={() => void handleToPantryPress(i)}
+        disabled={busyId === i.id && toPantry.isPending}
+        style={({ pressed }) => [
+          styles.pill,
+          { height: k(36), paddingHorizontal: k(12), backgroundColor: done ? (pressed ? c.herb : c.herbSoft) : pressed ? c.surfaceAlt : 'transparent', borderColor: done ? c.herbSoft : c.hairline },
+        ]}>
+        <Icon name="box" size={16} color={done ? c.herb : c.muted} />
+        <Text style={{ ...FONT.semibold, fontSize: k(13), color: done ? c.herb : c.muted }}>Vào tủ</Text>
+      </Pressable>
+      {!done ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Bỏ ${i.ingredient_name_vi} khỏi danh sách`}
+          onPress={() => patch.mutate({ id: i.id, body: { status: 'dropped' } })}
+          hitSlop={6}
+          style={({ pressed }) => [styles.pill, { width: k(36), height: k(36), backgroundColor: pressed ? c.surfaceAlt : 'transparent', borderColor: 'transparent' }]}>
+          <Icon name="trash" size={18} color={c.muted} />
+        </Pressable>
+      ) : null}
+    </View>
+  );
+
+  const openSection = open.length ? (
+    <View style={{ gap: k(10) }}>
+      <Text accessibilityRole="header" style={{ ...FONT.display, fontSize: k(22), color: c.text }}>
+        Cần mua <Text style={{ color: c.accent }}>{open.length}</Text>
+      </Text>
+      {open.map((i) => row(i, false))}
+    </View>
   ) : null;
 
   const boughtSection = bought.length ? (
-    <Section
-      title={`Đã mua (${bought.length})`}
-      right={
-        batchable.length > 1 ? (
-          <Button label="Cất tất cả vào tủ" kind="secondary" loading={batchBusy} onPress={() => void handleBatch()} />
-        ) : null
-      }>
-      <T v="small" tone="muted">
-        Bấm &quot;Cất vào tủ&quot; để chuyển thẳng thành nguyên liệu mới trong Tủ lạnh.
-      </T>
-      <Card style={{ gap: space.sm }}>
-        {bought.map((i, idx) => (
-          <View
-            key={i.id}
-            style={{
-              borderTopWidth: idx ? 1 : 0,
-              borderTopColor: c.hairline,
-              paddingTop: idx ? space.sm : 0,
-              gap: space.xs,
-            }}>
-            <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Checkbox
-                  checked
-                  onChange={() => patch.mutate({ id: i.id, body: { status: 'open' } })}
-                  label={i.ingredient_name_vi}
-                  sub={
-                    i.qty_g != null ? (
-                      <T v="small" tone="muted" tabular>
-                        khoảng {Math.round(i.qty_g)} g
-                      </T>
-                    ) : undefined
-                  }
-                />
-              </View>
-              <Button
-                label="Cất vào tủ"
-                kind="secondary"
-                testID={`shop-to-pantry-${i.ingredient_name_vi}`}
-                loading={busyId === i.id && toPantry.isPending}
-                onPress={() => void handleToPantryPress(i)}
-                style={{ paddingHorizontal: space.md, minHeight: 40 }}
-              />
-            </Row>
-          </View>
-        ))}
-      </Card>
-    </Section>
+    <View style={{ gap: k(10) }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: k(8) }}>
+        <Text accessibilityRole="header" style={{ ...FONT.display, fontSize: k(22), color: c.text }}>
+          Đã mua <Text style={{ color: c.herb }}>{bought.length}</Text>
+        </Text>
+        {batchable.length > 1 ? (
+          <Button label="Cất tất cả vào tủ" kind="secondary" compact loading={batchBusy} onPress={() => void handleBatch()} />
+        ) : null}
+      </View>
+      {bought.map((i) => row(i, true))}
+    </View>
   ) : null;
 
   return (
     <View style={{ gap: space.lg }}>
-      <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-        {showPageTitle ? (
-          <T v="huge" accessibilityRole="header">
-            Đi chợ
-          </T>
-        ) : (
-          <T v="h2" accessibilityRole="header">
-            Danh sách cần mua
-          </T>
-        )}
-        <Button
-          label="Thêm đồ cần mua"
-          testID="shop-add"
-          icon={<Icon name="plus" size={18} color={c.onAccent} />}
-          onPress={() => setAdding(true)}
-        />
-      </Row>
+      <Button
+        label="Thêm đồ cần mua"
+        testID="shop-add"
+        icon={<Icon name="plus" size={18} color={c.onAccent} />}
+        onPress={() => setAdding(true)}
+        style={{ minHeight: k(52), borderRadius: k(16) }}
+      />
 
       <View accessibilityLiveRegion="polite">
         {toast ? (
@@ -298,17 +263,7 @@ export function ShoppingListBody({ showPageTitle = true }: { showPageTitle?: boo
         />
       ) : null}
 
-      {desktop ? (
-        <View style={{ flexDirection: 'row', gap: space.xl, alignItems: 'flex-start' }}>
-          <View style={{ flex: 7, minWidth: 0 }}>{openSection}</View>
-          <View style={{ flex: 5, minWidth: 0 }}>{boughtSection}</View>
-        </View>
-      ) : (
-        <>
-          {openSection}
-          {boughtSection}
-        </>
-      )}
+      <Columns split={[1, 1]} left={openSection} right={boughtSection} />
 
       <AddSheet visible={adding} onClose={() => setAdding(false)} />
 
@@ -337,11 +292,11 @@ export function ShoppingListBody({ showPageTitle = true }: { showPageTitle?: boo
   );
 }
 
-/** Danh sách đi chợ (/di-cho). */
+/** Danh sách đi chợ (/di-cho): a page pushed over the tabs, titled and with back by the stack header. */
 export default function Shopping() {
   return (
     <Screen testID="screen-shopping">
-      <ShoppingListBody showPageTitle />
+      <ShoppingListBody />
     </Screen>
   );
 }
@@ -396,3 +351,9 @@ function AddSheet({ visible, onClose }: { visible: boolean; onClose: () => void 
     </Sheet>
   );
 }
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', borderWidth: 1 },
+  tick: { borderRadius: 999, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  pill: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, borderRadius: 999, borderWidth: 1 },
+});

@@ -128,7 +128,16 @@ jest.mock('react-native-svg', () => {
     Polyline: mk('Polyline'),
     Polygon: mk('Polygon'),
     G: mk('G'),
+    Defs: mk('Defs'),
+    LinearGradient: mk('LinearGradient'),
+    Stop: mk('Stop'),
   };
+});
+
+jest.mock('expo-blur', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  return { BlurView: ({ children, ...props }: { children?: React.ReactNode; [k: string]: unknown }) => React.createElement(View, props, children) };
 });
 
 export const mockRouter = {
