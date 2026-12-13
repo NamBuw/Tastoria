@@ -59,7 +59,9 @@ class FakeLLM:
         self.script = list(script)
         self.sent: list[list[dict[str, Any]]] = []
 
-    def chat(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    def chat(
+        self, messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None = None, temperature: float = 0.3
+    ) -> dict[str, Any]:
         self.sent.append(json.loads(json.dumps(messages, ensure_ascii=False)))
         return self.script.pop(0)
 

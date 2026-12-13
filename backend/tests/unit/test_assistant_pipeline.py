@@ -41,7 +41,7 @@ class _Client:
         self.answers = answers
         self.calls = 0
 
-    def chat(self, messages, tools=None):
+    def chat(self, messages, tools=None, temperature=0.3):
         self.calls += 1
         return {"content": self.answers.pop(0)}
 
@@ -143,6 +143,73 @@ def test_labels_are_checked_against_the_limits() -> None:
     assert not actions.label_banned(veg, ["do_an_vat"], [])  # non-meal groups are not a diet limit
     fish = SimpleNamespace(limits=SimpleNamespace(excluded_groups=catalog.NON_MEAL_FOOD_GROUPS, banned={"ca"}))
     assert actions.label_banned(fish, ["gia_vi_dong_vat"], ["ca"]) and not actions.label_banned(fish, ["rau_la"], [])
+
+
+def _dish(name: str, *ingredients: tuple[str, set[str]]) -> SimpleNamespace:
+    lines = [SimpleNamespace(ingredient=SimpleNamespace(food_group_code=g, allergen_codes=a)) for g, a in ingredients]
+    return SimpleNamespace(name_vi=name, lines=lines)
+
+
+def test_shrimp_allergy_also_holds_back_molluscs_unless_the_dish_is_named() -> None:
+    assert actions.related_shellfish({"giap_xac"}) == {"nhuyen_the"}
+    assert actions.related_shellfish({"nhuyen_the", "ca"}) == {"giap_xac"}
+    assert not actions.related_shellfish({"giap_xac", "nhuyen_the"}) and not actions.related_shellfish({"ca"})
+
+    squid = _dish("Mực hấp gừng", ("hai_san", {"nhuyen_the"}))
+    mixed = _dish("Lẩu tôm mực", ("hai_san", {"nhuyen_the"}), ("hai_san", {"giap_xac"}))
+    greens = _dish("Cải xào dầu hào", ("rau_la", set()), ("gia_vi_dong_vat", {"nhuyen_the"}))
+
+    def asks(u: dict, about: str | None = None) -> bool:
+        got = understand.Understanding.model_validate(u)
+        return actions.asks_for_related(got, about, [squid, mixed, greens], frozenset({"giap_xac"}), {"nhuyen_the"})
+
+    assert asks({"y_dinh": "mon_cu_the", "mon": ["mực hấp gừng"]})
+    assert asks({"y_dinh": "cach_nau"}, "Mực hấp gừng") and not asks({"y_dinh": "goi_y_mon"}, "Mực hấp gừng")
+    assert asks({"y_dinh": "mon_cu_the", "mon": ["mực sốt lạ"], "mon_nhan": {"di_ung_chinh": ["nhuyen_the"]}})
+    assert not asks({"y_dinh": "mon_cu_the", "mon": ["tôm chiên"], "mon_nhan": {"di_ung_chinh": ["giap_xac"]}})
+    assert not asks({"y_dinh": "mon_cu_the", "mon": ["lẩu tôm mực"]})
+    assert not asks({"y_dinh": "mon_cu_the", "mon": ["cải xào dầu hào"]})
+
+
+def test_allowed_dishes_are_not_mistaken_for_a_shorter_forbidden_name() -> None:
+    bad = [_recipe(name_vi="Gà luộc")]
+    assert checks.forbidden_dishes("Bạn làm Gà luộc nhé", bad, set(), {"Trứng gà luộc"}) == ["Gà luộc"]
+    assert checks.forbidden_dishes("Bạn làm Trứng gà luộc nhé", bad, set(), {"Trứng gà luộc"}) == []
+
+
+def test_a_dish_the_user_may_not_eat_must_be_said_so() -> None:
+    from tastoria.modules.assistant.service import facts_text
+
+    facts = {"ket_qua": [{"bi_loai": {"ten": "canh chua cá"}, "mon_thay_hop_ho_so": [{"ten": "Trứng ốp la"}]}]}
+    assert checks.unsaid_exclusions("App chưa có món này. Bạn mua cá về nấu nhé?", facts) == ["canh chua cá"]
+    assert checks.unsaid_exclusions("Canh chua cá có thể không hợp với bạn, thử trứng ốp la nhé.", facts) == []
+    assert checks.unsaid_exclusions("Bạn mua cá về nấu nhé?", {"ket_qua": [{"ten": "phở"}]}) == []
+    assert checks.unsaid_exclusions(facts_text(facts), facts) == []
+
+
+def test_accents_tell_fish_from_tomato() -> None:
+    tomato, sour = _dish("Canh cà chua trứng"), _dish("Canh chua cá lóc")
+    assert actions.find_dish([tomato], "canh chua cá") == (None, [])
+    assert actions.find_dish([tomato, sour], "canh chua cá")[0] is sour
+    assert actions.find_dish([tomato], "canh ca chua trung")[0] is tomato
+    index = {"ca tim": SimpleNamespace(name_vi="cà tím"), "ca thu": SimpleNamespace(name_vi="cá thu")}
+    assert actions.find_ingredient(index, "cá").name_vi == "cá thu"
+
+
+def test_bought_dishes_with_hidden_shrimp_are_known() -> None:
+    for name in ("Bún bò Huế", "Bún đậu mắm tôm", "bánh cuốn nóng", "Hủ tiếu Nam Vang"):
+        assert "giap_xac" in actions.hidden_allergens(name), name
+    for name in ("Cơm tấm sườn bì chả", "Phở gà", "chè đậu xanh", "dưa hấu"):
+        assert "giap_xac" not in actions.hidden_allergens(name), name
+
+
+def test_router_ideas_outside_the_catalog_keep_known_codes_only() -> None:
+    u = understand.parse(
+        '{"y_dinh":"mon_ngoai","goi_y_ngoai":[{"ten":"bánh flan","cach_nau":"hap","nhom":["trung","sua","x"],'
+        '"di_ung":["sua","trung","y"]},"chè đậu xanh",{"nhom":["sua"]}]}'
+    )
+    assert u is not None and [x.ten for x in u.goi_y_ngoai] == ["bánh flan", "chè đậu xanh"]
+    assert u.goi_y_ngoai[0].nhom == ["trung", "sua"] and u.goi_y_ngoai[0].di_ung == ["sua", "trung"]
 
 
 def test_notes_are_kept_across_turns_and_can_be_taken_back() -> None:

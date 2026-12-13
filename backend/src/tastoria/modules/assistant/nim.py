@@ -24,6 +24,8 @@ MODEL_EXTRA: dict[str, dict[str, Any]] = {
 def extra_for(model: str) -> dict[str, Any]:
     return next((v for k, v in MODEL_EXTRA.items() if model.startswith(k)), {})
 
+DEFAULT_TEMPERATURE = 0.3  # reading the question must be steady; the writer asks for more (service.WRITER_TEMPERATURE)
+
 
 class _Retryable(Exception):
     def __init__(self, error: ApiError) -> None:
@@ -56,11 +58,16 @@ class NimClient:
     def _extra(self, model: str) -> dict[str, Any]:
         return extra_for(model) if self._extra_body is None else self._extra_body
 
-    def chat(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    def chat(
+        self,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]] | None = None,
+        temperature: float = DEFAULT_TEMPERATURE,
+    ) -> dict[str, Any]:
         last: ApiError | None = None
         for model in self.models:
             try:
-                msg = self._chat_once(model, messages, tools)
+                msg = self._chat_once(model, messages, tools, temperature)
             except _Retryable as r:
                 last = r.error
                 continue
@@ -70,9 +77,9 @@ class NimClient:
         raise last
 
     def _chat_once(
-        self, model: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None
+        self, model: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None, temperature: float
     ) -> dict[str, Any]:
-        payload: dict[str, Any] = {"model": model, "messages": messages, "temperature": 0.3, "max_tokens": 1500}
+        payload: dict[str, Any] = {"model": model, "messages": messages, "temperature": temperature, "max_tokens": 1500}
         payload |= self._extra(model)
         if tools:
             payload["tools"] = tools

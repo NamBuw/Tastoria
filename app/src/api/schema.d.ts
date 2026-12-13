@@ -3123,7 +3123,7 @@ export interface components {
             model: string;
             /** @description Bộ nhớ cuộc chat đã ký, app gửi lại cùng tin nhắn sau */
             memory?: string | null;
-            /** @description Ý định bước hiểu câu hỏi đọc được (chao_hoi, goi_y_mon, mon_cu_the, hoi_tiep, cach_nau, dinh_duong, suc_khoe, liet_ke_tu, khai_bao, khac; agent khi quay về vòng lặp cũ) */
+            /** @description Ý định bước hiểu câu hỏi đọc được (chao_hoi, goi_y_mon, mon_cu_the, hoi_tiep, cach_nau, dinh_duong, suc_khoe, liet_ke_tu, khai_bao, mon_ngoai, hoi_chat, khac; agent khi quay về vòng lặp cũ) */
             intent?: string | null;
             nutrition?: components["schemas"]["AssistantNutrition"] | null;
             profile_suggestion?: components["schemas"]["AssistantProfileSuggestion"] | null;

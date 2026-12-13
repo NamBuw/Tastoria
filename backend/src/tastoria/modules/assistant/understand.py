@@ -25,6 +25,8 @@ Intent = Literal[
     "suc_khoe",
     "liet_ke_tu",
     "khai_bao",
+    "mon_ngoai",
+    "hoi_chat",
     "khac",
 ]
 # How much of the conversation the LLM re-reads each turn (it keeps nothing between calls): the whole chat up to a
@@ -50,6 +52,7 @@ def _names(values: Any, limit: int) -> list[str]:
 
 class Conditions(BaseModel):
     loai_mon: Literal["man", "rau", "canh"] | None = None
+    cac_loai: list[str] = Field(default_factory=list)  # one dish of each kind ("1 món mặn 1 canh")
     the_mon: list[str] = Field(default_factory=list)
     nguyen_lieu_chinh: list[str] = Field(default_factory=list)
     dinh_duong: list[str] = Field(default_factory=list)
@@ -62,6 +65,11 @@ class Conditions(BaseModel):
     @classmethod
     def _slot(cls, v: Any) -> Any:
         return v if v in ("man", "rau", "canh") else None
+
+    @field_validator("cac_loai", mode="before")
+    @classmethod
+    def _kinds(cls, v: Any) -> list[str]:
+        return _keep(v, {"man", "rau", "canh"})
 
     @field_validator("the_mon", mode="before")
     @classmethod
@@ -162,6 +170,31 @@ class ExpectedIngredient(BaseModel):
         return _keep(v, prompts.ALLERGENS_VI)
 
 
+class OutsideIdea(BaseModel):
+    """One dish the LLM proposes from general knowledge (dessert, drink, something to buy): the server checks its labels
+    against the user's limits before the writer sees it."""
+
+    ten: str
+    cach_nau: str | None = None
+    nhom: list[str] = Field(default_factory=list)
+    di_ung: list[str] = Field(default_factory=list)
+
+    @field_validator("cach_nau", mode="before")
+    @classmethod
+    def _method(cls, v: Any) -> Any:
+        return v if isinstance(v, str) and v in prompts.METHODS_VI else None
+
+    @field_validator("nhom", mode="before")
+    @classmethod
+    def _groups(cls, v: Any) -> list[str]:
+        return _keep([v] if isinstance(v, str) else v, prompts.FOOD_GROUPS_VI)
+
+    @field_validator("di_ung", mode="before")
+    @classmethod
+    def _allergens(cls, v: Any) -> list[str]:
+        return _keep(v, prompts.ALLERGENS_VI)
+
+
 def _expected(values: Any) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for v in values if isinstance(values, list) else []:
@@ -179,6 +212,7 @@ class Understanding(BaseModel):
     khai_bao: Declared = Field(default_factory=Declared)
     doc_lai_tu: bool = False
     nguyen_lieu_du_kien: list[ExpectedIngredient] = Field(default_factory=list)
+    goi_y_ngoai: list[OutsideIdea] = Field(default_factory=list)
     ghi_nho: list[str] = Field(default_factory=list)
     bo_ghi_nho: list[str] = Field(default_factory=list)
     can_hoi_lai: str | None = None
@@ -189,7 +223,7 @@ class Understanding(BaseModel):
     def _dishes(cls, v: Any) -> list[str]:
         return _names(v if isinstance(v, list) else [v] if isinstance(v, str) else [], 4)
 
-    @field_validator("nguyen_lieu_du_kien", mode="before")
+    @field_validator("nguyen_lieu_du_kien", "goi_y_ngoai", mode="before")
     @classmethod
     def _ingredients(cls, v: Any) -> list[dict[str, Any]]:
         return _expected(v)
@@ -218,7 +252,9 @@ class Understanding(BaseModel):
 class ChatClient(Protocol):
     model: str
 
-    def chat(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None = None) -> dict[str, Any]: ...
+    def chat(
+        self, messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None = None, temperature: float = 0.3
+    ) -> dict[str, Any]: ...
 
 
 _THINK = re.compile(r"<think>.*?</think>", re.DOTALL)

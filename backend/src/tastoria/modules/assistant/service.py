@@ -18,6 +18,7 @@ older agent loop (tools called by the LLM) answers; when the LLM is unreachable,
 from __future__ import annotations
 
 import json
+import logging
 import re
 from dataclasses import dataclass
 from typing import Any, Protocol
@@ -40,6 +41,8 @@ from tastoria.modules.assistant.schemas import (
 )
 from tastoria.modules.catalog import service as catalog
 from tastoria.modules.meal.service import MealDeps
+
+log = logging.getLogger(__name__)
 
 SYSTEM_PROMPT = """Bạn là "Trợ lý bếp" của ứng dụng nấu ăn Mỹ Vị, nói tiếng Việt, thân thiện, ngắn gọn.
 
@@ -77,7 +80,9 @@ def clean_reply(text: str) -> str:
 class ChatClient(Protocol):
     model: str
 
-    def chat(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None = None) -> dict[str, Any]: ...
+    def chat(
+        self, messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None = None, temperature: float = 0.3
+    ) -> dict[str, Any]: ...
 
 
 @dataclass
@@ -149,6 +154,7 @@ def _check_request(deps: AssistantDeps, body: AssistantMessageIn) -> ChatClient:
 
 WRITER_HISTORY_CHARS = 12_000  # the writer re-reads the chat up to this budget (see understand.ROUTER_HISTORY_CHARS)
 WRITER_ASSISTANT_CHARS = 1500
+WRITER_TEMPERATURE = 0.6  # wording only: what it may say is fixed by the facts and checked afterwards
 FRIDGE_INTENTS = {"goi_y_mon", "mon_cu_the", "hoi_tiep", "cach_nau", "suc_khoe"}
 CARD_INTENTS = {"dinh_duong", "suc_khoe"}
 UNDERSTOOD = AssistantToolUse(name="hieu_cau_hoi", summary_vi="Hiểu câu hỏi")
@@ -179,6 +185,10 @@ def reply(session: Session, deps: AssistantDeps, user: AuthUser, body: Assistant
         out = agent_reply(session, deps, user, body)
         return out.model_copy(update={"memory": body.memory, "intent": "agent"})
 
+    k, g = u.khai_bao, memory.gioi_han  # the router may repeat limits already noted: only new ones are news
+    k.di_ung = [x for x in k.di_ung if x not in g.di_ung]
+    k.tranh_cach_nau = [x for x in k.tranh_cach_nau if x not in g.cach_nau]
+    k.tranh_nguyen_lieu = [x for x in k.tranh_nguyen_lieu if x not in g.nguyen_lieu]
     declared = actions.merge_declared(memory, u)
     memory.co_them = list(dict.fromkeys([*memory.co_them, *u.khai_bao.vua_mua]))[:20]
     memory.note(u.ghi_nho, u.bo_ghi_nho)  # what later turns need, past the part of the chat re-sent to the LLM
@@ -189,6 +199,10 @@ def reply(session: Session, deps: AssistantDeps, user: AuthUser, body: Assistant
     if text is None:
         facts = actions.act(t)
         text = _write(client, t, turns, facts)
+        if t.caution:
+            text += "\n\n" + actions.CAUTION_VI
+        elif t.outside and t.limits.banned and not any(actions.OUTSIDE_CAUTION_VI in c for _, c in turns[-6:]):
+            text += "\n\n" + actions.OUTSIDE_CAUTION_VI
     if t.fridge_changed:  # dishes not checked again this turn were checked against an older fridge
         memory.da_tra = [d for d in memory.da_tra if d.ten in t.refreshed]
     memory.tu = t.fridge_version
@@ -243,7 +257,13 @@ def _direct(t: actions.Turn) -> str | None:
         avoid = [prompts.ALLERGENS_VI[c] for c in k.di_ung] + k.tranh_nguyen_lieu
         avoid += [f"món {prompts.METHODS_VI[m].split(',')[0]}" for m in k.tranh_cach_nau]
         if avoid:
-            parts.append(f"Mình ghi nhận rồi: trong cuộc trò chuyện này mình sẽ tránh {', '.join(avoid)}.")
+            parts.append(f"Ok, mình nhớ rồi: trong cuộc chat này mình sẽ tránh {', '.join(avoid)}.")
+        if related := actions.related_shellfish(k.di_ung) - t.limits.banned:
+            names = "; ".join(actions.SHELLFISH_VI[c] for c in sorted(related))
+            parts.append(
+                f"Mình cũng tạm không gợi ý {names}, vì người dị ứng hải sản này đôi khi phản ứng cả với nhóm kia; "
+                "ăn được thì bạn cứ hỏi thẳng tên món nhé."
+            )
         if k.di_ung or "chien" in k.tranh_cach_nau:
             parts.append('Bấm "Lưu vào hồ sơ" bên dưới nếu muốn áp dụng cho cả app.')
         if k.vua_mua:
@@ -271,12 +291,25 @@ def _writer_messages(t: actions.Turn, turns: list[tuple[str, str]], facts: dict[
 
 def _write(client: ChatClient, t: actions.Turn, turns: list[tuple[str, str]], facts: dict[str, Any]) -> str:
     msgs = _writer_messages(t, turns, facts)
-    not_allowed = [r for r in catalog.published_recipes(t.session) if t.limits.why_not(r) is not None]
+    published = catalog.published_recipes(t.session)
+    not_allowed = [r for r in published if t.limits.why_not(r) is not None]
+    allowed = {r.name_vi for r in published} - {r.name_vi for r in not_allowed}
+    t.excused |= actions.still_fine(t)
+    known = [facts, [c for _, c in turns]]  # a number already said in the chat may be said again
     _idle(t.session)
-    text = clean_reply(client.chat(msgs, None).get("content") or "")
+    text = clean_reply(client.chat(msgs, None, WRITER_TEMPERATURE).get("content") or "")
 
     def found(answer: str) -> list[str]:
-        return checks.problems(answer, not_allowed=not_allowed, excused=t.excused, banned=t.banned_names, data=facts)
+        unsaid = checks.unsaid_exclusions(answer, facts)
+        said = [f"chưa nói rõ món này có thể không hợp với người dùng: {', '.join(unsaid)}"] if unsaid else []
+        return said + checks.problems(
+            answer,
+            not_allowed=not_allowed,
+            excused=t.excused,
+            banned=t.banned_names,
+            data=known,
+            allowed=allowed,
+        )
 
     issues = found(text) if text else ["câu trả lời trống"]
     if issues:
@@ -284,14 +317,19 @@ def _write(client: ChatClient, t: actions.Turn, turns: list[tuple[str, str]], fa
             {"role": "assistant", "content": text or "(trống)"},
             {"role": "system", "content": prompts.REPAIR.format(problems="; ".join(issues))},
         ]
-        text = clean_reply(client.chat(msgs, None).get("content") or "")
+        log.info("assistant answer rewritten: %s", "; ".join(issues), extra={"intent": t.u.y_dinh})
+        text = clean_reply(client.chat(msgs, None, WRITER_TEMPERATURE).get("content") or "")
         if not text or found(text):
+            log.warning("assistant answer replaced by the facts: %s", found(text), extra={"intent": t.u.y_dinh})
             text = facts_text(facts) or "Xin lỗi, mình chưa trả lời được. Bạn hỏi lại cụ thể hơn nhé?"
     return text
 
 
 def facts_text(facts: dict[str, Any]) -> str:
     """A plain answer from the facts alone, when the written one failed the checks twice."""
+    if facts.get("y_dinh") == "hoi_chat":
+        names = facts.get("mon_goi_y_gan_nhat") or facts.get("mon_da_nhac_trong_chat") or []
+        return "Nãy giờ mình nói tới: " + ", ".join(f"**{n}**" for n in names) + "." if names else ""
     dishes = facts.get("mon") or [
         m for r in facts.get("ket_qua", []) for m in (r.get("mon_thay_hop_ho_so") or ([r] if r.get("ten") else []))
     ]
@@ -304,7 +342,10 @@ def facts_text(facts: dict[str, Any]) -> str:
         lines.append(f"- **{d['ten']}**" + (f" — {state}" if state else "") + (f" ({extra})" if extra else ""))
     if not lines:
         return ""
-    return "Mình tìm được mấy món này theo tủ lạnh và hồ sơ của bạn:\n" + "\n".join(lines) + "\n\nBạn muốn nấu món nào?"
+    out = [r["bi_loai"]["ten"] for r in facts.get("ket_qua", []) if r.get("bi_loai")]
+    lead = f"**{', '.join(out)}** có thể không hợp với bạn nên mình không gợi ý nhé. " if out else ""
+    head = lead + "Bạn thử mấy món này nhé:\n" if len(lines) > 1 else lead + "Bạn thử món này nhé:\n"
+    return head + "\n".join(lines) + "\n\nBạn muốn mình nói kỹ hơn món nào không?"
 
 
 def agent_reply(session: Session, deps: AssistantDeps, user: AuthUser, body: AssistantMessageIn) -> AssistantReplyOut:

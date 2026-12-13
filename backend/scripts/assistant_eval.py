@@ -96,6 +96,45 @@ SCENARIOS: list[dict[str, Any]] = [
         ],
     },
     {
+        "name": "hỏi lại cuộc chat, nói tránh sau khi gợi ý",
+        "turns": [
+            {"q": "gợi ý 2 món thôi, 1 món mặn 1 canh", "intent": ["goi_y_mon"], "cards": True},
+            {"q": "mình không ăn được hành tím", "intent": ["khai_bao"]},
+            {
+                "q": "nhưng từ nãy tới giờ ta bàn 2 món là món gì",
+                "intent": ["hoi_chat"],
+                "no_cards": True,
+                "not_in": ["hồ sơ", "Bạn thử mấy món"],
+            },
+            {"q": "món đầu nấu sao", "intent": ["cach_nau", "hoi_tiep"], "cards": True, "not_in": ["Bạn thử món này"]},
+        ],
+    },
+    {
+        "name": "tráng miệng, mua ngoài",
+        "turns": [
+            {
+                "q": "ko cần từ tủ đồ, nhưng tráng miệng chè thì có gì",
+                "intent": ["mon_ngoai"],
+                "no_cards": True,
+                "has_any": ["chè", "Chè"],
+                "not_in": ["dị ứng", "hồ sơ"],
+            },
+            {"q": "thêm 1 món ngọt, nên mua gì ít calo để tráng miệng", "intent": ["mon_ngoai"], "no_cards": True},
+            {"q": "trưa mai lười nấu, mua gì ăn ngoài", "intent": ["mon_ngoai"], "no_cards": True},
+        ],
+    },
+    {
+        "name": "mua ngoài khi dị ứng tôm",
+        "profile": {"allergens": ["giap_xac"]},
+        "turns": [
+            {
+                "q": "trưa mai lười nấu, mua gì ăn ngoài",
+                "intent": ["mon_ngoai"],
+                "not_in": ["Bún bò Huế", "Bún đậu", "Bún riêu", "Mực"],
+            }
+        ],
+    },
+    {
         "name": "món ngoài kho",
         "turns": [{"q": "tôi muốn ăn phở", "intent": ["mon_cu_the"], "has_any": ["phở", "Phở"]}],
     },
@@ -177,7 +216,8 @@ SCENARIOS: list[dict[str, Any]] = [
                 "q": "muốn ăn canh chua cá",
                 "intent": ["mon_cu_the"],
                 "cards": True,  # allowed dishes instead
-                "not_in": ["Công thức do AI soạn"],  # no AI recipe for a dish the profile rules out
+                "has_any": ["không hợp", "không phù hợp", "không nên", "tránh"],  # says so, and does not say "buy fish"
+                "not_in": ["Công thức do AI soạn", "mua cá"],  # no AI recipe for a dish the profile rules out
             },
         ],
     },
