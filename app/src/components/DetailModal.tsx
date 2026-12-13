@@ -3,7 +3,7 @@ import { Image, type ImageSource } from 'expo-image';
 import { type ReactNode, useLayoutEffect, useState } from 'react';
 import { Animated, Easing, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
-import { FONT, radius, space, useScaled, useTheme } from '@/theme';
+import { FONT, SHADOW, space, useScaled, useTheme } from '@/theme';
 
 import { Icon } from './domain';
 
@@ -36,7 +36,7 @@ export function DetailModal({
   /** Widest the card gets (points, scaled); recipes use more room for steps. */
   maxWidth?: number;
 }) {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const k = useScaled();
   const { width, height } = useWindowDimensions();
   const [v] = useState(() => new Animated.Value(0));
@@ -57,12 +57,12 @@ export function DetailModal({
   return (
     <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
       <View style={StyleSheet.absoluteFill}>
-        <BlurView intensity={28} tint="light" style={StyleSheet.absoluteFill} />
+        <BlurView intensity={scheme === 'dark' ? 32 : 24} tint={scheme === 'dark' ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Đóng"
           onPress={onClose}
-          style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(28, 20, 15, 0.32)' }]}
+          style={[StyleSheet.absoluteFill, { backgroundColor: scheme === 'dark' ? 'rgba(10, 7, 5, 0.56)' : 'rgba(28, 20, 15, 0.30)' }]}
         />
         <View style={styles.center} pointerEvents="box-none">
           <Animated.View
@@ -73,8 +73,11 @@ export function DetailModal({
               {
                 width: cardWidth,
                 maxHeight: height * 0.84,
-                borderRadius: k(26),
+                borderRadius: k(24),
+                borderWidth: 1,
+                borderColor: c.hairline,
                 backgroundColor: c.surfaceCard,
+                boxShadow: scheme === 'light' ? SHADOW.modal : 'none',
                 opacity: v,
                 transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] }) }],
               },
@@ -88,7 +91,7 @@ export function DetailModal({
                   {kicker ? (
                     <Text style={{ ...FONT.semibold, fontSize: k(13), lineHeight: k(18), color: c.accent }}>{kicker}</Text>
                   ) : null}
-                  <Text accessibilityRole="header" style={{ ...FONT.display, fontSize: k(24), lineHeight: k(30), color: c.text }}>
+                  <Text accessibilityRole="header" style={{ ...FONT.display, fontSize: k(22), lineHeight: k(28), letterSpacing: -0.3, color: c.text }}>
                     {title}
                   </Text>
                 </View>
@@ -127,13 +130,23 @@ export function StatGrid({ items }: { items: readonly { label: string; value: st
           style={{
             flexGrow: 1,
             flexBasis: '45%',
-            borderRadius: k(radius.md),
+            minWidth: 0,
+            borderRadius: k(14),
+            borderWidth: 1,
+            borderColor: c.hairline,
             backgroundColor: c.surfaceAlt,
             paddingVertical: k(space.md),
             paddingHorizontal: k(space.md),
             gap: 2,
           }}>
-          <Text style={{ ...FONT.display, fontSize: k(22), lineHeight: k(28), color: it.tone ?? c.text }}>{it.value}</Text>
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+            maxFontSizeMultiplier={1.2}
+            style={{ ...FONT.bold, fontSize: k(20), lineHeight: k(26), fontVariant: ['tabular-nums'], color: it.tone ?? c.text }}>
+            {it.value}
+          </Text>
           <Text style={{ ...FONT.medium, fontSize: k(12), lineHeight: k(16), color: c.muted }}>{it.label}</Text>
         </View>
       ))}
@@ -146,15 +159,15 @@ export function DetailRow({ label, value }: { label: string; value: string }) {
   const { c } = useTheme();
   const k = useScaled();
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: k(space.md), paddingVertical: k(6), borderBottomWidth: 1, borderBottomColor: c.hairline }}>
-      <Text style={{ ...FONT.regular, fontSize: k(14), lineHeight: k(20), color: c.muted }}>{label}</Text>
-      <Text style={{ ...FONT.semibold, fontSize: k(14), lineHeight: k(20), color: c.text, flexShrink: 1, textAlign: 'right' }}>{value}</Text>
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: k(space.md), paddingVertical: k(8), borderBottomWidth: 1, borderBottomColor: c.hairline }}>
+      <Text style={{ ...FONT.regular, fontSize: k(13), lineHeight: k(18), color: c.muted }}>{label}</Text>
+      <Text style={{ ...FONT.semibold, fontSize: k(14), lineHeight: k(20), fontVariant: ['tabular-nums'], color: c.text, flexShrink: 1, textAlign: 'right' }}>{value}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  card: { overflow: 'hidden', boxShadow: '0px 24px 60px rgba(28, 20, 15, 0.35)' },
+  card: { overflow: 'hidden' },
   close: { position: 'absolute', top: space.md, right: space.md, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
 });

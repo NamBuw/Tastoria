@@ -1,9 +1,10 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import * as Haptics from 'expo-haptics';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { api, ApiError, call, isCode, type Schemas } from '@/api/client';
 import { errorText } from '@/api/errors';
@@ -22,10 +23,10 @@ import {
   Notice,
   PillTabs,
   ReceiptCheckRow,
+  Rise,
   Row,
   Screen,
   T,
-  UnderlineTabs,
 } from '@/components/ui';
 import {
   applyPlateModifiers,
@@ -50,10 +51,66 @@ import {
 } from '@/lib/mealLog';
 import { goTab } from '@/lib/nav';
 import { useHasConsent, useProfile } from '@/lib/queries';
-import { FONT, radius, space, useTheme } from '@/theme';
+import { FONT, radius, SHADOW, space, TYPE, useScaled, useTheme } from '@/theme';
 
 type ScanSection = 'ingredients' | 'calorie' | 'barcode';
 type Portion = Schemas['MealCalorieEstimateOut']['portion'];
+
+const BARCODE_BAR_WIDTHS = [3, 1.5, 4, 2, 1.5, 3.5, 2, 1.5, 4, 2, 3, 1.5, 3.5, 2];
+
+function ViewfinderCorners({ color = 'rgba(255, 248, 238, 0.52)', inset = 14, size = 20 }: { color?: string; inset?: number; size?: number }) {
+  const corner = { position: 'absolute' as const, width: size, height: size, borderColor: color };
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <View style={[corner, { top: inset, left: inset, borderTopWidth: 2.5, borderLeftWidth: 2.5, borderTopLeftRadius: 8 }]} />
+      <View style={[corner, { top: inset, right: inset, borderTopWidth: 2.5, borderRightWidth: 2.5, borderTopRightRadius: 8 }]} />
+      <View style={[corner, { bottom: inset, left: inset, borderBottomWidth: 2.5, borderLeftWidth: 2.5, borderBottomLeftRadius: 8 }]} />
+      <View style={[corner, { bottom: inset, right: inset, borderBottomWidth: 2.5, borderRightWidth: 2.5, borderBottomRightRadius: 8 }]} />
+    </View>
+  );
+}
+
+function BarcodeLines({ laserColor, barHeight = 34 }: { laserColor: string; barHeight?: number }) {
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        paddingHorizontal: 18,
+        paddingVertical: 10,
+        borderRadius: 14,
+        backgroundColor: 'rgba(255, 248, 238, 0.1)',
+        borderWidth: 1,
+        borderColor: 'rgba(255, 248, 238, 0.16)',
+        alignItems: 'center',
+        justifyContent: 'center',
+        position: 'relative',
+      }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+        {BARCODE_BAR_WIDTHS.map((w, idx) => (
+          <View
+            key={idx}
+            style={{
+              width: w,
+              height: barHeight,
+              borderRadius: 1,
+              backgroundColor: 'rgba(255, 248, 238, 0.9)',
+            }}
+          />
+        ))}
+      </View>
+      <View
+        style={{
+          position: 'absolute',
+          left: 10,
+          right: 10,
+          height: 2,
+          borderRadius: 1,
+          backgroundColor: laserColor,
+        }}
+      />
+    </View>
+  );
+}
 
 const PLATE_PORTIONS: readonly (readonly [Portion, string])[] = [
   ['nho', 'Nhỏ 0.75×'],
@@ -125,7 +182,11 @@ function resolveBarcodeActiveNutrition(
 
 /** Quét (UC12 + UC22): Quét nguyên liệu tủ lạnh, Nhận diện & đo calo món ăn, và Quét mã vạch. */
 export default function Scan() {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
+  const k = useScaled();
+  const tapHaptic = () => {
+    if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+  };
   const { user } = useSession();
   const qc = useQueryClient();
   const profile = useProfile();
@@ -654,39 +715,97 @@ export default function Scan() {
         </T>
         <Notice tone="warn">
           <T v="title">Quét ảnh chưa mở</T>
-          <T>Máy chủ này chưa chạy phần nhận diện ảnh. Bạn vẫn thêm được đồ vào kho bằng tay; mâm cơm ghép từ kho như bình thường.</T>
+          <T>Máy chủ này chưa chạy phần nhận diện ảnh. Bạn vẫn thêm được đồ vào tủ lạnh bằng tay; mâm cơm gợi ý vẫn hoạt động như bình thường.</T>
         </Notice>
-        <Button label="Thêm đồ bằng tay trong Kho" onPress={() => goTab('/kho')} />
+        <Button label="Thêm đồ bằng tay trong Tủ lạnh" onPress={() => goTab('/kho')} />
         <Button label="Quay lại" kind="ghost" onPress={() => router.back()} />
       </Screen>
     );
   }
 
+  const studioCardBg = scheme === 'light' ? '#2A1D17' : '#231914';
+
   const calorieInputCol = (
-    <View style={{ gap: space.md }}>
-      <Row gap={space.sm} style={{ flexWrap: 'nowrap' }}>
-        <Button
-          label="Chụp ảnh món"
-          icon={<Icon name="camera" color={calBusy ? c.muted : c.onAccent} />}
-          onPress={() => pickMealPhoto(true)}
-          loading={calBusy}
-          testID="calorie-camera"
-          style={{ flex: 1, paddingHorizontal: space.md }}
-        />
-        <Button
-          label="Chọn ảnh món"
-          kind="secondary"
-          onPress={() => pickMealPhoto(false)}
-          disabled={calBusy}
-          testID="calorie-library"
-          style={{ flex: 1, paddingHorizontal: space.md }}
-        />
-      </Row>
+    <View style={{ gap: k(space.md) }}>
+      {!calOut && !mealImg ? (
+        <View
+          style={{
+            borderRadius: k(22),
+            backgroundColor: studioCardBg,
+            padding: k(16),
+            gap: k(14),
+            overflow: 'hidden',
+            boxShadow: scheme === 'light' ? SHADOW.hero : 'none',
+          }}>
+          <ViewfinderCorners color="rgba(255, 248, 238, 0.48)" inset={k(12)} size={k(16)} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(12) }}>
+            <View
+              style={{
+                width: k(44),
+                height: k(44),
+                borderRadius: 999,
+                backgroundColor: 'rgba(255, 248, 238, 0.14)',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}>
+              <Icon name="flame" size={22} color="#FF9E7D" />
+            </View>
+            <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+              <Text style={{ ...FONT.semibold, fontSize: k(17), lineHeight: k(22), color: '#FFF8EE' }}>
+                Chụp đĩa hoặc mâm cơm
+              </Text>
+              <Text style={{ ...FONT.regular, fontSize: k(TYPE.small.fontSize), lineHeight: k(TYPE.small.lineHeight), color: 'rgba(255, 248, 238, 0.74)' }}>
+                Nhận diện 1 món hoặc nhiều đĩa cùng lúc
+              </Text>
+            </View>
+          </View>
+          <View style={{ flexDirection: 'row', gap: k(10) }}>
+            <Button
+              label="Chụp ảnh món"
+              icon={<Icon name="camera" color={calBusy ? c.muted : c.onAccent} />}
+              onPress={() => pickMealPhoto(true)}
+              loading={calBusy}
+              testID="calorie-camera"
+              style={{ flex: 1, paddingHorizontal: k(12) }}
+            />
+            <Button
+              label="Chọn ảnh món"
+              kind="secondary"
+              onPress={() => pickMealPhoto(false)}
+              disabled={calBusy}
+              testID="calorie-library"
+              style={{ flex: 1, paddingHorizontal: k(12) }}
+            />
+          </View>
+        </View>
+      ) : (
+        <View style={{ flexDirection: 'row', gap: k(10) }}>
+          <Button
+            label="Chụp ảnh món"
+            compact
+            icon={<Icon name="camera" size={16} color={calBusy ? c.muted : c.onAccent} />}
+            onPress={() => pickMealPhoto(true)}
+            loading={calBusy}
+            testID="calorie-camera"
+            style={{ flex: 1, paddingHorizontal: k(12) }}
+          />
+          <Button
+            label="Chọn ảnh món"
+            kind="secondary"
+            compact
+            onPress={() => pickMealPhoto(false)}
+            disabled={calBusy}
+            testID="calorie-library"
+            style={{ flex: 1, paddingHorizontal: k(12) }}
+          />
+        </View>
+      )}
 
       {mealImg ? (
-        <Card style={{ padding: space.sm, flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
-          <Image source={{ uri: mealImg.uri }} style={{ width: 72, height: 72, borderRadius: radius.sm }} contentFit="cover" />
-          <View style={{ flex: 1, gap: space.xs }}>
+        <Card style={{ borderRadius: k(18), padding: k(10), flexDirection: 'row', gap: k(12), alignItems: 'center', boxShadow: scheme === 'light' ? SHADOW.card : 'none' }}>
+          <Image source={{ uri: mealImg.uri }} style={{ width: k(64), height: k(64), borderRadius: k(12), backgroundColor: c.surfaceAlt }} contentFit="cover" />
+          <View style={{ flex: 1, minWidth: 0, gap: k(4) }}>
             <T v="label">Ảnh món ăn đang phân tích</T>
             <Button
               kind="ghost"
@@ -706,23 +825,32 @@ export default function Scan() {
                   lastCalQueryRef.current = { ...last, img: null };
                 }
               }}
+              style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }}
             />
           </View>
         </Card>
       ) : null}
 
-      <Card style={{ padding: space.lg, gap: space.sm }}>
+      <Card style={{ borderRadius: k(20), padding: k(14), gap: k(10), boxShadow: scheme === 'light' ? SHADOW.card : 'none' }}>
         <Field
           label="Hoặc tìm nhanh món ăn / mì tôm / đồ uống"
           placeholder="VD: Mì Hảo Hảo, Phở, Cơm tấm, Trà sữa..."
           value={dishQuery}
+          returnKeyType="search"
+          onSubmitEditing={() => {
+            const trimmed = dishQuery.trim();
+            if (trimmed && !calBusy) {
+              setMealImg(null);
+              void estimateMeal({ img: null, dishName: trimmed, dishSlug: selectedDishSlug });
+            }
+          }}
           onChangeText={(text) => {
             setDishQuery(text);
             setSelectedDishSlug(null);
           }}
           testID="calorie-search-input"
         />
-        <Row gap={space.xs}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: k(8), paddingVertical: 2 }}>
           {QUICK_FOOD_QUERIES.map((q) => {
             const active = dishQuery.trim().toLowerCase() === q.toLowerCase();
             return (
@@ -731,30 +859,28 @@ export default function Scan() {
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
                 onPress={() => {
+                  tapHaptic();
                   setMealImg(null);
                   setDishQuery(q);
                   setSelectedDishSlug(null);
                   void estimateMeal({ img: null, dishName: q, dishSlug: null });
                 }}
                 style={({ pressed }) => ({
-                  minHeight: 36,
-                  maxWidth: '100%',
-                  flexShrink: 1,
-                  paddingHorizontal: space.sm,
-                  paddingVertical: 6,
-                  borderRadius: radius.sm,
+                  minHeight: k(36),
+                  paddingHorizontal: k(13),
+                  borderRadius: radius.pill,
                   borderWidth: 1,
                   borderColor: active ? c.accent : c.hairline,
                   backgroundColor: active ? c.accentSoft : pressed ? c.surfaceAlt : c.surface,
                   justifyContent: 'center',
                 })}>
-                <T v={active ? 'label' : 'body'} tone={active ? 'accent' : 'text'} style={{ flexShrink: 1 }}>
+                <T v={active ? 'label' : 'small'} tone={active ? 'accent' : 'text'} style={{ ...FONT.medium }}>
                   {q}
                 </T>
               </Pressable>
             );
           })}
-        </Row>
+        </ScrollView>
         {matchingDishes.length > 0 ? (
           <View style={{ gap: space.xs, paddingTop: space.xs }}>
             <T v="small" tone="muted">
@@ -773,7 +899,7 @@ export default function Scan() {
                     void estimateMeal({ img: null, dishName: d.name_vi, dishSlug: d.slug });
                   }}
                   style={({ pressed }) => ({
-                    minHeight: 40,
+                    minHeight: 42,
                     paddingVertical: 6,
                     paddingHorizontal: space.xs,
                     borderBottomWidth: 1,
@@ -787,8 +913,8 @@ export default function Scan() {
                   <T v="body" style={{ flex: 1, minWidth: 0 }}>
                     {d.name_vi}
                   </T>
-                  <T v="small" tone="muted" tabular>
-                    ~{Math.round(d.kcal_per_serving)} kcal
+                  <T v="small" tone="muted" tabular style={{ flexShrink: 0 }}>
+                    Khoảng {Math.round(d.kcal_per_serving)} kcal
                   </T>
                 </Pressable>
               ))}
@@ -814,9 +940,9 @@ export default function Scan() {
       </Card>
 
       {recentQuickDishes.length > 0 ? (
-        <Card testID="recent-quick-dishes" style={{ padding: space.lg, gap: space.sm }}>
+        <Card testID="recent-quick-dishes" style={{ borderRadius: k(20), padding: k(14), gap: k(10), boxShadow: scheme === 'light' ? SHADOW.card : 'none' }}>
           <T v="label">Món bạn hay ăn gần đây (1 chạm ghi lại)</T>
-          <Row gap={space.xs}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: k(8), paddingVertical: 2 }}>
             {recentQuickDishes.map((recent) => (
               <Pressable
                 key={recent.id}
@@ -824,59 +950,58 @@ export default function Scan() {
                 disabled={calLogBusy}
                 onPress={() => void quickRelogDish(recent)}
                 style={({ pressed }) => ({
-                  minHeight: 36,
-                  maxWidth: '100%',
-                  flexShrink: 1,
-                  paddingHorizontal: space.sm,
-                  paddingVertical: 6,
-                  borderRadius: radius.sm,
+                  minHeight: k(36),
+                  paddingHorizontal: k(12),
+                  borderRadius: radius.pill,
                   borderWidth: 1,
                   borderColor: c.hairline,
                   backgroundColor: pressed ? c.surfaceAlt : c.surface,
                   justifyContent: 'center',
                 })}>
-                <T v="small" tabular style={{ flexShrink: 1 }}>
+                <T v="small" tabular style={{ ...FONT.medium }}>
                   + {recent.title_vi} ({Math.round(recent.kcal)} kcal)
                 </T>
               </Pressable>
             ))}
-          </Row>
+          </ScrollView>
         </Card>
       ) : null}
     </View>
   );
 
   const calorieResultCol = (
-    <View style={{ gap: space.md }}>
+    <View style={{ gap: k(space.md) }}>
       {calOut && effectivePlate ? (
         <Card
           variant="ledger"
           style={{
-            padding: space.lg,
-            gap: space.md,
+            borderRadius: k(22),
+            padding: k(16),
+            gap: k(14),
+            boxShadow: scheme === 'light' ? SHADOW.card : 'none',
           }}
           testID="calorie-result-card">
           {/* Header: Dish name & readable balance badge */}
-          <View style={{ gap: space.xs, paddingBottom: space.sm, borderBottomWidth: 1, borderBottomColor: c.hairline }}>
-            <Row style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }} gap={space.xs}>
-              <T v="h1" style={{ flex: 1, minWidth: 180 }}>
+          <View style={{ gap: k(6), paddingBottom: k(10), borderBottomWidth: 1, borderBottomColor: c.hairline }}>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: k(10) }}>
+              <T v="h1" style={{ flex: 1, minWidth: 0 }}>
                 {calOut.dish_name_vi ?? 'Món ăn từ ảnh chụp'}
               </T>
               {(calOut.nutrition_grade != null || calOut.nutrition_score != null) ? (
                 <View
                   style={{
                     backgroundColor: c[gradeTone(calOut.nutrition_grade).bgKey],
-                    paddingHorizontal: space.sm,
-                    paddingVertical: 4,
-                    borderRadius: radius.sm,
+                    paddingHorizontal: k(10),
+                    paddingVertical: k(4),
+                    borderRadius: radius.pill,
                     flexShrink: 0,
                   }}>
-                  <T v="small" tone={gradeTone(calOut.nutrition_grade).fgKey} style={FONT.medium}>
+                  <T v="small" tone={gradeTone(calOut.nutrition_grade).fgKey} style={FONT.semibold}>
                     {gradeTone(calOut.nutrition_grade).label}
                   </T>
                 </View>
               ) : null}
-            </Row>
+            </View>
 
             {calOut.serving_desc_vi ? (
               <T v="small" tone="muted">
@@ -899,7 +1024,7 @@ export default function Scan() {
                 gap: space.xs,
               }}>
               <T v="label">
-                Phát hiện {detectedPlates.length} món trên mâm — chọn các món bạn ăn:
+                Phát hiện {detectedPlates.length} món trên mâm, chọn các món bạn ăn:
               </T>
               {detectedPlates.map((plate, idx) => {
                 const checked = selectedPlates.includes(idx);
@@ -913,7 +1038,7 @@ export default function Scan() {
                     testID={`detected-plate-${idx}`}
                     checked={checked}
                     onChange={() => togglePlateIdx(idx)}
-                    label={`${plate.dish_name_vi || plate.label} (~${kcalVal} kcal)`}
+                    label={`${plate.dish_name_vi || plate.label} (khoảng ${kcalVal} kcal)`}
                   />
                 );
               })}
@@ -928,9 +1053,9 @@ export default function Scan() {
                 backgroundColor: c.warnSoft,
                 borderWidth: 1,
                 borderColor: c.hairline,
-                borderRadius: radius.sm,
-                padding: space.md,
-                gap: space.xs,
+                borderRadius: k(16),
+                padding: k(12),
+                gap: k(8),
               }}>
               <T v="label">
                 Ảnh có thể là {disambig.c2.name_vi}. Chạm để đổi nhanh:
@@ -951,18 +1076,18 @@ export default function Scan() {
                         void estimateMeal({ img: mealImg, dishName: cand.name_vi, dishSlug: cand.kb_slug ?? null });
                       }}
                       style={({ pressed }) => ({
-                        minHeight: 40,
+                        minHeight: k(38),
                         maxWidth: '100%',
                         flexShrink: 1,
-                        paddingHorizontal: space.md,
+                        paddingHorizontal: k(13),
                         paddingVertical: 6,
-                        borderRadius: radius.sm,
+                        borderRadius: radius.pill,
                         borderWidth: 1,
                         borderColor: selected ? c.accent : c.hairline,
                         backgroundColor: selected ? c.accentSoft : pressed ? c.surfaceAlt : c.surface,
                         justifyContent: 'center',
                       })}>
-                      <T v={selected ? 'label' : 'body'} tone={selected ? 'accent' : 'text'} tabular style={{ flexShrink: 1 }}>
+                      <T v={selected ? 'label' : 'small'} tone={selected ? 'accent' : 'text'} tabular style={{ flexShrink: 1, ...FONT.medium }}>
                         {label}
                       </T>
                     </Pressable>
@@ -973,22 +1098,20 @@ export default function Scan() {
           ) : null}
 
           {/* Primary Energy Readout & Calibrated [low..high] Range Bar */}
-          <View style={{ gap: space.sm }}>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: space.sm }}>
-              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm, flexWrap: 'wrap' }}>
-                <T v="huge" tabular tone="accent">
-                  {Math.round(effectivePlate.estimated_kcal)} kcal
-                </T>
-                <T v="small" tone="muted" tabular>
-                  Ước tính từ {Math.round(effectivePlate.kcal_low)} đến {Math.round(effectivePlate.kcal_high)} kcal
-                </T>
-              </View>
+          <View style={{ gap: k(8) }}>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: k(6) }}>
+              <T v="huge" tabular tone="accent">
+                {Math.round(effectivePlate.estimated_kcal)} kcal
+              </T>
               {effectivePlate.estimated_mass_g != null ? (
                 <T v="small" tone="muted" tabular>
-                  Khối lượng ước tính ~{Math.round(effectivePlate.estimated_mass_g)}g
+                  Khoảng {Math.round(effectivePlate.estimated_mass_g)} g
                 </T>
               ) : null}
             </View>
+            <T v="small" tone="muted" tabular>
+              Ước tính từ {Math.round(effectivePlate.kcal_low)} đến {Math.round(effectivePlate.kcal_high)} kcal
+            </T>
 
             {(() => {
               const scaleMax = Math.max(effectivePlate.kcal_high, dailyTarget ? Math.round(dailyTarget * 0.5) : 0, 100) * 1.15;
@@ -997,7 +1120,7 @@ export default function Scan() {
               const midPct = Math.min(98, Math.max(2, (effectivePlate.estimated_kcal / scaleMax) * 100));
               const sharePct = dailyTarget ? Math.round((effectivePlate.estimated_kcal / dailyTarget) * 100) : null;
               return (
-                <View testID="calorie-range-bar" style={{ gap: 4 }}>
+                <View testID="calorie-range-bar" style={{ gap: 6 }}>
                   <View
                     style={{ height: 8, borderRadius: radius.sm, backgroundColor: c.surfaceAlt, overflow: 'hidden', position: 'relative' }}
                     accessibilityLabel={`Khoảng ${effectivePlate.kcal_low} đến ${effectivePlate.kcal_high} kcal, trung vị ${effectivePlate.estimated_kcal} kcal`}>
@@ -1025,19 +1148,19 @@ export default function Scan() {
                       }}
                     />
                   </View>
-                  <Row style={{ justifyContent: 'space-between' }}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'nowrap', gap: k(8) }}>
                     <T v="small" tone="muted" tabular>
                       {effectivePlate.kcal_low} kcal
                     </T>
                     <T v="small" tone="muted" tabular>
-                      {sharePct != null
-                        ? `Chiếm ~${sharePct}% mục tiêu ${Math.round(dailyTarget!)} kcal/ngày`
-                        : `Biên độ ±${Math.round(Math.max(0, (effectivePlate.kcal_high - effectivePlate.kcal_low) / 2))} kcal`}
-                    </T>
-                    <T v="small" tone="muted" tabular>
                       {effectivePlate.kcal_high} kcal
                     </T>
-                  </Row>
+                  </View>
+                  <T v="small" tone="muted" tabular>
+                    {sharePct != null
+                      ? `Chiếm khoảng ${sharePct}% mục tiêu ${Math.round(dailyTarget!)} kcal/ngày`
+                      : `Biên độ ±${Math.round(Math.max(0, (effectivePlate.kcal_high - effectivePlate.kcal_low) / 2))} kcal`}
+                  </T>
                 </View>
               );
             })()}
@@ -1115,18 +1238,18 @@ export default function Scan() {
                         void estimateMeal({ img: mealImg, dishName: cand.name_vi, dishSlug: cand.kb_slug ?? null });
                       }}
                       style={({ pressed }) => ({
-                        minHeight: 38,
+                        minHeight: k(36),
                         maxWidth: '100%',
                         flexShrink: 1,
-                        paddingHorizontal: space.sm,
+                        paddingHorizontal: k(12),
                         paddingVertical: 6,
-                        borderRadius: radius.sm,
+                        borderRadius: radius.pill,
                         borderWidth: 1,
                         borderColor: selected ? c.accent : c.hairline,
                         backgroundColor: selected ? c.accentSoft : pressed ? c.surfaceAlt : c.surface,
                         justifyContent: 'center',
                       })}>
-                      <T v={selected ? 'label' : 'body'} tone={selected ? 'accent' : 'text'} tabular style={{ flexShrink: 1 }}>
+                      <T v={selected ? 'label' : 'small'} tone={selected ? 'accent' : 'text'} tabular style={{ flexShrink: 1, ...FONT.medium }}>
                         {`${cand.name_vi}${candKcal != null ? ` (${candKcal} kcal)` : ''}`}
                       </T>
                     </Pressable>
@@ -1148,7 +1271,7 @@ export default function Scan() {
           ) : null}
 
           <T v="small" tone="muted">
-            Nguồn: {provenanceLabel}{calOut.source_ref ? ` · ${sanitizeProvenanceText(calOut.source_ref)}` : ''}
+            Nguồn: {provenanceLabel}{calOut.source_ref ? `, ${sanitizeProvenanceText(calOut.source_ref)}` : ''}
           </T>
 
           {/* 1-Tap Meal Slot + Ghi vào Nhật ký hôm nay */}
@@ -1163,14 +1286,14 @@ export default function Scan() {
               }}
             />
             {loggedCalEntry ? (
-              <Row gap={space.sm}>
+              <Row gap={space.sm} style={{ flexWrap: 'wrap' }}>
                 <Button
                   label="Đã ghi vào Nhật ký"
                   kind="secondary"
                   disabled
                   testID="calorie-log-to-journal"
                   icon={<Icon name="check" size={18} color={c.herb} />}
-                  style={{ flex: 1 }}
+                  style={{ flex: 1, minWidth: 160 }}
                 />
                 <Button
                   label="Ghi thêm 1 suất"
@@ -1218,12 +1341,59 @@ export default function Scan() {
 
   return (
     <Screen testID="screen-scan">
-      <T v="huge" accessibilityRole="header">
-        Quét &amp; Ghi
-      </T>
+      <View style={{ gap: k(4) }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: k(10) }}>
+          <T v="huge" accessibilityRole="header" style={{ flex: 1, minWidth: 0 }}>
+            Quét &amp; Ghi
+          </T>
+          <Pressable
+            testID="scan-tips"
+            accessibilityRole="button"
+            accessibilityLabel="Mẹo chụp ảnh"
+            onPress={() => {
+              tapHaptic();
+              setTipsOpen(true);
+            }}
+            hitSlop={6}
+            style={({ pressed }) => ({
+              flexShrink: 0,
+              minHeight: k(36),
+              paddingHorizontal: k(11),
+              borderRadius: radius.pill,
+              backgroundColor: pressed ? c.surfaceAlt : c.surfaceCard,
+              borderWidth: 1,
+              borderColor: c.hairline,
+              boxShadow: scheme === 'light' ? SHADOW.card : 'none',
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: k(6),
+            })}>
+            <View
+              style={{
+                width: k(18),
+                height: k(18),
+                borderRadius: 999,
+                backgroundColor: c.accentSoft,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
+              <Text style={{ ...FONT.bold, fontSize: k(11), lineHeight: k(14), color: c.accent }}>i</Text>
+            </View>
+            <Text
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.15}
+              style={{ ...FONT.semibold, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: c.text }}>
+              Mẹo chụp
+            </Text>
+          </Pressable>
+        </View>
+        <T v="small" tone="muted">
+          Chụp nguyên liệu vào tủ, đo calo món ăn hoặc tra mã vạch.
+        </T>
+      </View>
 
       <PillTabs
-        tone="accent"
+        tone="espresso"
         label="Chế độ quét"
         options={[
           ['ingredients', 'Nguyên liệu', 'scan-section-ingredients'],
@@ -1235,96 +1405,314 @@ export default function Scan() {
       />
 
       {section === 'ingredients' ? (
-        <>
-          <UnderlineTabs
-            label="Cách quét nguyên liệu"
-            options={[
-              ['haul', 'Thêm đồ mới / đồ lẻ', 'scan-mode-haul'],
-              ['fridge', 'Kiểm kê toàn tủ lạnh', 'scan-mode-fridge'],
-            ]}
-            value={mode}
-            onChange={setMode}
-          />
+        <Rise key="ingredients" delay={20} style={{ gap: k(space.md) }}>
+          <View
+            style={{ flexDirection: 'row', gap: k(10) }}
+            accessibilityRole="tablist"
+            accessibilityLabel="Cách quét nguyên liệu">
+            {(
+              [
+                ['haul', 'scan-mode-haul', 'bag', 'Thêm đồ mới', 'Vừa đi chợ về'],
+                ['fridge', 'scan-mode-fridge', 'box', 'Kiểm kê tủ', 'Quét cả ngăn tủ'],
+              ] as const
+            ).map(([val, tid, ico, title, sub]) => {
+              const active = mode === val;
+              return (
+                <Pressable
+                  key={val}
+                  testID={tid}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: active }}
+                  onPress={() => {
+                    if (mode !== val) tapHaptic();
+                    setMode(val);
+                  }}
+                  style={({ pressed }) => ({
+                    flex: 1,
+                    minWidth: 0,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: k(10),
+                    padding: k(11),
+                    borderRadius: k(18),
+                    backgroundColor: pressed ? c.surfaceAlt : c.surfaceCard,
+                    borderWidth: active ? 1.5 : 1,
+                    borderColor: active ? c.accent : c.hairline,
+                    boxShadow: scheme === 'light' ? SHADOW.card : 'none',
+                  })}>
+                  <View
+                    style={{
+                      width: k(36),
+                      height: k(36),
+                      borderRadius: 999,
+                      backgroundColor: active ? c.accentSoft : c.surfaceAlt,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}>
+                    <Icon name={ico} size={18} color={active ? c.accent : c.muted} />
+                  </View>
+                  <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
+                    <Text
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.85}
+                      maxFontSizeMultiplier={1.15}
+                      style={{ ...FONT.semibold, fontSize: k(TYPE.small.fontSize), lineHeight: k(18), color: active ? c.accent : c.text }}>
+                      {title}
+                    </Text>
+                    <Text
+                      numberOfLines={1}
+                      maxFontSizeMultiplier={1.15}
+                      style={{ ...FONT.regular, fontSize: k(11), lineHeight: k(15), color: c.muted }}>
+                      {sub}
+                    </Text>
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
 
           <Columns
             split={[6, 5]}
             left={
               <>
               {images.length > 0 ? (
-                <Row gap={space.md}>
+                <View style={{ flexDirection: 'row', gap: k(12) }}>
                   {images.map((img, i) => (
-                    <Card key={img.uri} style={{ padding: space.sm, gap: space.xs }}>
+                    <View
+                      key={img.uri}
+                      style={{
+                        flex: 1,
+                        aspectRatio: 1,
+                        borderRadius: k(18),
+                        overflow: 'hidden',
+                        borderWidth: 1,
+                        borderColor: c.hairline,
+                        backgroundColor: c.surfaceAlt,
+                        boxShadow: scheme === 'light' ? SHADOW.card : 'none',
+                      }}>
                       <Image
                         source={{ uri: img.uri }}
-                        style={{ width: 164, height: 164, borderRadius: radius.sm, backgroundColor: c.surfaceAlt }}
+                        style={{ width: '100%', height: '100%' }}
                         contentFit="cover"
                         accessibilityLabel={`Ảnh ${i + 1}`}
                       />
-                      <Button
-                        kind="ghost"
-                        label="Bỏ ảnh"
-                        icon={<Icon name="trash" size={16} color={c.accent} />}
+                      <View
+                        pointerEvents="none"
+                        style={{
+                          position: 'absolute',
+                          bottom: k(8),
+                          left: k(8),
+                          paddingHorizontal: k(8),
+                          paddingVertical: 3,
+                          borderRadius: radius.pill,
+                          backgroundColor: 'rgba(26, 18, 14, 0.72)',
+                        }}>
+                        <Text style={{ ...FONT.semibold, fontSize: k(11), lineHeight: k(14), color: '#FFF8EE', fontVariant: ['tabular-nums'] }}>
+                          {i + 1}/2
+                        </Text>
+                      </View>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`Bỏ ảnh ${i + 1}`}
                         onPress={() => setImages((s) => s.filter((x) => x !== img))}
-                      />
-                    </Card>
+                        hitSlop={6}
+                        style={({ pressed }) => ({
+                          position: 'absolute',
+                          top: k(8),
+                          right: k(8),
+                          width: k(32),
+                          height: k(32),
+                          borderRadius: 999,
+                          backgroundColor: pressed ? 'rgba(26, 18, 14, 0.9)' : 'rgba(26, 18, 14, 0.74)',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        })}>
+                        <Icon name="close" size={15} color="#FFF8EE" />
+                      </Pressable>
+                    </View>
                   ))}
-                </Row>
+                  {images.length === 1 ? (
+                    <View
+                      style={{
+                        flex: 1,
+                        aspectRatio: 1,
+                        borderRadius: k(18),
+                        borderWidth: 1.5,
+                        borderStyle: 'dashed',
+                        borderColor: c.border,
+                        backgroundColor: c.surfaceCard,
+                        padding: k(10),
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: k(8),
+                      }}>
+                      <View
+                        style={{
+                          width: k(36),
+                          height: k(36),
+                          borderRadius: 999,
+                          backgroundColor: c.accentSoft,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}>
+                        <Icon name="plus" size={18} color={c.accent} />
+                      </View>
+                      <Text
+                        numberOfLines={1}
+                        style={{ ...FONT.semibold, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: c.text }}>
+                        Thêm ảnh 2
+                      </Text>
+                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 }}>
+                        <Pressable
+                          testID="scan-camera"
+                          accessibilityRole="button"
+                          accessibilityLabel="Chụp ảnh"
+                          onPress={() => add(true)}
+                          disabled={busy}
+                          style={({ pressed }) => ({
+                            minHeight: k(34),
+                            paddingHorizontal: k(10),
+                            borderRadius: radius.pill,
+                            backgroundColor: pressed ? c.surfaceAlt : c.accentSoft,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          })}>
+                          <Text style={{ ...FONT.semibold, fontSize: k(11), lineHeight: k(14), color: c.accent }}>
+                            Chụp
+                          </Text>
+                        </Pressable>
+                        <Pressable
+                          testID="scan-library"
+                          accessibilityRole="button"
+                          accessibilityLabel="Chọn ảnh có sẵn"
+                          onPress={() => add(false)}
+                          disabled={busy}
+                          style={({ pressed }) => ({
+                            minHeight: k(34),
+                            paddingHorizontal: k(10),
+                            borderRadius: radius.pill,
+                            backgroundColor: pressed ? c.surfaceAlt : c.surface,
+                            borderWidth: 1,
+                            borderColor: c.hairline,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          })}>
+                          <Text style={{ ...FONT.medium, fontSize: k(11), lineHeight: k(14), color: c.text }}>
+                            Thư viện
+                          </Text>
+                        </Pressable>
+                      </View>
+                    </View>
+                  ) : null}
+                </View>
               ) : (
-                <View>
-                <Pressable
-                  testID="scan-dropzone"
-                  accessibilityRole="button"
-                  accessibilityLabel={mode === 'fridge' ? 'Chụp từng ngăn tủ' : 'Chụp đồ mới mua'}
-                  onPress={() => add(true)}
-                  disabled={busy}
-                  style={({ pressed }) => ({
-                    backgroundColor: pressed ? c.accentSoft : c.surfaceCard,
-                    borderStyle: 'dashed',
-                    borderWidth: 1.5,
-                    borderColor: c.borderDashed,
-                    borderRadius: radius.xl,
-                    paddingVertical: space.xxl,
-                    paddingHorizontal: space.xl,
-                    gap: space.md,
-                    alignItems: 'center',
-                  })}>
-                  <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-                    <Icon name="camera" size={34} color={c.accent} />
+                <View
+                  style={{
+                    borderRadius: k(24),
+                    backgroundColor: studioCardBg,
+                    padding: k(20),
+                    minHeight: k(236),
+                    justifyContent: 'space-between',
+                    gap: k(16),
+                    overflow: 'hidden',
+                    boxShadow: scheme === 'light' ? SHADOW.hero : 'none',
+                  }}>
+                  <ViewfinderCorners color="rgba(255, 248, 238, 0.52)" inset={k(14)} size={k(20)} />
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: k(8) }}>
+                    <View style={{ paddingHorizontal: k(10), paddingVertical: 4, borderRadius: radius.pill, backgroundColor: 'rgba(255, 248, 238, 0.12)' }}>
+                      <Text numberOfLines={1} style={{ ...FONT.medium, fontSize: k(11), lineHeight: k(14), color: '#FFF8EE' }}>
+                        {mode === 'fridge' ? 'Kiểm kê ngăn tủ' : 'Thêm đồ mới mua'}
+                      </Text>
+                    </View>
+                    <View style={{ paddingHorizontal: k(10), paddingVertical: 4, borderRadius: radius.pill, backgroundColor: 'rgba(255, 248, 238, 0.12)' }}>
+                      <Text numberOfLines={1} style={{ ...FONT.semibold, fontSize: k(11), lineHeight: k(14), color: '#FFF8EE', fontVariant: ['tabular-nums'] }}>
+                        {`${images.length}/2 ảnh`}
+                      </Text>
+                    </View>
                   </View>
-                  <T v="title" style={{ textAlign: 'center' }}>
-                    {mode === 'fridge' ? 'Chụp từng ngăn tủ' : 'Chụp đồ mới mua'}
-                  </T>
-                  <T v="small" tone="muted" style={{ textAlign: 'center' }}>
-                    {mode === 'fridge' ? 'Tối đa 2 ảnh · đủ sáng' : 'Rõ mặt trước · không bọc nilon mờ'}
-                  </T>
-                </Pressable>
+
                   <Pressable
-                    testID="scan-tips"
+                    testID="scan-dropzone"
                     accessibilityRole="button"
-                    accessibilityLabel="Mẹo chụp ảnh"
-                    onPress={() => setTipsOpen(true)}
-                    hitSlop={8}
-                    style={{ position: 'absolute', top: space.md, right: space.md, width: 32, height: 32, borderRadius: 16, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
-                    <T v="label" style={{ ...FONT.bold }}>i</T>
+                    accessibilityLabel={mode === 'fridge' ? 'Chụp từng ngăn tủ lạnh' : 'Chụp nguyên liệu mới mua'}
+                    onPress={() => add(true)}
+                    disabled={busy}
+                    style={({ pressed }) => ({
+                      alignItems: 'center',
+                      gap: k(8),
+                      paddingVertical: k(4),
+                      opacity: pressed ? 0.85 : 1,
+                    })}>
+                    <View
+                      style={{
+                        width: k(68),
+                        height: k(68),
+                        borderRadius: 999,
+                        backgroundColor: 'rgba(255, 248, 238, 0.16)',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}>
+                      <View
+                        style={{
+                          width: k(52),
+                          height: k(52),
+                          borderRadius: 999,
+                          backgroundColor: c.accent,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}>
+                        <Icon name="camera" size={24} color={c.onAccent} />
+                      </View>
+                    </View>
+                    <Text style={{ ...FONT.semibold, fontSize: k(17), lineHeight: k(22), color: '#FFF8EE', textAlign: 'center' }}>
+                      {mode === 'fridge' ? 'Chụp từng ngăn tủ lạnh' : 'Chụp nguyên liệu mới mua'}
+                    </Text>
+                    <Text style={{ ...FONT.regular, fontSize: k(TYPE.small.fontSize), lineHeight: k(TYPE.small.lineHeight), color: 'rgba(255, 248, 238, 0.74)', textAlign: 'center' }}>
+                      {mode === 'fridge' ? 'Chụp tối đa 2 ảnh đủ sáng' : 'Đặt rõ mặt trước, tránh túi nilon mờ'}
+                    </Text>
                   </Pressable>
+
+                  <View style={{ alignItems: 'center' }}>
+                    <Pressable
+                      testID="scan-camera"
+                      accessibilityRole="button"
+                      accessibilityLabel="Chụp ảnh"
+                      onPress={() => add(true)}
+                      disabled={busy}
+                      style={({ pressed }) => ({
+                        minHeight: k(44),
+                        paddingHorizontal: k(22),
+                        borderRadius: radius.pill,
+                        backgroundColor: pressed ? c.accentDisplay : c.accent,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: k(8),
+                        opacity: busy ? 0.6 : 1,
+                      })}>
+                      <Icon name="camera" size={16} color={c.onAccent} />
+                      <Text style={{ ...FONT.semibold, fontSize: k(TYPE.small.fontSize), lineHeight: k(TYPE.small.lineHeight), color: c.onAccent }}>
+                        Chụp ảnh
+                      </Text>
+                    </Pressable>
+                  </View>
                 </View>
               )}
               </>
             }
             right={
               <>
-              {images.length < 2 ? (
-                <Row gap={space.sm} style={{ flexWrap: 'nowrap' }}>
-                  <Button label="Chụp ảnh" onPress={() => add(true)} disabled={busy} testID="scan-camera" style={{ flex: 1, minHeight: 52 }} />
-                  <Button
-                    label="Chọn ảnh có sẵn"
-                    kind="secondary"
-                    onPress={() => add(false)}
-                    disabled={busy}
-                    testID="scan-library"
-                    style={{ flex: 1, minHeight: 52 }}
-                  />
-                </Row>
+              {images.length === 0 ? (
+                <Button
+                  label="Chọn ảnh từ thư viện"
+                  kind="secondary"
+                  onPress={() => add(false)}
+                  disabled={busy}
+                  testID="scan-library"
+                  style={{ minHeight: k(48) }}
+                />
               ) : null}
 
               {photoConsent ? (
@@ -1335,76 +1723,138 @@ export default function Scan() {
                   sub={<T v="small" tone="muted">Không tích: ảnh gốc bị xoá sau 30 ngày.</T>}
                 />
               ) : (
-                <T v="small" tone="muted">
-                  Ảnh gốc bị xoá sau 30 ngày theo chính sách lưu trữ.
-                </T>
+                <Row gap={k(6)} style={{ flexWrap: 'nowrap' }}>
+                  <Icon name="shield" size={14} color={c.muted} />
+                  <T v="small" tone="muted" style={{ flex: 1, minWidth: 0 }}>
+                    Ảnh gốc tự xoá sau 30 ngày theo chính sách lưu trữ.
+                  </T>
+                </Row>
               )}
               {err instanceof Error && err.message === 'camera' ? (
-                <ErrorBox message="Chưa có quyền dùng máy ảnh. Bật trong cài đặt của máy, hoặc chọn ảnh có sẵn." />
+                <ErrorBox message="Chưa có quyền dùng máy ảnh. Bật trong cài đặt của máy, hoặc chọn ảnh từ thư viện." />
               ) : err ? (
                 <ErrorBox message={errorText(err)} />
               ) : null}
-              <Button
-                label="Gửi ảnh để nhận diện"
-                testID="scan-send"
-                onPress={send}
-                loading={busy}
-                disabled={!images.length}
-                style={{ minHeight: 52 }}
-              />
+              {images.length > 0 ? (
+                <Button
+                  label={busy ? 'Đang gửi ảnh…' : 'Gửi ảnh để nhận diện'}
+                  testID="scan-send"
+                  onPress={send}
+                  loading={busy}
+                  style={{ minHeight: k(52) }}
+                />
+              ) : null}
               </>
             }
           />
-        </>
+        </Rise>
       ) : null}
 
       {section === 'calorie' ? (
-        <View style={{ gap: space.md }} testID="scan-calorie-panel">
-          <Columns split={[5, 7]} left={calorieInputCol} right={calorieResultCol} />
-        </View>
+        <Rise key="calorie" delay={20}>
+          <View style={{ gap: k(space.md) }} testID="scan-calorie-panel">
+            <Columns split={[5, 7]} left={calorieInputCol} right={calorieResultCol} />
+          </View>
+        </Rise>
       ) : null}
 
       {section === 'barcode' ? (
-        <View style={{ gap: space.md }} testID="scan-barcode-panel">
-          <Card style={{ padding: space.lg, gap: space.sm }}>
+        <Rise key="barcode" delay={20}>
+          <View style={{ gap: k(space.md) }} testID="scan-barcode-panel">
+          {!bcOut ? (
+            <View
+              style={{
+                borderRadius: k(22),
+                backgroundColor: studioCardBg,
+                padding: k(18),
+                gap: k(14),
+                alignItems: 'center',
+                overflow: 'hidden',
+                boxShadow: scheme === 'light' ? SHADOW.hero : 'none',
+              }}>
+              <ViewfinderCorners color="rgba(255, 248, 238, 0.5)" inset={k(12)} size={k(18)} />
+              <BarcodeLines laserColor={c.accent} barHeight={k(32)} />
+              <View style={{ alignItems: 'center', gap: 3 }}>
+                <Text style={{ ...FONT.semibold, fontSize: k(17), lineHeight: k(22), color: '#FFF8EE', textAlign: 'center' }}>
+                  Quét mã vạch bao bì
+                </Text>
+                <Text style={{ ...FONT.regular, fontSize: k(TYPE.small.fontSize), lineHeight: k(TYPE.small.lineHeight), color: 'rgba(255, 248, 238, 0.74)', textAlign: 'center' }}>
+                  Tra nhanh calo và dinh dưỡng sản phẩm đóng gói
+                </Text>
+              </View>
+              <View style={{ flexDirection: 'row', gap: k(10), width: '100%' }}>
+                <Button
+                  label="Chụp mã vạch"
+                  icon={<Icon name="camera" size={17} color={bcBusy ? c.muted : c.onAccent} />}
+                  onPress={() => scanBarcodePhoto(true)}
+                  disabled={bcBusy}
+                  testID="barcode-camera-btn"
+                  style={{ flex: 1, paddingHorizontal: k(12) }}
+                />
+                <Button
+                  label="Chọn ảnh"
+                  accessibilityLabel="Chọn ảnh mã vạch"
+                  kind="secondary"
+                  onPress={() => scanBarcodePhoto(false)}
+                  disabled={bcBusy}
+                  testID="barcode-photo-btn"
+                  style={{ flex: 1, paddingHorizontal: k(12) }}
+                />
+              </View>
+            </View>
+          ) : (
+            <View style={{ flexDirection: 'row', gap: k(10) }}>
+              <Button
+                label="Chụp mã vạch"
+                compact
+                icon={<Icon name="camera" size={16} color={bcBusy ? c.muted : c.onAccent} />}
+                onPress={() => scanBarcodePhoto(true)}
+                disabled={bcBusy}
+                testID="barcode-camera-btn"
+                style={{ flex: 1, paddingHorizontal: k(12) }}
+              />
+              <Button
+                label="Chọn ảnh"
+                accessibilityLabel="Chọn ảnh mã vạch"
+                kind="secondary"
+                compact
+                onPress={() => scanBarcodePhoto(false)}
+                disabled={bcBusy}
+                testID="barcode-photo-btn"
+                style={{ flex: 1, paddingHorizontal: k(12) }}
+              />
+            </View>
+          )}
+
+          <Card style={{ borderRadius: k(20), padding: k(14), gap: k(10), boxShadow: scheme === 'light' ? SHADOW.card : 'none' }}>
             <Field
-              label="Mã vạch sản phẩm (8 đến 14 số)"
+              label="Hoặc nhập mã số (8 đến 14 số)"
               placeholder="VD: 8934563138165"
               value={barcode}
               onChangeText={setBarcode}
               keyboardType="numeric"
+              returnKeyType="search"
+              onSubmitEditing={() => {
+                if (/^[0-9]{8,14}$/.test(barcode.trim()) && !bcBusy) {
+                  void lookupBarcode();
+                }
+              }}
               testID="barcode-input"
             />
-            <Row gap={space.sm}>
-              <Button
-                label="Tra cứu"
-                icon={<Icon name="search" color={bcBusy ? c.muted : c.onAccent} />}
-                onPress={() => lookupBarcode()}
-                loading={bcBusy}
-                disabled={!/^[0-9]{8,14}$/.test(barcode.trim())}
-                testID="barcode-lookup-btn"
-              />
-              <Button
-                label="Chụp mã vạch"
-                kind="secondary"
-                icon={<Icon name="camera" color={c.text} />}
-                onPress={() => scanBarcodePhoto(true)}
-                disabled={bcBusy}
-                testID="barcode-camera-btn"
-              />
-              <Button
-                label="Chọn ảnh mã vạch"
-                kind="secondary"
-                onPress={() => scanBarcodePhoto(false)}
-                disabled={bcBusy}
-                testID="barcode-photo-btn"
-              />
-            </Row>
-            <View style={{ gap: space.xs, paddingTop: space.xs }}>
+            <Button
+              label="Tra cứu"
+              compact
+              icon={<Icon name="search" size={16} color={bcBusy || !/^[0-9]{8,14}$/.test(barcode.trim()) ? c.muted : c.onAccent} />}
+              onPress={() => lookupBarcode()}
+              loading={bcBusy}
+              disabled={!/^[0-9]{8,14}$/.test(barcode.trim())}
+              testID="barcode-lookup-btn"
+            />
+            <View style={{ gap: k(6), paddingTop: k(4) }}>
               <T v="small" tone="muted">
                 Thử nhanh sản phẩm Việt phổ biến:
               </T>
-              <Row gap={space.xs}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: k(8), paddingVertical: 2 }}>
                 {QUICK_BARCODES.map(([code, title]) => {
                   const active = barcode.trim() === code;
                   return (
@@ -1412,26 +1862,29 @@ export default function Scan() {
                       key={code}
                       accessibilityRole="button"
                       accessibilityState={{ selected: active }}
-                      onPress={() => void lookupBarcode(code)}
+                      onPress={() => {
+                        tapHaptic();
+                        void lookupBarcode(code);
+                      }}
                       style={({ pressed }) => ({
-                        minHeight: 36,
-                        maxWidth: '100%',
-                        flexShrink: 1,
-                        paddingHorizontal: space.sm,
-                        paddingVertical: 6,
-                        borderRadius: radius.sm,
+                        paddingHorizontal: k(12),
+                        paddingVertical: k(8),
+                        borderRadius: k(14),
                         borderWidth: 1,
                         borderColor: active ? c.accent : c.hairline,
                         backgroundColor: active ? c.accentSoft : pressed ? c.surfaceAlt : c.surface,
-                        justifyContent: 'center',
+                        gap: 1,
                       })}>
-                      <T v={active ? 'label' : 'body'} tone={active ? 'accent' : 'text'} tabular style={{ flexShrink: 1 }}>
-                        {`${title} (${code})`}
-                      </T>
+                      <Text style={{ ...FONT.semibold, fontSize: k(13), lineHeight: k(17), color: active ? c.accent : c.text }}>
+                        {title}
+                      </Text>
+                      <Text style={{ ...FONT.regular, fontSize: k(11), lineHeight: k(14), color: c.muted, fontVariant: ['tabular-nums'] }}>
+                        {code}
+                      </Text>
                     </Pressable>
                   );
                 })}
-              </Row>
+              </ScrollView>
             </View>
           </Card>
 
@@ -1445,27 +1898,27 @@ export default function Scan() {
             <Card
               variant="ledger"
               style={{
-                padding: space.lg,
-                gap: space.md,
-                borderTopWidth: 3,
-                borderTopColor: c.text,
+                borderRadius: k(22),
+                padding: k(16),
+                gap: k(14),
+                boxShadow: scheme === 'light' ? SHADOW.card : 'none',
               }}
               testID="barcode-result-card">
               <Row style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }} gap={space.xs}>
-                <T v="label" tone="muted" style={{ flexShrink: 1 }}>
+                <T v="label" tone="muted" style={{ flex: 1, minWidth: 0 }}>
                   {sanitizeProvenanceText(bcOut.source)}{bcOut.brand ? `, ${bcOut.brand}` : ''}
                 </T>
                 {(bcOut.nutrition_grade != null || bcOut.nutrition_score != null) ? (
                   <View
                     style={{
                       backgroundColor: c[gradeTone(bcOut.nutrition_grade).bgKey],
-                      paddingHorizontal: space.sm,
-                      paddingVertical: 4,
-                      borderRadius: radius.sm,
+                      paddingHorizontal: k(10),
+                      paddingVertical: k(4),
+                      borderRadius: radius.pill,
                       maxWidth: '100%',
-                      flexShrink: 1,
+                      flexShrink: 0,
                     }}>
-                    <T v="small" tabular tone={gradeTone(bcOut.nutrition_grade).fgKey} style={FONT.medium}>
+                    <T v="small" tabular tone={gradeTone(bcOut.nutrition_grade).fgKey} style={FONT.semibold}>
                       {gradeTone(bcOut.nutrition_grade).label}
                     </T>
                   </View>
@@ -1556,7 +2009,8 @@ export default function Scan() {
           ) : bcErr ? (
             <ErrorBox message={errorText(bcErr)} />
           ) : null}
-        </View>
+          </View>
+        </Rise>
       ) : null}
       <DetailModal visible={tipsOpen} onClose={() => setTipsOpen(false)} kicker="Quét nguyên liệu" title="Mẹo chụp chuẩn" testID="scan-tips-detail">
         <DetailRow label="1" value="Đặt thực phẩm rõ mặt trước, tránh túi nilon mờ" />

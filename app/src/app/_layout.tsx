@@ -18,9 +18,8 @@ import { FONT, ThemeProvider, useTheme } from '@/theme';
 SplashScreen.preventAutoHideAsync().catch(() => { });
 
 
-/** Header-less pages on the sand canvas: dark status bar text in the light theme. Everything else sits under the plum
- * bar or a photo, and in the dark theme every page has a dark ground, so the status bar text is light there. */
-const LIGHT_PAGES = new Set(['onboarding', 'quen-mat-khau']);
+/** Auth hero photo screens keep light status bar icons; airy cream/sand pages use dark icons in light mode. */
+const DARK_HERO_PAGES = new Set(['dang-nhap', 'dang-ky']);
 
 /** Routes reachable without an account. */
 const PUBLIC = new Set(['dang-nhap', 'dang-ky', 'quen-mat-khau', 'dat-lai-mat-khau', 'xac-minh-email', 'khao-sat']);
@@ -30,6 +29,10 @@ export default function RootLayout() {
     Newsreader_500Medium: require('../../assets/fonts/Newsreader_500Medium.ttf'),
     Newsreader_600SemiBold: require('../../assets/fonts/Newsreader_600SemiBold.ttf'),
     Newsreader_700Bold: require('../../assets/fonts/Newsreader_700Bold.ttf'),
+    BeVietnamPro_400Regular: require('../../assets/fonts/BeVietnamPro_400Regular.ttf'),
+    BeVietnamPro_500Medium: require('../../assets/fonts/BeVietnamPro_500Medium.ttf'),
+    BeVietnamPro_600SemiBold: require('../../assets/fonts/BeVietnamPro_600SemiBold.ttf'),
+    BeVietnamPro_700Bold: require('../../assets/fonts/BeVietnamPro_700Bold.ttf'),
     // All app text is Fraunces: see FONT in theme/tokens.
     Fraunces_400Regular,
     Fraunces_500Medium,
@@ -103,16 +106,15 @@ function Shell() {
 
   return (
     <PaperBackground testID="app-root">
-      <StatusBar style={scheme === 'light' && LIGHT_PAGES.has(first) ? 'dark' : 'light'} />
+      <StatusBar style={scheme === 'light' && !DARK_HERO_PAGES.has(first) ? 'dark' : 'light'} />
       <NavThemeProvider value={navTheme}>
         <Stack
           screenOptions={{
-            // One fixed plum bar on every screen, drawn by the page (StackHeader) so it moves with the page
-            // during the swipe-back instead of iOS animating its title and back button separately.
+            // Airy light header drawn by StackHeader on the cream canvas so swipe-back moves the page as one block.
             header: (props) => <StackHeader {...props} />,
-            headerStyle: { backgroundColor: c.brand },
-            headerTintColor: c.onBrand,
-            headerTitleStyle: { ...FONT.semibold, color: c.onBrand },
+            headerStyle: { backgroundColor: c.bg },
+            headerTintColor: c.text,
+            headerTitleStyle: { ...FONT.semibold, color: c.text },
             headerShadowVisible: false,
             headerTransparent: false,
             headerLargeTitle: false,
@@ -137,7 +139,7 @@ function Shell() {
           <Stack.Screen name="mon/[id]" options={{ title: 'Món' }} />
           <Stack.Screen name="kham-pha" options={{ title: '', headerBackTitle: 'Quay lại' }} />
           <Stack.Screen name="quan-tri" options={{ title: 'Quản trị hệ thống' }} />
-          <Stack.Screen name="cai-dat" options={{ title: 'Cài đặt' }} />
+          <Stack.Screen name="cai-dat" options={{ title: 'Hồ sơ & cài đặt' }} />
           <Stack.Screen name="di-cho" options={{ title: 'Đi chợ' }} />
           <Stack.Screen name="nhat-ky" options={{ title: 'Nhật ký ăn uống' }} />
           <Stack.Screen name="khao-sat" options={{ title: 'Khảo sát gu món ăn' }} />

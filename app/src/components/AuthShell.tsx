@@ -1,6 +1,7 @@
 import { Image, type ImageSource } from 'expo-image';
-import { createContext, type ReactNode, useContext, useId, useState } from 'react';
+import { createContext, type ReactNode, type RefObject, useContext, useId, useState } from 'react';
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -10,45 +11,70 @@ import {
   TextInput,
   useWindowDimensions,
   View,
+  type TextInputInstance,
   type TextInputProps,
+  type TextStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { FONT, space, TABLET_MIN, TOUCH, uiScale, useTheme } from '@/theme';
+import { font, radius, space, TABLET_MIN, TOUCH, uiScale, useTheme } from '@/theme';
 
-import { BrandWordmark } from './Brand';
 import { SVG_HIDDEN } from './a11y';
+import { BowlMark, BrandWordmark, SLOGAN } from './Brand';
 import { Icon, type IconName } from './domain';
 
-/** Width of the form card on the reference tablet (iPad mini, 744×1133), and of the hero copy above it. */
-const CARD_MAX = 480;
-/** Height of the photo band on the reference tablet. */
-const HERO_TABLET = 300;
+/**
+ * Clean geometric sans-serif for auth controls, inputs, hints, and tabs; Newsreader stays reserved
+ * for the wordmark and editorial hero headlines.
+ */
+export const AUTH_FONT = {
+  regular: { fontFamily: 'BeVietnamPro_400Regular' },
+  medium: { fontFamily: 'BeVietnamPro_500Medium' },
+  semibold: { fontFamily: 'BeVietnamPro_600SemiBold' },
+  bold: { fontFamily: 'BeVietnamPro_700Bold' },
+} as const;
 
-/** Tallest card (sign-up: three fields, button, footer) on the reference tablet, plus its margins. */
-const CARD_TALL = 600;
+export type AuthMode = 'login' | 'register';
+
+const AUTH_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Returns true when a trimmed email string passes basic client-side format validation. */
+export function isValidAuthEmail(value: string): boolean {
+  return AUTH_EMAIL_RE.test(value.trim());
+}
+
+/** Validates an auth email input, returning a concise Vietnamese error or undefined when valid. */
+export function validateAuthEmail(value: string): string | undefined {
+  const trimmed = value.trim();
+  if (!trimmed) return 'Vui lòng nhập email.';
+  if (!AUTH_EMAIL_RE.test(trimmed)) return 'Email chưa đúng định dạng.';
+  return undefined;
+}
+
+/** Width of the form card on tablet/desktop split layouts. */
+const CARD_MAX = 460;
+const CARD_TABLET_MAX = 500;
+const HERO_TABLET = 280;
+const CARD_TALL = 640;
 
 /**
  * Layout of the auth screens for a window size.
- * - Upright phones: photo band on top, card below, at the device factor (see `uiScale`).
- * - Tablet portrait: same stack, scaled from iPad mini (744×1133) so every tablet keeps its proportions
- *   (about 1.37× on iPad Pro 13").
- * - Landscape (any device wider than tall, phones included): photo on the left half, form on the right half, scaled by
- *   the height so the whole card, submit button included, fits on screen.
+ * - Upright phones: full-bleed photo hero + overlapping rising kitchen sheet.
+ * - Tablet portrait: photo banner + centered elevated card scaled cleanly.
+ * - Landscape / Desktop (split): side-by-side photo hero and centered card.
  */
 export function authLayout(width: number, height: number): { split: boolean; scale: number } {
   const split = width > height * 1.1;
-  // Upright phones: the stacked layout at the device factor (iPhone SE a little smaller, Pro Max larger).
   if (width < TABLET_MIN && !split) return { split: false, scale: uiScale(width, height) };
   const raw = split
-    ? Math.min((width / 2 - 64) / CARD_MAX, (height - 64) / CARD_TALL)
+    ? Math.min((width / 2 - 56) / CARD_MAX, (height - 56) / CARD_TALL)
     : Math.min(width / 744, height / 1000);
-  const scale = Math.max(split ? 0.72 : 1, Math.min(1.4, raw));
+  const scale = Math.max(split ? 0.78 : 1, Math.min(1.25, raw));
   return { split, scale: Math.round(scale * 100) / 100 };
 }
 
-/** Scale factor of {@link authLayout}; pass it to the submit button helpers. */
+/** Scale factor of {@link authLayout}. */
 export function authScale(width: number, height: number): number {
   return authLayout(width, height).scale;
 }
@@ -60,97 +86,251 @@ export function useAuthScale(): number {
   return useContext(AuthScaleContext);
 }
 
+function AuthModeTabs({ mode, onSelect }: { mode: AuthMode; onSelect: (target: AuthMode) => void }) {
+  const { c } = useTheme();
+  const s = useAuthScale();
+  const k = (n: number) => Math.round(n * s);
+  const items: readonly { id: AuthMode; label: string; testID: string }[] = [
+    { id: 'login', label: 'Đăng nhập', testID: mode === 'register' ? 'go-login' : 'tab-login' },
+    { id: 'register', label: 'Đăng ký', testID: mode === 'login' ? 'go-register' : 'tab-register' },
+  ];
+
+  return (
+    <View
+      accessibilityRole="tablist"
+      accessibilityLabel="Chế độ tài khoản"
+      style={{
+        flexDirection: 'row',
+        padding: 4,
+        gap: 4,
+        borderRadius: k(14),
+        borderWidth: 1,
+        borderColor: c.hairline,
+        backgroundColor: c.bg,
+      }}>
+      {items.map((item) => {
+        const active = mode === item.id;
+        return (
+          <Pressable
+            key={item.id}
+            testID={item.testID}
+            accessibilityRole="tab"
+            accessibilityLabel={item.label}
+            accessibilityState={{ selected: active }}
+            onPress={() => {
+              if (!active) onSelect(item.id);
+            }}
+            style={({ pressed }) => ({
+              flex: 1,
+              minHeight: k(44),
+              borderRadius: k(11),
+              alignItems: 'center',
+              justifyContent: 'center',
+              paddingHorizontal: k(space.md),
+              backgroundColor: active ? c.espresso : pressed ? c.surfaceAlt : 'transparent',
+            })}>
+            <Text
+              numberOfLines={1}
+              style={{
+                ...(active ? AUTH_FONT.semibold : AUTH_FONT.medium),
+                fontSize: k(14),
+                lineHeight: k(20),
+                color: active ? c.onEspresso : c.muted,
+              }}>
+              {item.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 /**
- * Sign-in and sign-up frame: a food photo band with the greeting, then the form on a cream card.
- * On tablets (≥TABLET_MIN) the card sits in the middle of the space under the photo, and the whole
- * screen is scaled from the iPad mini layout (see {@link authScale}).
+ * Editorial sign-in and sign-up frame: crisp Vietnamese dish photography with a top brand bar,
+ * bottom editorial lockup, and a rising warm-cream kitchen sheet with segmented mode switcher.
  */
 export function AuthShell({
   children,
+  mode,
+  onSwitchMode,
   photo,
   photoLabel,
   heroTitle,
   heroText,
-  cardTitle,
   footer,
   testID,
 }: {
   children: ReactNode;
+  mode: AuthMode;
+  onSwitchMode: (target: AuthMode) => void;
   photo: ImageSource | number;
   photoLabel: string;
   heroTitle: string;
   heroText: string;
-  cardTitle: string;
   footer?: ReactNode;
   testID: string;
 }) {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
+  const rawId = useId();
+  const safeId = rawId.replace(/[^a-zA-Z0-9_-]/g, '');
+  const bgGradId = `authBg-${safeId}`;
+  const heroGradId = `authHeroShade-${safeId}`;
   const tablet = width >= TABLET_MIN;
   const { split, scale: s } = authLayout(width, height);
   const k = (n: number) => Math.round(n * s);
-  const titleSize = k(tablet ? 26 : 30);
+  const isPortraitPhone = !tablet && !split;
+  const heroHeight = isPortraitPhone ? Math.round(Math.min(Math.max(height * 0.3, 218), 272)) + insets.top : undefined;
 
   const photoLayer = (
     <>
-      <Image source={photo} contentFit="cover" style={StyleSheet.absoluteFill} accessibilityLabel={photoLabel} />
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(28, 20, 15, 0.58)' }]} />
+      <Image source={photo} contentFit="cover" style={StyleSheet.absoluteFill} accessibilityLabel={photoLabel} accessibilityIgnoresInvertColors />
+      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" {...SVG_HIDDEN}>
+        <Defs>
+          <LinearGradient id={heroGradId} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#1B120D" stopOpacity="0.52" />
+            <Stop offset="0.36" stopColor="#1B120D" stopOpacity="0.12" />
+            <Stop offset="0.7" stopColor="#1B120D" stopOpacity="0.66" />
+            <Stop offset="1" stopColor="#1B120D" stopOpacity="0.90" />
+          </LinearGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${heroGradId})`} />
+      </Svg>
     </>
   );
 
-  const heroCopy = (
+  const heroContent = (
     <View
       style={[
-        styles.heroCopy,
+        styles.heroInner,
         {
-          maxWidth: k(CARD_MAX),
-          gap: k(space.md),
-          paddingTop: split ? k(space.xxl) : insets.top + k(tablet ? 56 : 36),
-          paddingBottom: split ? k(space.xxl) : k(30),
-          paddingHorizontal: k(tablet ? 28 : space.xl),
+          flex: 1,
+          justifyContent: 'space-between',
+          paddingTop: split ? k(space.xl) : insets.top + k(14),
+          paddingBottom: split ? k(space.xxl) : tablet ? k(48) : k(38),
+          paddingHorizontal: k(tablet || split ? 28 : 22),
+          paddingLeft: (split ? insets.left : 0) + k(tablet || split ? 28 : 22),
         },
       ]}>
-      <BrandWordmark size={k(tablet ? 30 : 34)} />
-      <Text accessibilityRole="header" style={[styles.heroTitle, { fontSize: titleSize, lineHeight: Math.round(titleSize * 1.2), marginTop: k(4) }]}>
-        {heroTitle}
-      </Text>
-      <View style={[styles.heroRule, { backgroundColor: c.onBrand, width: k(56), marginTop: k(4) }]} />
-      <Text style={[styles.heroText, { color: c.onBrand, fontSize: k(15), lineHeight: k(22), marginTop: k(4) }]}>{heroText}</Text>
+      <View style={styles.heroTopBar}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(8) }} accessible accessibilityLabel="Mỹ Vị">
+          <BowlMark size={k(24)} color="#FFFFFF" />
+          <BrandWordmark size={k(26)} color="#FFFFFF" />
+        </View>
+        <View
+          style={{
+            backgroundColor: 'rgba(27, 18, 13, 0.56)',
+            borderWidth: 1,
+            borderColor: 'rgba(255, 255, 255, 0.22)',
+            borderRadius: radius.pill,
+            paddingHorizontal: k(12),
+            paddingVertical: k(5),
+            flexShrink: 1,
+          }}>
+          <Text
+            numberOfLines={1}
+            style={{
+              ...AUTH_FONT.medium,
+              fontSize: k(12),
+              lineHeight: k(16),
+              color: '#FFF8F0',
+              letterSpacing: 0.2,
+            }}>
+            {SLOGAN}
+          </Text>
+        </View>
+      </View>
+
+      <View style={{ maxWidth: k(CARD_MAX), gap: k(6) }}>
+        <Text
+          accessibilityRole="header"
+          style={{
+            fontFamily: font.displaySemibold,
+            fontSize: k(tablet || split ? 28 : 29),
+            lineHeight: k(tablet || split ? 34 : 35),
+            letterSpacing: -0.4,
+            color: '#FFFFFF',
+          }}>
+          {heroTitle}
+        </Text>
+        <Text
+          style={{
+            ...AUTH_FONT.regular,
+            fontSize: k(13.5),
+            lineHeight: k(20),
+            color: 'rgba(255, 248, 240, 0.88)',
+          }}>
+          {heroText}
+        </Text>
+      </View>
     </View>
   );
+
+  const webBackLink =
+    Platform.OS === 'web' ? (
+      <View style={{ alignItems: isPortraitPhone ? 'flex-start' : 'center' }}>
+        <AuthLink
+          label="Về trang giới thiệu Mỹ Vị"
+          left={<Icon name="arrow-left" size={k(16)} color={c.muted} />}
+          muted
+          compact={isPortraitPhone}
+          onPress={() => window.location.assign('/')}
+        />
+      </View>
+    ) : null;
+
+  const cardShadow = scheme === 'light' ? '0px 18px 40px rgba(59, 42, 32, 0.14)' : 'none';
+  const sheetShadow = scheme === 'light' ? '0px -8px 28px rgba(59, 42, 32, 0.14)' : 'none';
 
   const card = (
     <>
       <View
         testID="auth-card"
-        style={[
-          styles.card,
-          {
-            maxWidth: k(CARD_MAX),
-            borderRadius: k(26),
-            backgroundColor: c.surfaceCard,
-            borderColor: c.hairline,
-            padding: k(tablet ? 28 : space.xl),
-          },
-        ]}>
-        <Text accessibilityRole="header" style={[styles.cardTitle, { color: c.text, fontSize: k(26), lineHeight: k(32), letterSpacing: 1.4 * s }]}>
-          {cardTitle}
-        </Text>
-        <View style={[styles.cardRule, { backgroundColor: c.accent, width: k(56), height: k(3), marginTop: k(12), marginBottom: k(24) }]} />
-        <View style={{ gap: k(space.lg) }}>{children}</View>
-        {footer ? <View style={{ marginTop: k(space.lg) }}>{footer}</View> : null}
-      </View>
-      {Platform.OS === 'web' ? (
-        <View style={{ marginTop: k(space.lg) }}>
-          <AuthLink
-            label="Về trang giới thiệu Mỹ Vị"
-            left={<Icon name="arrow-left" size={k(16)} color={c.muted} />}
-            muted
-            onPress={() => window.location.assign('/')}
-          />
+        style={
+          isPortraitPhone
+            ? {
+                width: '100%',
+                flexGrow: 1,
+                marginTop: -k(24),
+                borderTopLeftRadius: k(28),
+                borderTopRightRadius: k(28),
+                backgroundColor: c.surfaceCard,
+                borderTopWidth: 1,
+                borderColor: c.hairline,
+                paddingHorizontal: k(22),
+                paddingTop: k(22),
+                paddingBottom: Math.max(insets.bottom, k(20)) + k(16),
+                boxShadow: sheetShadow,
+              }
+            : {
+                width: '100%',
+                maxWidth: k(split ? CARD_MAX : CARD_TABLET_MAX),
+                borderRadius: k(28),
+                backgroundColor: c.surfaceCard,
+                borderWidth: 1,
+                borderColor: c.hairline,
+                padding: k(28),
+                boxShadow: cardShadow,
+              }
+        }>
+        <AuthModeTabs mode={mode} onSelect={onSwitchMode} />
+        <View style={{ marginTop: k(22), gap: k(16) }}>{children}</View>
+        {footer ? <View style={{ marginTop: k(16) }}>{footer}</View> : null}
+        <View style={{ marginTop: k(22), paddingTop: k(16), borderTopWidth: 1, borderTopColor: c.hairline, gap: k(14) }}>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: k(8) }}>
+            <View style={{ marginTop: 2 }}>
+              <Icon name="shield" size={k(15)} color={c.muted} />
+            </View>
+            <Text style={{ flex: 1, ...AUTH_FONT.regular, fontSize: k(12.5), lineHeight: k(18), color: c.muted }}>
+              Tủ lạnh và thực đơn của bạn được đồng bộ riêng tư theo tài khoản.
+            </Text>
+          </View>
+          {isPortraitPhone ? webBackLink : null}
         </View>
-      ) : null}
+      </View>
+      {!isPortraitPhone && webBackLink ? <View style={{ marginTop: k(space.lg) }}>{webBackLink}</View> : null}
     </>
   );
 
@@ -159,22 +339,22 @@ export function AuthShell({
       <View style={{ flex: 1 }} testID={testID}>
         <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" {...SVG_HIDDEN}>
           <Defs>
-            <LinearGradient id="authBg" x1="0" y1="0" x2="0" y2="1">
+            <LinearGradient id={bgGradId} x1="0" y1="0" x2="0" y2="1">
               <Stop offset="0" stopColor={c.authTop} />
               <Stop offset="1" stopColor={c.authBottom} />
             </LinearGradient>
           </Defs>
-          <Rect x="0" y="0" width="100%" height="100%" fill="url(#authBg)" />
+          <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${bgGradId})`} />
         </Svg>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           {split ? (
             <View style={{ flex: 1, flexDirection: 'row' }}>
-              <View testID="auth-hero" style={[styles.hero, { flex: 1, justifyContent: 'center' }]}>
+              <View testID="auth-hero" style={[styles.hero, { flex: 0.94 }]}>
                 {photoLayer}
-                {heroCopy}
+                {heroContent}
               </View>
               <ScrollView
-                style={{ flex: 1 }}
+                style={{ flex: 1.06 }}
                 keyboardShouldPersistTaps="handled"
                 contentContainerStyle={[
                   styles.formSide,
@@ -190,52 +370,37 @@ export function AuthShell({
               </ScrollView>
             </View>
           ) : (
-            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
-              <View testID="auth-hero" style={[styles.hero, { minHeight: (tablet ? k(HERO_TABLET) : 0) + insets.top }]}>
-                {photoLayer}
-                {heroCopy}
-              </View>
+            <ScrollView
+              bounces={false}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{ flexGrow: 1, backgroundColor: isPortraitPhone ? c.surfaceCard : 'transparent' }}>
               <View
-                style={[
-                  styles.formSide,
-                  {
-                    justifyContent: tablet ? 'center' : 'flex-start',
-                    paddingTop: k(tablet ? space.xxl : space.xl),
-                    paddingBottom: Math.max(insets.bottom, 0) + k(tablet ? space.xxl * 2 : space.xxl),
-                  },
-                ]}>
-                {card}
+                testID="auth-hero"
+                style={[styles.hero, heroHeight ? { height: heroHeight } : { minHeight: k(HERO_TABLET) + insets.top }]}>
+                {photoLayer}
+                {heroContent}
               </View>
+              {isPortraitPhone ? (
+                card
+              ) : (
+                <View
+                  style={[
+                    styles.formSide,
+                    {
+                      marginTop: -k(32),
+                      justifyContent: 'flex-start',
+                      paddingHorizontal: k(space.xl),
+                      paddingBottom: Math.max(insets.bottom, 0) + k(space.xxl),
+                    },
+                  ]}>
+                  {card}
+                </View>
+              )}
             </ScrollView>
           )}
         </KeyboardAvoidingView>
       </View>
     </AuthScaleContext.Provider>
-  );
-}
-
-/** "Chưa có tài khoản? Tạo tài khoản" between two hairlines, at the foot of the card. */
-export function AuthSwitch({ prompt, action, onPress, testID }: { prompt: string; action: string; onPress: () => void; testID?: string }) {
-  const { c } = useTheme();
-  const s = useAuthScale();
-  const text = { fontSize: Math.round(15 * s), lineHeight: Math.round(22 * s) };
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Math.round(space.md * s) }}>
-      <View style={{ flex: 1, height: 1, backgroundColor: c.hairline }} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center', flexShrink: 1 }}>
-        <Text style={[text, { ...FONT.regular, color: c.muted }]}>{prompt} </Text>
-        <Pressable
-          accessibilityRole="link"
-          accessibilityLabel={action}
-          testID={testID}
-          onPress={onPress}
-          hitSlop={8}
-          style={({ pressed }) => ({ minHeight: 40, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-          <Text style={[text, { ...FONT.bold, color: c.text }]}>{action}</Text>
-        </Pressable>
-      </View>
-      <View style={{ flex: 1, height: 1, backgroundColor: c.hairline }} />
-    </View>
   );
 }
 
@@ -245,38 +410,43 @@ export function AuthLink({
   testID,
   muted = false,
   strong = false,
+  compact = false,
   left,
 }: {
   label: string;
   onPress: () => void;
   testID?: string;
   muted?: boolean;
-  /** Dark bold text (e.g. "Quên mật khẩu?") instead of the accent link colour. */
+  /** Dark bold text instead of the accent link colour. */
   strong?: boolean;
+  /** Tighter vertical layout (e.g., beside a field label) with expanded hitSlop to keep ≥48dp tap area. */
+  compact?: boolean;
   left?: ReactNode;
 }) {
   const { c } = useTheme();
   const s = useAuthScale();
-  const size = strong ? 14 : 15;
+  const k = (n: number) => Math.round(n * s);
+  const size = compact ? 13.5 : strong ? 14 : 14.5;
   return (
     <Pressable
       accessibilityRole="link"
       accessibilityLabel={label}
       onPress={onPress}
       testID={testID}
+      hitSlop={compact ? { top: 14, bottom: 14, left: 10, right: 10 } : undefined}
       style={({ pressed }) => ({
-        minHeight: TOUCH,
+        minHeight: compact ? k(22) : TOUCH,
         flexDirection: 'row',
         alignItems: 'center',
-        gap: space.xs,
+        gap: k(space.xs),
         opacity: pressed ? 0.65 : 1,
       })}>
       {left}
       <Text
         style={{
-          ...(strong ? FONT.bold : FONT.semibold),
-          fontSize: Math.round(size * s),
-          lineHeight: Math.round(22 * s),
+          ...(strong ? AUTH_FONT.bold : AUTH_FONT.semibold),
+          fontSize: k(size),
+          lineHeight: k(20),
           color: muted ? c.muted : strong ? c.text : c.accent,
         }}>
         {label}
@@ -285,100 +455,212 @@ export function AuthLink({
   );
 }
 
+export type AuthFieldProps = TextInputProps & {
+  label: string;
+  error?: string;
+  hint?: string;
+  icon?: IconName;
+  inputRef?: RefObject<TextInputInstance | null>;
+  labelRight?: ReactNode;
+  valid?: boolean;
+  successText?: string;
+};
+
 export function AuthField({
   label,
   error,
   hint,
   icon,
+  inputRef,
+  labelRight,
+  valid = false,
+  successText,
   secureTextEntry,
+  onFocus,
+  onBlur,
+  style,
   ...props
-}: TextInputProps & { label: string; error?: string; hint?: string; icon?: IconName }) {
-  const { c } = useTheme();
+}: AuthFieldProps) {
+  const { c, scheme } = useTheme();
   const s = useAuthScale();
   const k = (n: number) => Math.round(n * s);
-  const labelId = useId();
+  const rawId = useId();
+  const safeId = rawId.replace(/[^a-zA-Z0-9_-]/g, '');
+  const labelId = `lbl-${safeId}`;
+  const errorId = `err-${safeId}`;
+  const hintId = `hint-${safeId}`;
   const [focus, setFocus] = useState(false);
   const [show, setShow] = useState(false);
-  const small = { ...FONT.regular, fontSize: k(13), lineHeight: k(19) };
+
+  const webInputReset = Platform.OS === 'web' ? ({ outlineStyle: 'none', outlineWidth: 0 } as unknown as TextStyle) : null;
+  const webDescribedBy =
+    Platform.OS === 'web' && (error || successText || hint)
+      ? ({ 'aria-describedby': error ? errorId : hintId } as object)
+      : undefined;
+
+  const focusShadow = !focus
+    ? 'none'
+    : error
+      ? scheme === 'light'
+        ? '0px 0px 0px 3px rgba(185, 28, 28, 0.14)'
+        : '0px 0px 0px 3px rgba(255, 138, 128, 0.18)'
+      : scheme === 'light'
+        ? '0px 0px 0px 3px rgba(181, 56, 39, 0.14)'
+        : '0px 0px 0px 3px rgba(240, 135, 111, 0.18)';
+
+  const iconColor = error ? c.danger : focus ? c.accent : valid ? c.herb : c.muted;
+
   return (
-    <View style={{ gap: k(space.sm) }}>
-      <Text nativeID={labelId} style={{ ...FONT.semibold, fontSize: k(15), lineHeight: k(22), color: c.text }}>
-        {label}
-      </Text>
+    <View style={{ gap: k(6) }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: k(8) }}>
+        <Text
+          nativeID={labelId}
+          style={{
+            ...AUTH_FONT.semibold,
+            fontSize: k(13.5),
+            lineHeight: k(20),
+            color: c.text,
+            flexShrink: 1,
+          }}>
+          {label}
+        </Text>
+        {labelRight}
+      </View>
       <View
         style={{
           flexDirection: 'row',
           alignItems: 'center',
-          borderWidth: 1,
+          minHeight: k(52),
+          borderWidth: 1.5,
           borderRadius: k(14),
           borderColor: error ? c.danger : focus ? c.accent : c.inputLine,
-          backgroundColor: c.surfaceCard,
+          backgroundColor: focus || error ? c.surfaceCard : c.bg,
           paddingLeft: icon ? k(14) : 0,
+          boxShadow: focusShadow,
         }}>
-        {icon ? <Icon name={icon} size={k(18)} color={c.muted} /> : null}
+        {icon ? <Icon name={icon} size={k(18)} color={iconColor} /> : null}
         <TextInput
           {...props}
+          {...webDescribedBy}
+          ref={inputRef}
           accessibilityLabel={label}
           aria-labelledby={labelId}
-          secureTextEntry={secureTextEntry && !show}
-          onFocus={() => setFocus(true)}
-          onBlur={() => setFocus(false)}
-          placeholderTextColor={c.muted}
-          style={{
-            flex: 1,
-            minWidth: 0,
-            minHeight: k(50),
-            paddingLeft: icon ? k(space.md) : k(space.lg),
-            paddingRight: k(space.lg),
-            fontSize: k(16),
-            ...FONT.regular,
-            color: c.text,
-            borderRadius: k(14),
+          secureTextEntry={Boolean(secureTextEntry && !show)}
+          onFocus={(e) => {
+            setFocus(true);
+            onFocus?.(e);
           }}
+          onBlur={(e) => {
+            setFocus(false);
+            onBlur?.(e);
+          }}
+          placeholderTextColor={c.muted}
+          style={[
+            {
+              flex: 1,
+              minWidth: 0,
+              minHeight: k(50),
+              paddingLeft: icon ? k(10) : k(space.lg),
+              paddingRight: secureTextEntry || valid ? k(8) : k(space.lg),
+              fontSize: k(15.5),
+              ...AUTH_FONT.regular,
+              color: c.text,
+              borderRadius: k(14),
+            },
+            webInputReset,
+            style,
+          ]}
         />
         {secureTextEntry ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-            onPress={() => setShow(!show)}
-            style={{ minWidth: TOUCH, minHeight: TOUCH, alignItems: 'center', justifyContent: 'center', marginRight: 2 }}>
+            onPress={() => setShow((prev) => !prev)}
+            style={({ pressed }) => ({
+              minWidth: TOUCH,
+              minHeight: TOUCH,
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginRight: 2,
+              opacity: pressed ? 0.6 : 1,
+            })}>
             <Icon name={show ? 'eye-off' : 'eye'} size={k(20)} color={c.muted} />
           </Pressable>
+        ) : valid && !error ? (
+          <View style={{ paddingRight: k(14) }} accessibilityElementsHidden importantForAccessibility="no">
+            <Icon name="check" size={k(18)} color={c.herb} />
+          </View>
         ) : null}
       </View>
       {error ? (
-        <Text accessibilityLiveRegion="polite" style={[small, { color: c.danger }]}>
-          {error}
-        </Text>
+        <View nativeID={errorId} accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'flex-start', gap: k(6) }}>
+          <View style={{ marginTop: 2 }}>
+            <Icon name="alert-triangle" size={k(14)} color={c.danger} />
+          </View>
+          <Text style={{ flex: 1, ...AUTH_FONT.medium, fontSize: k(12.5), lineHeight: k(18), color: c.danger }}>{error}</Text>
+        </View>
+      ) : successText ? (
+        <View nativeID={hintId} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: k(6) }}>
+          <View style={{ marginTop: 2 }}>
+            <Icon name="check" size={k(14)} color={c.herb} />
+          </View>
+          <Text style={{ flex: 1, ...AUTH_FONT.medium, fontSize: k(12.5), lineHeight: k(18), color: c.herb }}>{successText}</Text>
+        </View>
       ) : hint ? (
-        <Text style={[small, { color: c.muted }]}>{hint}</Text>
+        <Text nativeID={hintId} style={{ ...AUTH_FONT.regular, fontSize: k(12.5), lineHeight: k(18), color: c.muted }}>
+          {hint}
+        </Text>
       ) : null}
     </View>
   );
 }
 
-/** Raised red submit button of the auth cards; flat while it cannot be pressed. Pass the shell's scale. */
-export function authSubmitStyle(enabled: boolean, scale = 1) {
-  return {
-    minHeight: Math.round(52 * scale),
-    borderRadius: Math.round(16 * scale),
-    boxShadow: enabled ? '0px 10px 22px rgba(181, 56, 39, 0.24)' : 'none',
-  };
-}
-
-/** Label size of the auth submit button at a given scale. */
-export function authSubmitLabel(scale = 1) {
-  return { fontSize: Math.round(16 * scale), lineHeight: Math.round(24 * scale) };
+/** Tactile primary auth CTA with stable press state and trailing arrow. */
+export function AuthPrimaryButton({
+  label,
+  onPress,
+  loading = false,
+  testID,
+  accessibilityLabel,
+}: {
+  label: string;
+  onPress: () => void;
+  loading?: boolean;
+  testID?: string;
+  accessibilityLabel?: string;
+}) {
+  const { c, scheme } = useTheme();
+  const s = useAuthScale();
+  const k = (n: number) => Math.round(n * s);
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={{ disabled: loading, busy: loading }}
+      disabled={loading}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        minHeight: k(54),
+        borderRadius: k(16),
+        paddingHorizontal: k(20),
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: k(10),
+        backgroundColor: pressed && !loading && scheme === 'light' ? c.accentDisplay : c.accent,
+        opacity: loading ? 0.78 : pressed && scheme === 'dark' ? 0.88 : 1,
+        boxShadow: scheme === 'light' && !loading ? '0px 8px 20px rgba(181, 56, 39, 0.24)' : 'none',
+      })}>
+      <Text style={{ ...AUTH_FONT.semibold, fontSize: k(16), lineHeight: k(22), color: c.onAccent }}>{label}</Text>
+      {loading ? <ActivityIndicator size="small" color={c.onAccent} /> : <Icon name="arrow-right" size={k(18)} color={c.onAccent} />}
+    </Pressable>
+  );
 }
 
 const styles = StyleSheet.create({
-  hero: { width: '100%', overflow: 'hidden', justifyContent: 'flex-end' },
-  heroCopy: { width: '100%', alignSelf: 'center' },
-  heroTitle: { color: '#FFFFFF', ...FONT.bold, letterSpacing: 0.6 },
-  heroRule: { height: 2, borderRadius: 1 },
-  heroText: { ...FONT.regular, opacity: 0.95 },
-  formSide: { flexGrow: 1, alignItems: 'center', paddingHorizontal: space.lg + space.xs },
-  card: { width: '100%', borderWidth: 1, boxShadow: '0px 18px 40px rgba(59, 42, 32, 0.14)' },
-  cardTitle: { ...FONT.display },
-  cardRule: { borderRadius: 999 },
+  hero: { width: '100%', overflow: 'hidden', justifyContent: 'space-between' },
+  heroInner: { width: '100%' },
+  heroTopBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 },
+  formSide: { flexGrow: 1, alignItems: 'center' },
 });

@@ -46,6 +46,7 @@ export function formatFriendlyQty(
   minG: number,
   maxG: number,
   ingredient?: Pick<Ingredient, 'countable' | 'units'> | null,
+  opts?: { compact?: boolean },
 ): string {
   const lo = Math.max(0, Number.isFinite(minG) ? minG : 0);
   const hi = Math.max(lo, Number.isFinite(maxG) ? maxG : lo);
@@ -59,11 +60,12 @@ export function formatFriendlyQty(
     if (estCount >= 0.6) {
       const cnt = Math.max(1, Math.round(estCount));
       const approxG = roundTen(mid);
-      const exactPrefix = lo === hi && Math.abs(mid - cnt * primaryUnit.grams_per_unit) <= 1 ? '' : '~';
-      if (approxG >= 100) {
-        return `${exactPrefix}${cnt} ${unitName} (~${approxG} g)`;
+      const exact = lo === hi && Math.abs(mid - cnt * primaryUnit.grams_per_unit) <= 1;
+      const base = exact ? `${cnt} ${unitName}` : `Khoảng ${cnt} ${unitName}`;
+      if (!opts?.compact && approxG >= 100) {
+        return `${base} (${approxG} g)`;
       }
-      return `${exactPrefix}${cnt} ${unitName}`;
+      return base;
     }
     if (lo <= 0) return 'Còn ít';
   }
@@ -77,7 +79,7 @@ export function formatFriendlyQty(
     return 'Còn nhiều';
   }
   if (a === b) return `${a} g`;
-  return `~${roundTen((lo + hi) / 2)} g`;
+  return `Khoảng ${roundTen((lo + hi) / 2)} g`;
 }
 
 /** Merge duplicate pantry lots sharing the same ingredient into a single clear fridge card. */

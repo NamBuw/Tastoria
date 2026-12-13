@@ -170,7 +170,7 @@ export function PurchaseDate({ value, onChange }: { value: number | null; onChan
       <T v="label">Ngày mua</T>
       <Row>
         {opts.map((o) => (
-          <Radio key={String(o.v)} label={o.l} selected={value === o.v} onPress={() => onChange(o.v)} />
+          <Chip key={String(o.v)} label={o.l} selected={value === o.v} onPress={() => onChange(o.v)} />
         ))}
       </Row>
     </View>

@@ -6,14 +6,15 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { api, call, type Schemas } from '@/api/client';
 import { codeText, errorText } from '@/api/errors';
-import { FRESH_LABEL, FreshBadge, type Freshness } from '@/components/domain';
+import { FRESH_LABEL, FreshBadge, type Freshness, Icon } from '@/components/domain';
+import { IngredientArt, ingredientStageTone, resolveIngredientKind } from '@/components/IngredientArt';
 import { IngredientSearch, LEVEL_LABEL } from '@/components/pantryForms';
 import { Button, Card, Chip, ErrorBox, Loading, Notice, Row, Screen, Section, Segmented, Sheet, Stepper, T } from '@/components/ui';
 import { useCatalog } from '@/lib/catalog';
 import { goTab } from '@/lib/nav';
 import { UNIT_LABEL } from '@/lib/pantryDisplay';
 import { useLots, useReference } from '@/lib/queries';
-import { FONT, radius, size, space, TOUCH, useLayout, useTheme } from '@/theme';
+import { FONT, radius, SHADOW, size, space, TOUCH, useLayout, useScaled, useTheme } from '@/theme';
 
 const LEVELS = (['it', 'vua', 'nhieu'] as const).map((l) => [l, LEVEL_LABEL[l]] as const);
 
@@ -126,7 +127,8 @@ export default function ConfirmScan() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const qc = useQueryClient();
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
+  const k = useScaled();
   const { isWide: desktop } = useLayout();
   const ref = useReference();
   const catalog = useCatalog();
@@ -249,23 +251,63 @@ export default function ConfirmScan() {
   if (s.status === 'queued' || s.status === 'processing') {
     return (
       <Screen testID="screen-scan-wait" variant="focused">
-        <T v="h1" accessibilityRole="header">
-          Đang xử lý ảnh quét
-        </T>
-        <Loading label={s.status === 'queued' ? 'Ảnh đang chờ xử lý…' : 'Đang nhận diện nguyên liệu…'} />
+        <Card
+          style={{
+            borderRadius: k(22),
+            padding: k(20),
+            gap: k(14),
+            alignItems: 'center',
+            boxShadow: scheme === 'light' ? SHADOW.card : 'none',
+          }}>
+          <View
+            style={{
+              width: k(56),
+              height: k(56),
+              borderRadius: 999,
+              backgroundColor: c.accentSoft,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+            <Icon name="camera" size={26} color={c.accent} />
+          </View>
+          <T v="h1" accessibilityRole="header" style={{ textAlign: 'center' }}>
+            Đang xử lý ảnh quét
+          </T>
+          <Loading label={s.status === 'queued' ? 'Ảnh đang chờ xử lý…' : 'Đang nhận diện nguyên liệu…'} />
+        </Card>
       </Screen>
     );
   }
   if (s.status === 'failed' || s.status === 'expired') {
     return (
       <Screen variant="focused">
-        <T v="h1" accessibilityRole="header">
-          Kết quả quét
-        </T>
-        <Notice tone="warn">
-          <T v="title">Không nhận diện được</T>
-          <T>{s.error_code ? codeText(s.error_code) : 'Ảnh chưa xử lý được.'}</T>
-        </Notice>
+        <Card
+          style={{
+            borderRadius: k(22),
+            padding: k(20),
+            gap: k(14),
+            alignItems: 'center',
+            boxShadow: scheme === 'light' ? SHADOW.card : 'none',
+          }}>
+          <View
+            style={{
+              width: k(56),
+              height: k(56),
+              borderRadius: 999,
+              backgroundColor: c.warnSoft,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+            <Icon name="alert-triangle" size={26} color={c.warn} />
+          </View>
+          <T v="h1" accessibilityRole="header" style={{ textAlign: 'center' }}>
+            Kết quả quét
+          </T>
+          <Notice tone="warn">
+            <T v="title">Không nhận diện được</T>
+            <T>{s.error_code ? codeText(s.error_code) : 'Ảnh chưa xử lý được.'}</T>
+          </Notice>
+        </Card>
         <Button label="Quét lại" onPress={() => router.replace({ pathname: '/quet', params: { mode: s.mode } })} />
         <Button label="Nhập tay vào Tủ lạnh" kind="secondary" onPress={() => goTab('/kho')} />
       </Screen>
@@ -274,12 +316,32 @@ export default function ConfirmScan() {
   if (s.status === 'discarded') {
     return (
       <Screen testID="screen-scan-discarded" variant="focused">
-        <T v="h1" accessibilityRole="header">
-          Đã bỏ lần quét này
-        </T>
-        <Notice>
-          <T>Kết quả quét này đã được bỏ và không thêm vào tủ lạnh.</T>
-        </Notice>
+        <Card
+          style={{
+            borderRadius: k(22),
+            padding: k(20),
+            gap: k(14),
+            alignItems: 'center',
+            boxShadow: scheme === 'light' ? SHADOW.card : 'none',
+          }}>
+          <View
+            style={{
+              width: k(56),
+              height: k(56),
+              borderRadius: 999,
+              backgroundColor: c.surfaceAlt,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+            <Icon name="close" size={26} color={c.muted} />
+          </View>
+          <T v="h1" accessibilityRole="header" style={{ textAlign: 'center' }}>
+            Đã bỏ lần quét này
+          </T>
+          <T tone="muted" style={{ textAlign: 'center' }}>
+            Kết quả quét này đã được bỏ và không thêm vào tủ lạnh.
+          </T>
+        </Card>
         <Button label="Quét lại" onPress={() => router.replace({ pathname: '/quet', params: { mode: s.mode } })} />
         <Button label="Mở Tủ lạnh" kind="secondary" onPress={() => goTab('/kho')} />
       </Screen>
@@ -288,18 +350,38 @@ export default function ConfirmScan() {
   if (result || s.status === 'confirmed') {
     return (
       <Screen testID="screen-scan-done" variant="focused">
-        <T v="h1" accessibilityRole="header">
-          Đã lưu vào Tủ lạnh
-        </T>
-        <Notice tone="ok">
-          <T v="title">Đã lưu xong</T>
-          {result ? (
-            <T tabular>
-              Đã thêm {result.created_lot_ids.length} nguyên liệu mới
-              {result.not_seen_lot_ids.length ? `, ${result.not_seen_lot_ids.length} nguyên liệu chưa thấy lần này (xem lại ở Tủ lạnh)` : ''}.
-            </T>
-          ) : null}
-        </Notice>
+        <Card
+          style={{
+            borderRadius: k(22),
+            padding: k(20),
+            gap: k(14),
+            alignItems: 'center',
+            boxShadow: scheme === 'light' ? SHADOW.card : 'none',
+          }}>
+          <View
+            style={{
+              width: k(56),
+              height: k(56),
+              borderRadius: 999,
+              backgroundColor: c.herbSoft,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+            <Icon name="check" size={28} color={c.herb} />
+          </View>
+          <T v="h1" accessibilityRole="header" style={{ textAlign: 'center' }}>
+            Đã lưu vào Tủ lạnh
+          </T>
+          <Notice tone="ok">
+            <T v="title">Đã lưu xong</T>
+            {result ? (
+              <T tabular>
+                Đã thêm {result.created_lot_ids.length} nguyên liệu mới
+                {result.not_seen_lot_ids.length ? `, ${result.not_seen_lot_ids.length} nguyên liệu chưa thấy lần này (xem lại ở Tủ lạnh)` : ''}.
+              </T>
+            ) : null}
+          </Notice>
+        </Card>
         <Button label="Xem gợi ý nấu ăn" onPress={() => goTab('/mam')} />
         <Button label="Mở Tủ lạnh" kind="secondary" onPress={() => goTab('/kho')} />
       </Screen>
@@ -342,13 +424,29 @@ export default function ConfirmScan() {
       : i.qty_level
         ? `, ${LEVEL_LABEL[i.qty_level].toLowerCase()}`
         : ', chưa rõ lượng';
+    const artStage = ingredientStageTone(resolveIngredientKind(itemDisplayName(i), ing?.food_group_code), scheme);
     return (
       <View key={i.id} style={{ opacity: low ? 0.75 : 1, maxWidth: '100%', flexShrink: 1 }}>
         <Chip
           testID={`scan-chip-${i.ingredient_name_vi}`}
           onPress={() => setEditing({ item: i })}
           label={`${itemDisplayName(i)}${qtyText}${low ? ', cần xem lại' : ''}`}
-          left={<FreshBadge value={fresh(i)} small />}
+          left={
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <View
+                style={{
+                  width: 26,
+                  height: 26,
+                  borderRadius: 8,
+                  backgroundColor: artStage.bg,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                <IngredientArt name={itemDisplayName(i)} foodGroupCode={ing?.food_group_code} size={20} />
+              </View>
+              <FreshBadge value={fresh(i)} small />
+            </View>
+          }
         />
       </View>
     );
@@ -488,17 +586,30 @@ export default function ConfirmScan() {
                       accessibilityRole="button"
                       accessibilityLabel={`Xem vùng ${label} (${Math.round(d.confidence * 100)}%)`}
                       onPress={() => setEditing({ item, detectionId: d.id })}
-                      style={{
-                        minHeight: TOUCH,
+                      style={({ pressed }) => ({
+                        minHeight: Math.max(38, TOUCH - 4),
                         maxWidth: '100%',
                         flexShrink: 1,
-                        paddingHorizontal: space.md,
-                        paddingVertical: space.xs,
-                        borderRadius: radius.sm,
-                        backgroundColor: uncertain ? c.fresh.dung_som : c.lime,
-                        justifyContent: 'center',
-                      }}>
-                      <T v="small" tone={uncertain ? 'onAccent' : 'onLime'} tabular style={{ ...FONT.medium, flexShrink: 1 }}>
+                        paddingHorizontal: k(10),
+                        paddingVertical: 6,
+                        borderRadius: radius.pill,
+                        backgroundColor: pressed ? c.surfaceAlt : c.surfaceCard,
+                        borderWidth: 1,
+                        borderColor: uncertain ? c.fresh.dung_som : c.hairline,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 6,
+                      })}>
+                      <View
+                        style={{
+                          width: 8,
+                          height: 8,
+                          borderRadius: 4,
+                          backgroundColor: uncertain ? c.fresh.dung_som : c.lime,
+                          flexShrink: 0,
+                        }}
+                      />
+                      <T v="small" tone="text" tabular style={{ ...FONT.medium, flexShrink: 1 }}>
                         #{pos + 1} {label}, {Math.round(d.confidence * 100)}%
                       </T>
                     </Pressable>
@@ -552,7 +663,12 @@ export default function ConfirmScan() {
       <T v="small" tone="muted">
         Hệ thống tự nhận diện rau củ, thịt, cá, trứng, nấm và đồ đóng gói. Món nào thiếu bạn bấm thêm tay ngay bên dưới.
       </T>
-      <Button label="+ Thêm nguyên liệu bị sót" kind="secondary" onPress={() => setAdding(true)} />
+      <Button
+        label="Thêm nguyên liệu bị sót"
+        icon={<Icon name="plus" size={16} color={c.text} />}
+        kind="secondary"
+        onPress={() => setAdding(true)}
+      />
       {unseen.length ? (
         <Section title="Chưa thấy trong lần kiểm kê này">
           <T v="small" tone="muted">

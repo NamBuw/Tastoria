@@ -1,7 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import * as Haptics from 'expo-haptics';
 import { useNavigation, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { AppState, Pressable, Text, View } from 'react-native';
+import { AppState, Platform, Pressable, Text, View } from 'react-native';
 
 import { api, call, type Schemas } from '@/api/client';
 import { errorText } from '@/api/errors';
@@ -9,7 +10,7 @@ import { useSession } from '@/auth/session';
 import { DetailModal, DetailRow, StatGrid } from '@/components/DetailModal';
 import { Icon, SLOT_LABEL } from '@/components/domain';
 import { MacroPieLedger } from '@/components/MacroPieLedger';
-import { Button, Columns, Empty, ErrorBox, Loading, Row, Screen, T } from '@/components/ui';
+import { Button, Columns, Empty, ErrorBox, Loading, Rise, Row, Screen, T } from '@/components/ui';
 import { hamiltonMacroShares } from '@/lib/caloriePlate';
 import {
   addQuickMealLog,
@@ -24,7 +25,7 @@ import {
 } from '@/lib/mealLog';
 import { goTab } from '@/lib/nav';
 import { MEAL_LABEL, qk, useProfile } from '@/lib/queries';
-import { FONT, radius, space, useScaled, useTheme } from '@/theme';
+import { FONT, radius, SHADOW, space, TYPE, useScaled, useTheme } from '@/theme';
 
 const WD = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
@@ -39,12 +40,15 @@ export default function Journal() {
 
 /** Week of meals, macros and cooked trays. `embedded` drops the page title for the Hồ sơ tab. */
 export function JournalBody({ embedded = false }: { embedded?: boolean }) {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const { status, user } = useSession();
   const qc = useQueryClient();
   const router = useRouter();
   const nav = useNavigation() as { addListener?: (ev: string, cb: () => void) => () => void };
   const k = useScaled();
+  const tapHaptic = () => {
+    if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+  };
   const [macroOpen, setMacroOpen] = useState(false);
   const [weekOpen, setWeekOpen] = useState(false);
   const [entryOpen, setEntryOpen] = useState<QuickMealLogEntry | null>(null);
@@ -243,15 +247,25 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
   const showContent = Boolean(q.data || quickEntries.length > 0);
 
   const leftCol = showContent ? (
-    <View style={{ gap: space.lg }}>
+    <View style={{ gap: k(space.lg) }}>
       {offset === 0 ? (
         <View
           testID="journal-today-summary"
-          style={{ borderRadius: k(22), padding: k(16), gap: k(12), backgroundColor: c.surfaceCard, borderWidth: 1, borderColor: c.hairline }}>
-          <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: k(8) }}>
-            <View style={{ flexShrink: 1 }}>
-              <Text style={{ ...FONT.semibold, fontSize: k(13), color: c.accent }}>Hôm nay</Text>
-              <Text accessibilityRole="header" style={{ ...FONT.display, fontSize: k(32), lineHeight: k(38), color: c.text }}>
+          style={{
+            borderRadius: k(22),
+            padding: k(16),
+            gap: k(12),
+            backgroundColor: c.surfaceCard,
+            borderWidth: 1,
+            borderColor: c.hairline,
+            boxShadow: scheme === 'light' ? SHADOW.card : 'none',
+          }}>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: k(8) }}>
+            <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+              <Text style={{ ...FONT.semibold, fontSize: k(13), lineHeight: k(17), color: c.accent }}>Hôm nay</Text>
+              <Text
+                accessibilityRole="header"
+                style={{ ...FONT.bold, fontSize: k(28), lineHeight: k(34), color: c.text, fontVariant: ['tabular-nums'] }}>
                 {todayTotalKcal}
                 <Text style={{ ...FONT.medium, fontSize: k(15), color: c.muted }}> kcal</Text>
               </Text>
@@ -260,9 +274,13 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
               testID="journal-macro-detail"
               accessibilityRole="button"
               accessibilityLabel="Xem chi tiết tinh bột, đạm, béo hôm nay"
-              onPress={() => setMacroOpen(true)}
+              onPress={() => {
+                tapHaptic();
+                setMacroOpen(true);
+              }}
               hitSlop={6}
               style={({ pressed }) => ({
+                flexShrink: 0,
                 height: k(36),
                 paddingHorizontal: k(12),
                 borderRadius: 999,
@@ -270,7 +288,7 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
                 justifyContent: 'center',
                 backgroundColor: pressed ? c.accentSoft : c.surfaceAlt,
               })}>
-              <Text style={{ ...FONT.semibold, fontSize: k(13), color: c.text }}>Chi tiết</Text>
+              <Text style={{ ...FONT.semibold, fontSize: k(13), lineHeight: k(17), color: c.text }}>Chi tiết</Text>
             </Pressable>
           </View>
           {todayTarget != null ? (
@@ -281,26 +299,78 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
                     width: `${todayPct}%`,
                     height: '100%',
                     borderRadius: 999,
-                    backgroundColor: todayDiff != null && todayDiff < -todayTarget * 0.1 ? c.warn : c.herb,
+                    backgroundColor: todayDiff != null && todayDiff < 0 ? c.warn : c.herb,
                   }}
                 />
               </View>
-              <Text style={{ ...FONT.medium, fontSize: k(13), color: todayDiff != null && todayDiff >= 0 ? c.herb : c.warn }}>
-                {todayDiff != null ? (todayDiff >= 0 ? `Còn lại ${todayDiff} kcal` : `Vượt ${Math.abs(todayDiff)} kcal`) : ''}
-                <Text style={{ color: c.muted }}> · mục tiêu {Math.round(todayTarget)}</Text>
-              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: k(8), flexWrap: 'wrap' }}>
+                <Text
+                  style={{
+                    ...FONT.medium,
+                    fontSize: k(13),
+                    lineHeight: k(18),
+                    color: todayDiff != null && todayDiff >= 0 ? c.herb : c.warn,
+                    fontVariant: ['tabular-nums'],
+                    flexShrink: 1,
+                  }}>
+                  {todayDiff != null ? (todayDiff >= 0 ? `Còn lại ${todayDiff} kcal` : `Vượt ${Math.abs(todayDiff)} kcal`) : ''}
+                  <Text style={{ color: c.muted }}> (mục tiêu {Math.round(todayTarget)})</Text>
+                </Text>
+                <View
+                  style={{
+                    paddingHorizontal: k(8),
+                    paddingVertical: 2,
+                    borderRadius: radius.pill,
+                    backgroundColor: todayDiff != null && todayDiff < 0 ? c.warnSoft : c.herbSoft,
+                    flexShrink: 0,
+                  }}>
+                  <Text
+                    style={{
+                      ...FONT.semibold,
+                      fontSize: k(11),
+                      lineHeight: k(14),
+                      color: todayDiff != null && todayDiff < 0 ? c.warn : c.herb,
+                      fontVariant: ['tabular-nums'],
+                    }}>
+                    {todayPct}% mục tiêu
+                  </Text>
+                </View>
+              </View>
             </View>
           ) : null}
-          <View style={{ flexDirection: 'row', gap: k(16) }}>
+          <View style={{ flexDirection: 'row', gap: k(8) }}>
             {[
               ['Tinh bột', todayCombinedMacros.carbs_g, c.macroChart.carb],
               ['Đạm', todayCombinedMacros.protein_g, c.macroChart.protein],
-              ['Béo', todayCombinedMacros.fat_g, c.macroChart.lipid],
+              ['Chất béo', todayCombinedMacros.fat_g, c.macroChart.lipid],
             ].map(([label, g, color]) => (
-              <View key={label as string} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color as string }} />
-                <Text style={{ ...FONT.medium, fontSize: k(13), color: c.muted }}>
-                  {label as string} {Math.round((g as number | null) ?? 0)}g
+              <View
+                key={label as string}
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  borderRadius: k(12),
+                  paddingVertical: k(8),
+                  paddingHorizontal: k(8),
+                  backgroundColor: c.bg,
+                  gap: 2,
+                }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                  <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: color as string, flexShrink: 0 }} />
+                  <Text
+                    numberOfLines={1}
+                    maxFontSizeMultiplier={1.15}
+                    style={{ ...FONT.medium, fontSize: k(11), lineHeight: k(14), color: c.muted, flexShrink: 1 }}>
+                    {label as string}
+                  </Text>
+                </View>
+                <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.85}
+                  maxFontSizeMultiplier={1.15}
+                  style={{ ...FONT.bold, fontSize: k(14), lineHeight: k(18), color: c.text, fontVariant: ['tabular-nums'] }}>
+                  {`${Math.round((g as number | null) ?? 0)}g`}
                 </Text>
               </View>
             ))}
@@ -321,41 +391,114 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
           testID="journal-week-chart"
           accessibilityRole="button"
           accessibilityLabel={`Calo tuần ${week}: ${trays} mâm đã nấu, ${quickEntries.length} món ghi nhanh. Xem chi tiết`}
-          onPress={() => setWeekOpen(true)}
-          style={({ pressed }) => ({ borderRadius: k(22), padding: k(16), gap: k(12), backgroundColor: c.surfaceCard, borderWidth: 1, borderColor: c.hairline, opacity: pressed ? 0.85 : 1 })}>
+          onPress={() => {
+            tapHaptic();
+            setWeekOpen(true);
+          }}
+          style={({ pressed }) => ({
+            borderRadius: k(22),
+            padding: k(16),
+            gap: k(12),
+            backgroundColor: c.surfaceCard,
+            borderWidth: 1,
+            borderColor: c.hairline,
+            boxShadow: scheme === 'light' ? SHADOW.card : 'none',
+            opacity: pressed ? 0.88 : 1,
+          })}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text style={{ ...FONT.display, fontSize: k(17), color: c.text }}>Calo trong tuần</Text>
+            <Text style={{ ...FONT.display, fontSize: k(18), lineHeight: k(24), color: c.text }}>Calo trong tuần</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Text style={{ ...FONT.semibold, fontSize: k(13), color: c.accent }}>Chi tiết</Text>
+              <Text style={{ ...FONT.semibold, fontSize: k(13), lineHeight: k(17), color: c.accent }}>Chi tiết</Text>
               <Icon name="chevron-right" size={16} color={c.accent} />
             </View>
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: k(8), height: k(118) }}>
-            {dayKcalTotals.map((d) => {
-              const date = new Date(`${d.date}T00:00:00`);
-              const isToday = d.date === todayStr;
-              const h = d.totalKcal != null ? Math.max(k(6), Math.round((d.totalKcal / max) * k(80))) : k(4);
-              return (
-                <View key={d.date} style={{ flex: 1, alignItems: 'center', gap: k(4) }}>
-                  <Text numberOfLines={1} style={{ ...FONT.semibold, fontSize: k(11), color: d.totalKcal == null ? c.muted : c.text }}>
-                    {d.totalKcal == null ? '–' : Math.round(d.totalKcal)}
-                  </Text>
-                  <View
-                    style={{
-                      width: '70%',
-                      height: h,
-                      borderRadius: k(6),
-                      backgroundColor: d.totalKcal == null ? c.surfaceAlt : isToday ? c.accent : c.accentSoft,
-                    }}
-                  />
-                  <Text style={{ ...(isToday ? FONT.bold : FONT.medium), fontSize: k(12), color: isToday ? c.accent : c.muted }}>{WD[date.getDay()]}</Text>
-                </View>
-              );
-            })}
+          <View style={{ position: 'relative', height: k(118) }}>
+            {sampleTarget != null ? (
+              <View
+                pointerEvents="none"
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  right: 0,
+                  bottom: Math.min(k(78), Math.max(k(8), Math.round((sampleTarget / max) * k(80)))) + k(19),
+                }}>
+                <Text
+                  style={{
+                    alignSelf: 'flex-end',
+                    marginBottom: 2,
+                    ...FONT.medium,
+                    fontSize: k(10),
+                    lineHeight: k(13),
+                    color: c.muted,
+                    fontVariant: ['tabular-nums'],
+                  }}>
+                  Mục tiêu {Math.round(sampleTarget)}
+                </Text>
+                <View style={{ borderTopWidth: 1, borderStyle: 'dashed', borderColor: c.border }} />
+              </View>
+            ) : null}
+            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: k(8), height: '100%' }}>
+              {dayKcalTotals.map((d) => {
+                const date = new Date(`${d.date}T00:00:00`);
+                const isToday = d.date === todayStr;
+                const h = d.totalKcal != null ? Math.max(k(6), Math.round((d.totalKcal / max) * k(80))) : k(4);
+                return (
+                  <View key={d.date} style={{ flex: 1, alignItems: 'center', gap: k(4) }}>
+                    <Text
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.78}
+                      maxFontSizeMultiplier={1.1}
+                      style={{
+                        ...FONT.semibold,
+                        fontSize: k(11),
+                        lineHeight: k(14),
+                        color: d.totalKcal == null ? c.muted : c.text,
+                        fontVariant: ['tabular-nums'],
+                      }}>
+                      {d.totalKcal == null ? '' : Math.round(d.totalKcal)}
+                    </Text>
+                    <View
+                      style={{
+                        width: '70%',
+                        height: h,
+                        borderRadius: k(6),
+                        backgroundColor: d.totalKcal == null ? c.surfaceAlt : isToday ? c.accent : c.accentSoft,
+                      }}
+                    />
+                    <Text style={{ ...(isToday ? FONT.bold : FONT.medium), fontSize: k(12), lineHeight: k(15), color: isToday ? c.accent : c.muted }}>
+                      {WD[date.getDay()]}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
           </View>
-          <Text style={{ ...FONT.medium, fontSize: k(13), color: c.muted }}>
-            {trays} mâm đã nấu · {quickEntries.length} món ghi nhanh · {urgent} đồ kịp dùng
-          </Text>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              backgroundColor: c.bg,
+              borderRadius: k(12),
+              paddingVertical: k(8),
+              paddingHorizontal: k(10),
+              gap: k(8),
+            }}>
+            <View style={{ flex: 1, alignItems: 'center' }}>
+              <Text style={{ ...FONT.bold, fontSize: k(14), lineHeight: k(18), color: c.text, fontVariant: ['tabular-nums'] }}>{trays}</Text>
+              <Text style={{ ...FONT.regular, fontSize: k(12), lineHeight: k(15), color: c.muted }}>mâm nấu</Text>
+            </View>
+            <View style={{ width: 1, height: k(22), backgroundColor: c.hairline }} />
+            <View style={{ flex: 1, alignItems: 'center' }}>
+              <Text style={{ ...FONT.bold, fontSize: k(14), lineHeight: k(18), color: c.text, fontVariant: ['tabular-nums'] }}>{quickEntries.length}</Text>
+              <Text style={{ ...FONT.regular, fontSize: k(12), lineHeight: k(15), color: c.muted }}>ghi nhanh</Text>
+            </View>
+            <View style={{ width: 1, height: k(22), backgroundColor: c.hairline }} />
+            <View style={{ flex: 1, alignItems: 'center' }}>
+              <Text style={{ ...FONT.bold, fontSize: k(14), lineHeight: k(18), color: c.herb, fontVariant: ['tabular-nums'] }}>{urgent}</Text>
+              <Text style={{ ...FONT.regular, fontSize: k(12), lineHeight: k(15), color: c.muted }}>đồ cứu kịp</Text>
+            </View>
+          </View>
         </Pressable>
       ) : null}
     </View>
@@ -374,7 +517,7 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
   };
 
   const rightCol = showContent ? (
-    <View style={{ gap: k(10) }}>
+    <View style={{ gap: k(12), paddingTop: k(4) }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text accessibilityRole="header" style={{ ...FONT.display, fontSize: k(19), color: c.text }}>
           Đã ăn tuần này
@@ -385,12 +528,24 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
       </View>
       <View testID="journal-quick-logs" style={{ gap: k(8) }}>
         {eaten.length === 0 ? (
-          <Text style={{ ...FONT.regular, fontSize: k(14), color: c.muted }}>Chưa có bữa nào được ghi tuần này.</Text>
+          <View
+            style={{
+              borderRadius: k(18),
+              padding: k(16),
+              backgroundColor: c.surfaceCard,
+              borderWidth: 1,
+              borderColor: c.hairline,
+              boxShadow: scheme === 'light' ? SHADOW.card : 'none',
+            }}>
+            <Text style={{ ...FONT.regular, fontSize: k(TYPE.small.fontSize), lineHeight: k(TYPE.small.lineHeight), color: c.muted }}>
+              Chưa có bữa nào được ghi tuần này.
+            </Text>
+          </View>
         ) : null}
         {eaten.map((it) => {
           const quick = it.kind === 'quick';
-          const title = quick ? it.entry.title_vi : it.tray.dishes.map((d) => d.name_vi).join(' · ');
-          const sub = quick ? `Bữa ${MEAL_SLOT_LABEL[it.entry.meal_slot]} · ${dayLabel(it.date)}` : `Mâm ${MEAL_LABEL[it.tray.meal].toLowerCase()} · ${dayLabel(it.date)}`;
+          const title = quick ? it.entry.title_vi : it.tray.dishes.map((d) => d.name_vi).join(', ');
+          const sub = quick ? `Bữa ${MEAL_SLOT_LABEL[it.entry.meal_slot]}, ${dayLabel(it.date)}` : `Mâm ${MEAL_LABEL[it.tray.meal].toLowerCase()}, ${dayLabel(it.date)}`;
           const kcal = quick ? it.entry.kcal : it.tray.kcal_per_person;
           return (
             <Pressable
@@ -405,23 +560,31 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
                 gap: k(12),
                 borderRadius: k(18),
                 padding: k(12),
-                backgroundColor: c.surfaceCard,
+                backgroundColor: pressed ? c.surfaceAlt : c.surfaceCard,
                 borderWidth: 1,
                 borderColor: c.hairline,
-                opacity: pressed ? 0.8 : 1,
+                boxShadow: scheme === 'light' ? SHADOW.card : 'none',
               })}>
-              <View style={{ width: k(40), height: k(40), borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: quick ? c.accentSoft : c.herbSoft }}>
+              <View style={{ width: k(40), height: k(40), borderRadius: 999, flexShrink: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: quick ? c.accentSoft : c.herbSoft }}>
                 <Icon name={quick ? 'note' : 'pot'} size={20} color={quick ? c.accent : c.herb} />
               </View>
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text numberOfLines={1} style={{ ...FONT.semibold, fontSize: k(16), color: c.text }}>
+              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                <Text numberOfLines={1} style={{ ...FONT.semibold, fontSize: k(TYPE.body.fontSize), lineHeight: k(20), color: c.text }}>
                   {title}
                 </Text>
-                <Text numberOfLines={1} style={{ ...FONT.regular, fontSize: k(13), color: c.muted }}>
+                <Text numberOfLines={1} style={{ ...FONT.regular, fontSize: k(TYPE.small.fontSize), lineHeight: k(TYPE.small.lineHeight), color: c.muted }}>
                   {sub}
                 </Text>
               </View>
-              {kcal != null ? <Text style={{ ...FONT.bold, fontSize: k(15), color: c.text }}>{Math.round(kcal)}</Text> : null}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(6), flexShrink: 0 }}>
+                {kcal != null ? (
+                  <View style={{ alignItems: 'flex-end' }}>
+                    <Text style={{ ...FONT.bold, fontSize: k(15), lineHeight: k(18), color: c.text, fontVariant: ['tabular-nums'] }}>{Math.round(kcal)}</Text>
+                    <Text style={{ ...FONT.regular, fontSize: k(11), lineHeight: k(13), color: c.muted }}>kcal</Text>
+                  </View>
+                ) : null}
+                <Icon name="chevron-right" size={16} color={c.muted} />
+              </View>
             </Pressable>
           );
         })}
@@ -436,30 +599,55 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
           Nhật ký ăn uống
         </T>
       )}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(8) }}>
-        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: k(8) }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            backgroundColor: c.surfaceCard,
+            borderWidth: 1,
+            borderColor: c.hairline,
+            borderRadius: 999,
+            paddingHorizontal: k(4),
+            boxShadow: scheme === 'light' ? SHADOW.card : 'none',
+          }}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Tuần trước"
-            onPress={() => setOffset(offset - 1)}
+            onPress={() => {
+              tapHaptic();
+              setOffset(offset - 1);
+            }}
             hitSlop={6}
-            style={({ pressed }) => ({ width: k(40), height: k(40), borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? c.surfaceAlt : 'transparent' })}>
-            <Icon name="chevron-left" size={22} color={c.text} />
+            style={({ pressed }) => ({ width: k(36), height: k(36), borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? c.surfaceAlt : 'transparent' })}>
+            <Icon name="chevron-left" size={20} color={c.text} />
           </Pressable>
-          <Text style={{ ...FONT.bold, fontSize: k(17), color: c.text, minWidth: k(96), textAlign: 'center' }}>
+          <Text
+            numberOfLines={1}
+            maxFontSizeMultiplier={1.15}
+            style={{ ...FONT.semibold, fontSize: k(14), lineHeight: k(18), color: c.text, minWidth: k(84), textAlign: 'center' }}>
             {offset === 0 ? 'Tuần này' : offset === -1 ? 'Tuần trước' : `Tuần ${week.split('-W')[1]}`}
           </Text>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Tuần sau"
             disabled={offset >= 0}
-            onPress={() => setOffset(offset + 1)}
+            onPress={() => {
+              tapHaptic();
+              setOffset(offset + 1);
+            }}
             hitSlop={6}
-            style={({ pressed }) => ({ width: k(40), height: k(40), borderRadius: 999, alignItems: 'center', justifyContent: 'center', opacity: offset >= 0 ? 0.3 : 1, backgroundColor: pressed && offset < 0 ? c.surfaceAlt : 'transparent' })}>
-            <Icon name="chevron-right" size={22} color={c.text} />
+            style={({ pressed }) => ({ width: k(36), height: k(36), borderRadius: 999, alignItems: 'center', justifyContent: 'center', opacity: offset >= 0 ? 0.3 : 1, backgroundColor: pressed && offset < 0 ? c.surfaceAlt : 'transparent' })}>
+            <Icon name="chevron-right" size={20} color={c.text} />
           </Pressable>
         </View>
-        <Button label="+ Ghi bữa" testID="journal-quick-add" compact onPress={() => router.push({ pathname: '/quet', params: { tab: 'calorie' } })} />
+        <Button
+          label="Ghi bữa"
+          icon={<Icon name="plus" size={16} color={c.onAccent} />}
+          testID="journal-quick-add"
+          compact
+          onPress={() => router.push({ pathname: '/quet', params: { tab: 'calorie' } })}
+        />
       </View>
 
       {q.isLoading && !quickEntries.length ? <Loading /> : null}
@@ -468,7 +656,7 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
       <DetailModal visible={macroOpen} onClose={() => setMacroOpen(false)} kicker="Hôm nay" title={`${todayTotalKcal} kcal`} testID="journal-macro-modal">
         {showTodayMacroLedger ? (
           <MacroPieLedger
-            title="Tinh bột · Đạm · Chất béo"
+            title="Tinh bột, Đạm, Chất béo"
             proteinG={todayCombinedMacros.protein_g}
             carbsG={todayCombinedMacros.carbs_g}
             fatG={todayCombinedMacros.fat_g}
@@ -496,7 +684,7 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
             <DetailRow
               key={d.date}
               label={dayLabel(d.date)}
-              value={d.totalKcal == null ? 'chưa ghi' : `${Math.round(d.totalKcal)} kcal · ${d.cooked_trays + d.quickCount} bữa`}
+              value={d.totalKcal == null ? 'chưa ghi' : `${Math.round(d.totalKcal)} kcal (${d.cooked_trays + d.quickCount} bữa)`}
             />
           ))}
         </View>
@@ -532,14 +720,15 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
       <DetailModal
         visible={entryOpen !== null}
         onClose={() => setEntryOpen(null)}
-        kicker={entryOpen ? `Bữa ${MEAL_SLOT_LABEL[entryOpen.meal_slot]} · ${dayLabel(entryOpen.date)} · ${entryOpen.portion_label}` : undefined}
+        kicker={entryOpen ? `Bữa ${MEAL_SLOT_LABEL[entryOpen.meal_slot]}, ${dayLabel(entryOpen.date)}, ${entryOpen.portion_label}` : undefined}
         title={entryOpen?.title_vi ?? ''}
         testID="journal-entry-modal"
         actions={
           entryOpen ? (
             <>
               <Button
-                label="+ Ăn lại hôm nay"
+                label="Ăn lại hôm nay"
+                icon={<Icon name="plus" size={16} color={c.onAccent} />}
                 onPress={() => {
                   const e = entryOpen;
                   setEntryOpen(null);
@@ -577,7 +766,7 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
       <DetailModal
         visible={trayOpen !== null}
         onClose={() => setTrayOpen(null)}
-        kicker={trayOpen ? `${MEAL_LABEL[trayOpen.meal]} · ${dayLabel(trayOpen.date)} · ${trayOpen.persons} người` : undefined}
+        kicker={trayOpen ? `${MEAL_LABEL[trayOpen.meal]}, ${dayLabel(trayOpen.date)}, ${trayOpen.persons} người` : undefined}
         title={trayOpen ? `Mâm ${trayOpen.dishes.length} món` : ''}
         testID="journal-tray-modal">
         {trayOpen ? (
@@ -591,7 +780,7 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
                   setTrayOpen(null);
                   router.push({ pathname: '/mon/[id]', params: { id: dish.recipe_id } });
                 }}>
-                <DetailRow label={`${SLOT_LABEL[dish.slot]} · ${dish.name_vi}`} value={dish.kcal_per_person != null ? `${Math.round(dish.kcal_per_person)} kcal ›` : '›'} />
+                <DetailRow label={`${SLOT_LABEL[dish.slot]}: ${dish.name_vi}`} value={dish.kcal_per_person != null ? `${Math.round(dish.kcal_per_person)} kcal ›` : 'Xem ›'} />
               </Pressable>
             ))}
             {trayOpen.kcal_per_person != null ? <DetailRow label="Cả mâm, mỗi người" value={`${Math.round(trayOpen.kcal_per_person)} kcal`} /> : null}
@@ -599,7 +788,11 @@ export function JournalBody({ embedded = false }: { embedded?: boolean }) {
         ) : null}
       </DetailModal>
 
-      {showContent ? <Columns split={[7, 5]} left={leftCol} right={rightCol} /> : null}
+      {showContent ? (
+        <Rise delay={20} style={{ gap: k(space.lg) }}>
+          <Columns split={[7, 5]} left={leftCol} right={rightCol} />
+        </Rise>
+      ) : null}
     </>
   );
 }

@@ -1,13 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { api, call } from '@/api/client';
 import { errorText } from '@/api/errors';
 import { useSession } from '@/auth/session';
 import { qk, useLots, useSettings } from '@/lib/queries';
 import { type NeedRow, recipeNeeds, useRecipeTicks } from '@/lib/recipeNeeds';
-import { FONT, useScaled, useTheme } from '@/theme';
+import { FONT, TYPE, useScaled, useTheme } from '@/theme';
 
 import { Icon } from './domain';
 import { ErrorBox, Skeleton, Stepper } from './ui';
@@ -61,6 +62,7 @@ export function RecipeQuickView({
     onPersonsChange?.(n);
   }, [n, onPersonsChange]);
   const toggle = (id: string, has: boolean) => {
+    if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
     setAdded(false);
     toggleTick(id, has);
   };
@@ -88,28 +90,30 @@ export function RecipeQuickView({
 
   return (
     <View style={{ gap: k(16) }} testID="recipe-quick-view">
-      <View style={[styles.persons, { borderRadius: k(16), paddingLeft: k(14), paddingRight: k(4), paddingVertical: k(4), backgroundColor: c.surfaceAlt }]}>
-        <Text numberOfLines={1} style={{ flex: 1, minWidth: 0, ...FONT.semibold, fontSize: k(16), color: c.text }}>Số người</Text>
+      <View style={[styles.persons, { borderRadius: k(16), paddingLeft: k(14), paddingRight: k(4), paddingVertical: k(4), backgroundColor: c.bg, borderWidth: 1, borderColor: c.hairline }]}>
+        <Text numberOfLines={1} style={{ flex: 1, minWidth: 0, ...FONT.semibold, fontSize: k(TYPE.body.fontSize), lineHeight: k(21), color: c.text }}>Số người</Text>
         <Stepper label="Số người ăn" hideLabel value={n} onChange={setPersons} min={1} max={10} testID="quick-persons" />
       </View>
 
       <View style={{ gap: k(2) }}>
-        <Text accessibilityRole="header" style={{ ...FONT.display, fontSize: k(19), color: c.text }}>
+        <Text accessibilityRole="header" style={{ ...FONT.display, fontSize: k(TYPE.h2.fontSize), lineHeight: k(TYPE.h2.lineHeight), color: c.text }}>
           Bạn đang có gì?
         </Text>
-        <Text style={{ ...FONT.regular, fontSize: k(14), color: c.muted }}>Tích vào nguyên liệu nhà đang có sẵn.</Text>
+        <Text style={{ ...FONT.regular, fontSize: k(TYPE.small.fontSize), lineHeight: k(TYPE.small.lineHeight), color: c.muted }}>
+          Tích vào nguyên liệu nhà đang có sẵn.
+        </Text>
         <Group title="Nguyên liệu chính" rows={rows.filter((x) => x.need === 'main')} onToggle={toggle} />
-        <Group title="Gia vị & phụ · thiếu vẫn nấu được" rows={rows.filter((x) => x.need === 'extra')} onToggle={toggle} />
+        <Group title="Gia vị & phụ (thiếu vẫn nấu được)" rows={rows.filter((x) => x.need === 'extra')} onToggle={toggle} />
       </View>
 
       <View
         testID="quick-verdict"
         style={[styles.shop, { borderRadius: k(14), padding: k(12), backgroundColor: canCook ? c.herbSoft : c.warnSoft }]}>
         <Icon name={canCook ? 'check' : 'alert-triangle'} size={18} color={canCook ? c.herb : c.warn} />
-        <Text style={{ flex: 1, ...FONT.semibold, fontSize: k(14), lineHeight: k(20), color: canCook ? c.herb : c.warn }}>
+        <Text style={{ flex: 1, ...FONT.semibold, fontSize: k(TYPE.small.fontSize), lineHeight: k(TYPE.small.lineHeight), color: canCook ? c.herb : c.warn }}>
           {canCook
             ? missingExtra.length
-              ? `Nấu được rồi · thiếu ${names(missingExtra)} cũng không sao`
+              ? `Nấu được rồi, thiếu ${names(missingExtra)} cũng không sao`
               : 'Nấu được rồi'
             : `Cần có ${names(missingMain)} mới nấu được`}
         </Text>
@@ -120,9 +124,9 @@ export function RecipeQuickView({
           accessibilityRole="button"
           disabled={added || shop.isPending}
           onPress={() => shop.mutate()}
-          style={({ pressed }) => [styles.shop, { marginTop: -k(6), borderRadius: k(14), padding: k(12), borderWidth: 1, borderColor: c.hairline, opacity: pressed ? 0.7 : 1 }]}>
+          style={({ pressed }) => [styles.shop, { marginTop: -k(6), borderRadius: k(14), padding: k(12), borderWidth: 1, borderColor: c.hairline, backgroundColor: pressed ? c.surfaceAlt : c.surfaceCard }]}>
           <Icon name={added ? 'check' : 'cart'} size={18} color={added ? c.herb : c.text} />
-          <Text style={{ flex: 1, ...FONT.semibold, fontSize: k(14), color: added ? c.herb : c.text }}>
+          <Text style={{ flex: 1, ...FONT.semibold, fontSize: k(TYPE.small.fontSize), lineHeight: k(TYPE.small.lineHeight), color: added ? c.herb : c.text }}>
             {added ? `Đã thêm ${missing.length} món vào Đi chợ` : `Thêm ${missing.length} món còn thiếu vào Đi chợ`}
           </Text>
         </Pressable>
@@ -145,7 +149,7 @@ function Group({ title, rows, onToggle }: { title: string; rows: readonly NeedRo
   if (!rows.length) return null;
   return (
     <View style={{ marginTop: k(12) }}>
-      <Text style={{ ...FONT.semibold, fontSize: k(13), color: c.muted, marginBottom: k(2) }}>{title}</Text>
+      <Text style={{ ...FONT.semibold, fontSize: k(TYPE.small.fontSize), lineHeight: k(TYPE.small.lineHeight), color: c.muted, marginBottom: k(4) }}>{title}</Text>
       {rows.map((i, idx) => (
         <Pressable
           key={i.ingredient_id}
@@ -162,14 +166,16 @@ function Group({ title, rows, onToggle }: { title: string; rows: readonly NeedRo
             ]}>
             {i.has ? <Icon name="check" size={16} color={c.onLime} /> : null}
           </View>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={{ ...FONT.medium, fontSize: k(16), color: c.text }}>
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <Text style={{ ...FONT.medium, fontSize: k(TYPE.body.fontSize), lineHeight: k(21), color: c.text }}>
               {i.name_vi}
-              {i.is_optional ? <Text style={{ color: c.muted }}> · tuỳ chọn</Text> : null}
+              {i.is_optional ? <Text style={{ color: c.muted }}> (tuỳ chọn)</Text> : null}
             </Text>
-            {i.low ? <Text style={{ ...FONT.regular, fontSize: k(12), color: c.muted }}>Tủ còn ít · nấu ít hơn cũng được</Text> : null}
+            {i.low ? <Text style={{ ...FONT.regular, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: c.muted }}>Tủ còn ít, nấu ít hơn cũng được</Text> : null}
           </View>
-          <Text style={{ ...FONT.semibold, fontSize: k(16), color: c.muted }}>{i.is_staple ? 'vừa đủ' : `${i.scaledGrams} g`}</Text>
+          <Text style={{ ...FONT.semibold, fontSize: k(TYPE.body.fontSize), lineHeight: k(21), color: c.muted, fontVariant: ['tabular-nums'] }}>
+            {i.is_staple ? 'vừa đủ' : `${i.scaledGrams} g`}
+          </Text>
         </Pressable>
       ))}
     </View>

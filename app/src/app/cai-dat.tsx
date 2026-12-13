@@ -1,13 +1,14 @@
 import { useMutation, useQueries, useQuery, useQueryClient, type UseMutationResult } from '@tanstack/react-query';
+import * as Haptics from 'expo-haptics';
 import { type Href, useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 
 import { api, API_URL, ApiError, call, refreshSession, setSession, type Schemas } from '@/api/client';
 import { errorText, fieldErrors } from '@/api/errors';
 import { useSession } from '@/auth/session';
 import { maskEmail } from '@/components/AppNav';
-import { Icon } from '@/components/domain';
+import { Icon, type IconName } from '@/components/domain';
 import { PolicyCard } from '@/components/PolicyCard';
 import {
   ActivityGoalFields,
@@ -20,9 +21,27 @@ import {
   validateBodyDraft,
   type BodyDraft,
 } from '@/components/profileForms';
-import { Button, Card, Columns, ErrorBox, Field, Loading, Notice, Row, Screen, Segmented, Stepper, T } from '@/components/ui';
+import { Button, Card, Columns, ErrorBox, Field, Loading, Notice, Rise, Row, Screen, Segmented, Stepper, T } from '@/components/ui';
 import { qk, useConsents, useProfile, useSettings } from '@/lib/queries';
-import { FONT, radius, space, TOUCH, useTheme, type ThemeMode } from '@/theme';
+import { FONT, radius, SHADOW, space, TOUCH, TYPE, useScaled, useTheme, type ThemeMode } from '@/theme';
+
+type GroupTone = 'accent' | 'info' | 'herb' | 'danger';
+
+const GROUP_META: Record<string, { icon: IconName; tone: GroupTone }> = {
+  profile: { icon: 'user', tone: 'accent' },
+  allergen: { icon: 'leaf', tone: 'accent' },
+  favs: { icon: 'flame', tone: 'accent' },
+  kitchen: { icon: 'pot', tone: 'accent' },
+  appearance: { icon: 'sliders', tone: 'info' },
+  'verify-email': { icon: 'mail', tone: 'info' },
+  password: { icon: 'lock', tone: 'info' },
+  sessions: { icon: 'list', tone: 'info' },
+  mfa: { icon: 'lock-check', tone: 'info' },
+  consent: { icon: 'shield', tone: 'herb' },
+  export: { icon: 'box', tone: 'herb' },
+  dsr: { icon: 'edit', tone: 'herb' },
+  delete: { icon: 'trash', tone: 'danger' },
+};
 
 /** Cài đặt (UC03, UC05–UC08, UC10, UC11) and the display theme. */
 export default function Settings() {
@@ -40,12 +59,14 @@ export default function Settings() {
 export function SettingsBody({ embedded = false, openKey = null }: { embedded?: boolean; openKey?: string | null }) {
   const { user, signOut } = useSession();
   const { c, mode, scheme } = useTheme();
+  const sc = useScaled();
   const qc = useQueryClient();
   const router = useRouter();
   const [open, setOpen] = useState<string | null>(openKey);
   const isStaff = user?.role === 'admin' || user?.role === 'ml_operator';
   const cachedProfile = qc.getQueryData<Schemas['Profile']>(qk.profile);
   const cachedSettings = qc.getQueryData<Schemas['UserSettings']>(qk.settings);
+  const initialLetter = user?.email ? user.email.trim().charAt(0).toUpperCase() : 'M';
 
   const summaryFor = (k: string): string | undefined => {
     if (k === 'profile') {
@@ -61,7 +82,7 @@ export function SettingsBody({ embedded = false, openKey = null }: { embedded?: 
       return cachedProfile?.favorite_recipe_ids?.length ? `Đã chọn ${cachedProfile.favorite_recipe_ids.length} món` : 'Gợi ý sát khẩu vị gia đình';
     }
     if (k === 'kitchen') {
-      return cachedSettings ? `${cachedSettings.default_persons} người ăn · ${cachedSettings.burners} bếp` : 'Số người ăn & số bếp nấu';
+      return cachedSettings ? `${cachedSettings.default_persons} người ăn, ${cachedSettings.burners} bếp` : 'Số người ăn & số bếp nấu';
     }
     if (k === 'verify-email') {
       return user?.email_verified ? 'Đã xác minh' : 'Chưa xác minh';
@@ -78,11 +99,11 @@ export function SettingsBody({ embedded = false, openKey = null }: { embedded?: 
   const renderSectionGroup = (title: string, keys: readonly string[]) => {
     const items = GROUPS.filter(([k]) => keys.includes(k));
     return (
-      <View style={{ gap: space.xs }}>
-        <T v="small" tone="muted" style={{ ...FONT.medium, paddingHorizontal: space.xs }}>
+      <View style={{ gap: sc(space.xs) }}>
+        <Text style={{ ...FONT.semibold, fontSize: sc(TYPE.caption.fontSize), lineHeight: sc(TYPE.caption.lineHeight), color: c.muted, paddingHorizontal: space.xs }}>
           {title}
-        </T>
-        <Card style={{ padding: 0, gap: 0, overflow: 'hidden' }}>
+        </Text>
+        <Card style={{ borderRadius: sc(20), padding: 0, gap: 0, overflow: 'hidden', boxShadow: scheme === 'light' ? SHADOW.card : 'none' }}>
           {items.map(([k, rowTitle, Body], idx) => (
             <Group
               key={k}
@@ -91,7 +112,10 @@ export function SettingsBody({ embedded = false, openKey = null }: { embedded?: 
               summary={summaryFor(k)}
               divided={idx > 0}
               open={open === k}
-              toggle={() => setOpen(open === k ? null : k)}>
+              toggle={() => {
+                if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+                setOpen(open === k ? null : k);
+              }}>
               <Body />
             </Group>
           ))}
@@ -101,18 +125,104 @@ export function SettingsBody({ embedded = false, openKey = null }: { embedded?: 
   };
 
   return (
-    <>
+    <Rise delay={20} style={{ gap: sc(space.lg) }}>
       {embedded ? null : (
-        <View style={{ gap: 4 }}>
-          <T v="h1" accessibilityRole="header">
-            Cài đặt
+        <View style={{ gap: sc(space.md) }}>
+          <T v="huge" accessibilityRole="header">
+            Hồ sơ &amp; cài đặt
           </T>
-          <T tone="muted">Tài khoản: {user?.email ? maskEmail(user.email) : ''}</T>
+          <View
+            style={{
+              borderRadius: sc(22),
+              padding: sc(16),
+              gap: sc(12),
+              backgroundColor: c.surfaceCard,
+              borderWidth: 1,
+              borderColor: c.hairline,
+              boxShadow: scheme === 'light' ? SHADOW.card : 'none',
+            }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: sc(12) }}>
+              <View
+                style={{
+                  width: sc(48),
+                  height: sc(48),
+                  borderRadius: 999,
+                  backgroundColor: c.espresso,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}>
+                <Text style={{ ...FONT.bold, fontSize: sc(18), lineHeight: sc(22), color: c.onEspresso }}>
+                  {initialLetter}
+                </Text>
+              </View>
+              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                <Text numberOfLines={1} style={{ ...FONT.semibold, fontSize: sc(16), lineHeight: sc(21), color: c.text }}>
+                  Tài khoản Mỹ Vị
+                </Text>
+                <Text numberOfLines={1} style={{ ...FONT.regular, fontSize: sc(TYPE.small.fontSize), lineHeight: sc(TYPE.small.lineHeight), color: c.muted }}>
+                  {user?.email ? maskEmail(user.email) : 'Khách'}
+                </Text>
+              </View>
+              <View
+                style={{
+                  flexShrink: 0,
+                  paddingHorizontal: sc(10),
+                  paddingVertical: 4,
+                  borderRadius: radius.pill,
+                  backgroundColor: user?.email_verified ? c.herbSoft : c.warnSoft,
+                }}>
+                <Text
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.15}
+                  style={{ ...FONT.semibold, fontSize: sc(11), lineHeight: sc(14), color: user?.email_verified ? c.herb : c.warn }}>
+                  {user?.email_verified ? 'Đã xác minh' : 'Chưa xác minh'}
+                </Text>
+              </View>
+            </View>
+            {cachedProfile || cachedSettings ? (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  backgroundColor: c.bg,
+                  borderRadius: sc(14),
+                  paddingVertical: sc(10),
+                  paddingHorizontal: sc(10),
+                  gap: sc(8),
+                }}>
+                <View style={{ flex: 1, minWidth: 0, alignItems: 'center' }}>
+                  <Text
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.85}
+                    style={{ ...FONT.bold, fontSize: sc(14), lineHeight: sc(18), color: c.accent, fontVariant: ['tabular-nums'] }}>
+                    {cachedProfile?.kcal_target ? `${Math.round(cachedProfile.kcal_target)} kcal` : 'Chưa đặt'}
+                  </Text>
+                  <Text style={{ ...FONT.regular, fontSize: sc(11), lineHeight: sc(14), color: c.muted }}>Mục tiêu ngày</Text>
+                </View>
+                <View style={{ width: 1, height: sc(24), backgroundColor: c.hairline }} />
+                <View style={{ flex: 1, minWidth: 0, alignItems: 'center' }}>
+                  <Text numberOfLines={1} style={{ ...FONT.bold, fontSize: sc(14), lineHeight: sc(18), color: c.text, fontVariant: ['tabular-nums'] }}>
+                    {cachedSettings ? `${cachedSettings.default_persons} người` : 'Chưa rõ'}
+                  </Text>
+                  <Text style={{ ...FONT.regular, fontSize: sc(11), lineHeight: sc(14), color: c.muted }}>Khẩu phần</Text>
+                </View>
+                <View style={{ width: 1, height: sc(24), backgroundColor: c.hairline }} />
+                <View style={{ flex: 1, minWidth: 0, alignItems: 'center' }}>
+                  <Text numberOfLines={1} style={{ ...FONT.bold, fontSize: sc(14), lineHeight: sc(18), color: c.herb, fontVariant: ['tabular-nums'] }}>
+                    {cachedProfile ? (cachedProfile.allergen_codes.length ? `${cachedProfile.allergen_codes.length} nhóm` : 'Không') : 'Chưa rõ'}
+                  </Text>
+                  <Text style={{ ...FONT.regular, fontSize: sc(11), lineHeight: sc(14), color: c.muted }}>Dị ứng</Text>
+                </View>
+              </View>
+            ) : null}
+          </View>
         </View>
       )}
 
       {isStaff ? (
-        <Card style={{ borderColor: c.info, backgroundColor: c.infoSoft, gap: space.sm }}>
+        <Card style={{ borderRadius: sc(20), borderColor: c.info, backgroundColor: c.infoSoft, gap: space.sm, boxShadow: scheme === 'light' ? SHADOW.card : 'none' }}>
           <Row gap={space.sm}>
             <Icon name="shield" size={20} color={c.info} />
             <T v="h2" accessibilityRole="header" tone="info">
@@ -143,24 +253,70 @@ export function SettingsBody({ embedded = false, openKey = null }: { embedded?: 
           {renderSectionGroup('Quyền riêng tư & Dữ liệu', ['consent', 'export', 'dsr'])}
 
           {GROUPS.filter(([k]) => k === 'delete').map(([k, title, Body]) => (
-            <Card key={k} style={{ padding: 0, gap: 0, overflow: 'hidden', borderColor: c.danger, borderWidth: 1 }}>
+            <Card key={k} style={{ borderRadius: sc(20), padding: 0, gap: 0, overflow: 'hidden', borderColor: c.danger, borderWidth: 1 }}>
               <Group
                 k={k}
                 title={title}
                 danger
                 open={open === k}
-                toggle={() => setOpen(open === k ? null : k)}>
+                toggle={() => {
+                  if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+                  setOpen(open === k ? null : k);
+                }}>
                 <Body />
               </Group>
             </Card>
           ))}
-          <Button label="Làm khảo sát khẩu vị món ăn" kind="secondary" onPress={() => router.push('/khao-sat')} />
-          <Button label="Đăng xuất" kind="secondary" testID="sign-out" onPress={() => signOut(false)} />
-          <Button label="Đăng xuất mọi thiết bị" kind="ghost" onPress={() => signOut(true)} />
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Làm khảo sát khẩu vị món ăn"
+            onPress={() => {
+              if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+              router.push('/khao-sat');
+            }}
+            style={({ pressed }) => ({
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: sc(12),
+              borderRadius: sc(18),
+              padding: sc(14),
+              backgroundColor: pressed ? c.surfaceAlt : c.surfaceCard,
+              borderWidth: 1,
+              borderColor: c.hairline,
+              boxShadow: scheme === 'light' ? SHADOW.card : 'none',
+            })}>
+            <View
+              style={{
+                width: sc(36),
+                height: sc(36),
+                borderRadius: 999,
+                backgroundColor: c.accentSoft,
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}>
+              <Icon name="compass" size={18} color={c.accent} />
+            </View>
+            <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
+              <Text style={{ ...FONT.semibold, fontSize: sc(TYPE.body.fontSize), lineHeight: sc(20), color: c.text }}>
+                Làm khảo sát khẩu vị món ăn
+              </Text>
+              <Text style={{ ...FONT.regular, fontSize: sc(12), lineHeight: sc(16), color: c.muted }}>
+                Giúp gợi ý sát gu gia đình hơn
+              </Text>
+            </View>
+            <Icon name="chevron-right" size={18} color={c.muted} />
+          </Pressable>
+
+          <View style={{ gap: sc(space.sm), paddingTop: sc(space.xs) }}>
+            <Button label="Đăng xuất" kind="secondary" testID="sign-out" onPress={() => signOut(false)} />
+            <Button label="Đăng xuất mọi thiết bị" kind="ghost" onPress={() => signOut(true)} />
+          </View>
           </>
         }
       />
-    </>
+    </Rise>
   );
 }
 
@@ -184,6 +340,13 @@ function Group({
   children: ReactNode;
 }) {
   const { c } = useTheme();
+  const sc = useScaled();
+  const meta = GROUP_META[k] ?? { icon: 'sliders' as IconName, tone: 'accent' as GroupTone };
+  const toneColor =
+    meta.tone === 'info' ? c.info : meta.tone === 'herb' ? c.herb : meta.tone === 'danger' ? c.danger : c.accent;
+  const toneBg =
+    meta.tone === 'info' ? c.infoSoft : meta.tone === 'herb' ? c.herbSoft : meta.tone === 'danger' ? c.dangerSoft : c.accentSoft;
+
   return (
     <View style={divided ? { borderTopWidth: 1, borderTopColor: c.hairline } : undefined}>
       <Pressable
@@ -192,28 +355,40 @@ function Group({
         testID={`settings-${k}`}
         onPress={toggle}
         style={({ pressed }) => ({
-          minHeight: TOUCH + 10,
-          paddingHorizontal: space.lg,
-          paddingVertical: space.sm,
+          minHeight: sc(TOUCH + 12),
+          paddingHorizontal: sc(14),
+          paddingVertical: sc(10),
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: space.sm,
+          gap: sc(12),
           backgroundColor: pressed ? c.surfaceAlt : 'transparent',
         })}>
+        <View
+          style={{
+            width: sc(36),
+            height: sc(36),
+            borderRadius: 999,
+            backgroundColor: toneBg,
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+          }}>
+          <Icon name={meta.icon} size={18} color={toneColor} />
+        </View>
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-          <T v="title" tone={danger ? 'danger' : 'text'}>
+          <Text style={{ ...FONT.semibold, fontSize: sc(TYPE.body.fontSize), lineHeight: sc(20), color: danger ? c.danger : c.text }}>
             {title}
-          </T>
+          </Text>
           {summary ? (
-            <T v="small" tone="muted" numberOfLines={1}>
+            <Text numberOfLines={1} style={{ ...FONT.regular, fontSize: sc(TYPE.caption.fontSize), lineHeight: sc(TYPE.caption.lineHeight), color: c.muted }}>
               {summary}
-            </T>
+            </Text>
           ) : null}
         </View>
-        <Icon name={isOpen ? 'chevron-up' : 'chevron-down'} size={20} color={c.muted} />
+        <Icon name={isOpen ? 'chevron-up' : 'chevron-down'} size={18} color={c.muted} />
       </Pressable>
-      {isOpen ? <View style={{ paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.md }}>{children}</View> : null}
+      {isOpen ? <View style={{ paddingHorizontal: sc(16), paddingBottom: sc(16), gap: space.md }}>{children}</View> : null}
     </View>
   );
 }
@@ -1048,7 +1223,7 @@ function DeleteSection() {
   });
   return (
     <View style={{ gap: space.md }}>
-      <T>Xoá tài khoản xoá hồ sơ, kho, mâm, nhật ký và ảnh của bạn trong 24 giờ. Không khôi phục được.</T>
+      <T>Xoá tài khoản xoá hồ sơ, tủ lạnh, mâm, nhật ký và ảnh của bạn trong 24 giờ. Không khôi phục được.</T>
       <Field label="Nhập mật khẩu để xác nhận" value={pw} onChangeText={setPw} secureTextEntry autoComplete="current-password" />
       {del.error ? <ErrorBox message={errorText(del.error)} /> : null}
       {sure ? (

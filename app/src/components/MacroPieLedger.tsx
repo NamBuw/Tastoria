@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, G } from 'react-native-svg';
 
 import { hamiltonMacroShares } from '@/lib/caloriePlate';
-import { FONT, radius, size, space, useTheme } from '@/theme';
+import { FONT, radius, space, useTheme } from '@/theme';
 
 import { Icon } from './domain';
 import { Row, T } from './ui';
@@ -120,10 +120,10 @@ export function analyzeMacroNutrition(input: MacroNutritionInput): MacroAnalysis
 
   const warningsVi: string[] = [];
   if (input.sodiumMg != null && Number.isFinite(input.sodiumMg) && input.sodiumMg >= 700) {
-    warningsVi.push(`Natri cao (~${Math.round(input.sodiumMg)} mg): hạn chế chấm thêm nước mắm hoặc ăn kèm rau nhạt.`);
+    warningsVi.push(`Natri cao (khoảng ${Math.round(input.sodiumMg)} mg): hạn chế chấm thêm nước mắm hoặc ăn kèm rau nhạt.`);
   }
   if (input.sugarG != null && Number.isFinite(input.sugarG) && input.sugarG >= 15) {
-    warningsVi.push(`Đường đơn cao (~${round1(input.sugarG)} g): nên hạn chế đồ uống ngọt kèm theo.`);
+    warningsVi.push(`Đường đơn cao (khoảng ${round1(input.sugarG)} g): nên hạn chế đồ uống ngọt kèm theo.`);
   }
   if (input.nutritionGrade === 'C' || input.nutritionGrade === 'D') {
     warningsVi.push('Món giàu năng lượng hoặc chế biến sẵn; nên kết hợp thêm rau xanh giàu chất xơ.');
@@ -159,7 +159,7 @@ export function MacroPieLedger({
   sugarG,
   nutritionGrade,
   context = 'meal',
-  title = 'Tinh bột · Đạm · Chất béo',
+  title = 'Tinh bột, Đạm và Chất béo',
 }: MacroNutritionInput & { title?: string }) {
   const { c } = useTheme();
   const [showTech, setShowTech] = useState(false);
@@ -179,11 +179,11 @@ export function MacroPieLedger({
   const colorFor = (key: MacroSlice['key']) =>
     key === 'carb' ? c.macroChart.carb : key === 'protein' ? c.macroChart.protein : c.macroChart.lipid;
 
-  const svgSize = 112;
+  const svgSize = 96;
   const cx = svgSize / 2;
   const cy = svgSize / 2;
-  const r = 40;
-  const strokeWidth = 16;
+  const r = 34;
+  const strokeWidth = 14;
   const circumference = 2 * Math.PI * r;
 
   const activeSlices = analysis.slices.filter((s) => s.pct > 0);
@@ -206,7 +206,7 @@ export function MacroPieLedger({
         },
       ]}>
       <View style={[styles.headerRow, { borderBottomColor: c.hairline }]}>
-        <View style={{ gap: 2, flex: 1, minWidth: 160 }}>
+        <View style={{ gap: 2, flex: 1, minWidth: 0 }}>
           <T v="label" style={{ color: c.text, ...FONT.semibold }}>
             {heading}
           </T>
@@ -220,6 +220,7 @@ export function MacroPieLedger({
           accessibilityState={{ expanded: showTech }}
           onPress={() => setShowTech((v) => !v)}
           style={({ pressed }) => ({
+            flexShrink: 0,
             paddingHorizontal: space.sm,
             paddingVertical: 4,
             borderRadius: radius.sm,
@@ -297,10 +298,10 @@ export function MacroPieLedger({
             />
           </Svg>
           <View pointerEvents="none" style={styles.donutCenter}>
-            <T v="title" tabular style={{ ...FONT.semibold, fontSize: size.lg, lineHeight: 22 }}>
+            <T v="title" tabular style={{ ...FONT.bold, fontSize: 17, lineHeight: 20 }}>
               {analysis.displayKcal}
             </T>
-            <T v="small" tone="muted" style={{ fontSize: 11, lineHeight: 14 }}>
+            <T v="small" tone="muted" style={{ fontSize: 10, lineHeight: 13 }}>
               kcal
             </T>
           </View>
@@ -343,12 +344,12 @@ export function MacroPieLedger({
 
       {/* Fiber Progress Track */}
       <View style={[styles.subSection, { borderTopColor: c.hairline }]}>
-        <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-          <Row gap={space.xs} style={{ flexWrap: 'nowrap' }}>
+        <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', gap: space.sm }}>
+          <Row gap={space.xs} style={{ flexShrink: 1, minWidth: 0, flexWrap: 'nowrap' }}>
             <View style={[styles.swatch, { backgroundColor: c.macroChart.fiber }]} />
             <T v="label">Chất xơ</T>
           </Row>
-          <T v="label" tabular>
+          <T v="label" tabular numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={{ flexShrink: 1, textAlign: 'right' }}>
             {analysis.fiberG} g ({analysis.fiberDailyPct}% / 25g ngày)
           </T>
         </Row>
@@ -396,7 +397,7 @@ export function MacroPieLedger({
               backgroundColor: c.surfaceAlt,
               gap: 4,
             }}>
-            <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+            <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
               <T v="small" tone="muted">Mật độ năng lượng</T>
               <T v="small" tabular>
                 {analysis.densityKcalPer100g != null
@@ -408,7 +409,7 @@ export function MacroPieLedger({
               1g đạm, tinh bột ≈ 4 kcal, 1g béo ≈ 9 kcal
             </T>
             <T v="small" tone="muted">
-              Tham chiếu chuẩn Viện Dinh dưỡng Quốc gia và WHO (Tinh bột 45–65%, Đạm 15–25%, Béo 20–30%).
+              Tham chiếu chuẩn Viện Dinh dưỡng Quốc gia và WHO (Tinh bột 45 đến 65%, Đạm 15 đến 25%, Béo 20 đến 30%).
             </T>
           </View>
         ) : null}
@@ -420,9 +421,9 @@ export function MacroPieLedger({
 const styles = StyleSheet.create({
   outerFrame: {
     borderWidth: 1,
-    borderRadius: radius.md,
-    padding: space.md,
-    gap: space.md,
+    borderRadius: radius.lg,
+    padding: 14,
+    gap: 12,
   },
   headerRow: {
     flexDirection: 'row',
@@ -437,11 +438,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    gap: space.md,
+    justifyContent: 'center',
+    gap: 12,
   },
   chartWrap: {
-    width: 112,
-    height: 112,
+    width: 96,
+    height: 96,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
@@ -453,7 +455,7 @@ const styles = StyleSheet.create({
   },
   rowsCol: {
     flex: 1,
-    minWidth: 200,
+    minWidth: 150,
   },
   macroRow: {
     flexDirection: 'row',
@@ -465,7 +467,7 @@ const styles = StyleSheet.create({
   swatch: {
     width: 10,
     height: 10,
-    borderRadius: 2,
+    borderRadius: 5,
   },
   subSection: {
     borderTopWidth: 1,

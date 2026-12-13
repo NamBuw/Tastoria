@@ -42,14 +42,14 @@ export function BowlMark({ size = 28, color }: { size?: number; color?: string }
   );
 }
 
-/** "Mỹ Vị." on a dark ground (app bar, auth hero): serif, white, coral full stop. */
-export function BrandWordmark({ size: fs = 30, color }: { size?: number; color?: string }) {
+/** "Mỹ Vị." wordmark: Newsreader serif with customizable text and accent dot colours. */
+export function BrandWordmark({ size: fs = 30, color, dotColor }: { size?: number; color?: string; dotColor?: string }) {
   const { c } = useTheme();
   return (
     <Text
       accessibilityLabel="Mỹ Vị"
       style={{ fontFamily: font.displaySemibold, fontSize: fs, lineHeight: Math.round(fs * 1.25), letterSpacing: -0.4, color: color ?? c.onBrand }}>
-      Mỹ Vị<Text style={{ color: c.brandDot }}>.</Text>
+      Mỹ Vị<Text style={{ color: dotColor ?? c.brandDot }}>.</Text>
     </Text>
   );
 }
@@ -126,8 +126,9 @@ export function recipePhotoFor(
   if (n.includes('pho bo')) return FOOD_PHOTOS.beefPho;
   if (n.includes('pho') || n.includes('hu tieu') || n.includes('bun')) return FOOD_PHOTOS.pho;
   if (n.includes('canh') || n.includes('sup')) {
-    if (n.includes('tom') || n.includes('cai')) return FOOD_PHOTOS.cabbageShrimp;
-    return FOOD_PHOTOS.freshBowl;
+    if (n.includes('cai thao')) return FOOD_PHOTOS.cabbageShrimp;
+    if (n.includes('canh chua') || n.includes('ca loc') || n.includes('sup')) return FOOD_PHOTOS.freshBowl;
+    return null;
   }
   if (/\b(thit|ga|vit|bo|heo|lon)\b/.test(n) && !n.includes('ca tim') && !n.includes('bi')) {
     return FOOD_PHOTOS.caramelPork;

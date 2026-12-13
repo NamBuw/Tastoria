@@ -36,7 +36,7 @@ export default function TabsLayout() {
               <Tabs.Screen name="mam" options={{ title: 'Nấu ăn' }} />
               <Tabs.Screen name="quet-tab" options={{ title: 'Quét & Ghi' }} />
               <Tabs.Screen name="kho" options={{ title: 'Tủ lạnh' }} />
-              <Tabs.Screen name="ho-so" options={{ title: 'Hồ sơ' }} />
+              <Tabs.Screen name="ho-so" options={{ title: 'Nhật ký' }} />
             </Tabs>
           </View>
         </View>

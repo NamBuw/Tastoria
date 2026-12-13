@@ -1,9 +1,10 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import React from 'react';
 
-import { activeTab, BottomNav, maskEmail, NAV_ITEMS, NavRail } from '@/components/AppNav';
+import { activeTab, BottomNav, maskEmail, NAV_ITEMS, NavRail, TopBar } from '@/components/AppNav';
 import { contentColumn, gridColumns, showsRail, uiScale } from '@/theme';
 
+import { mockRouter } from '../../jest.setup';
 import { renderWithProviders } from './test-utils';
 
 function tabProps(current: string) {
@@ -23,8 +24,14 @@ function tabProps(current: string) {
 
 describe('AppNav', () => {
   it('has five tabs with Quét in the middle', () => {
-    expect(NAV_ITEMS.map((i) => i.label)).toEqual(['Hôm nay', 'Nấu ăn', 'Quét', 'Tủ lạnh', 'Hồ sơ']);
+    expect(NAV_ITEMS.map((i) => i.label)).toEqual(['Hôm nay', 'Nấu ăn', 'Quét', 'Tủ lạnh', 'Nhật ký']);
     expect(NAV_ITEMS[2].primary).toBe(true);
+  });
+
+  it('TopBar provides quick profile access on the top right', async () => {
+    await renderWithProviders(<TopBar />);
+    await fireEvent.press(screen.getByTestId('top-profile'));
+    expect(mockRouter.push).toHaveBeenCalledWith('/cai-dat');
   });
 
   it('lights up the owning tab for hidden routes', () => {

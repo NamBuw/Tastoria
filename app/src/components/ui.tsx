@@ -19,9 +19,10 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { FONT, NavRailContext, radius, size, space, TABLET_MIN, TOUCH, useContentColumn, useLayout, useTheme, useUiScale } from '@/theme';
+import { FONT, NavRailContext, radius, SHADOW, space, TABLET_MIN, TOUCH, TYPE, useContentColumn, useLayout, useTheme, useUiScale } from '@/theme';
 
 import { Icon } from './domain';
 import { TabEnter, TabMotionContext } from './tabMotion';
@@ -30,25 +31,25 @@ import { TabEnter, TabMotionContext } from './tabMotion';
 
 type Variant = 'body' | 'small' | 'label' | 'title' | 'h1' | 'h2' | 'huge';
 const VARIANTS: Record<Variant, TextStyle> = {
-  small: { fontSize: 13, lineHeight: 19, ...FONT.regular },
-  body: { fontSize: 15, lineHeight: 24, ...FONT.regular },
-  label: { fontSize: 15, lineHeight: 22, ...FONT.semibold },
-  title: { fontSize: 17, lineHeight: 24, ...FONT.semibold, letterSpacing: -0.2 },
-  h2: { fontSize: size.lg, lineHeight: 28, ...FONT.display, letterSpacing: -0.2 },
-  h1: { fontSize: size.xl, lineHeight: 32, ...FONT.display, letterSpacing: -0.3 },
-  huge: { fontSize: size.huge, lineHeight: 42, ...FONT.display, letterSpacing: -0.6 },
+  small: { ...TYPE.small, ...FONT.regular },
+  body: { ...TYPE.body, ...FONT.regular },
+  label: { fontSize: TYPE.body.fontSize, lineHeight: 21, ...FONT.semibold },
+  title: { ...TYPE.title, ...FONT.semibold, letterSpacing: -0.2 },
+  h2: { ...TYPE.h2, ...FONT.display, letterSpacing: -0.2 },
+  h1: { fontSize: 24, lineHeight: 31, ...FONT.display, letterSpacing: -0.3 },
+  huge: { ...TYPE.h1, ...FONT.display, letterSpacing: -0.4 },
 };
 
 /**
- * Text style scaled by the device factor (see `uiScale`): font size and line height of the variant and of
- * any override, so a small phone shows more and a 13" tablet does not look sparse.
+ * Text style scaled by the device factor (see `uiScale`): whole-pixel font size and line height
+ * so Android rendering stays sharp across every phone and tablet size.
  */
 function scaleText(style: StyleProp<TextStyle>, s: number): TextStyle {
   const flat = (StyleSheet.flatten(style) ?? {}) as TextStyle;
   if (s === 1) return flat;
   return {
     ...flat,
-    ...(typeof flat.fontSize === 'number' ? { fontSize: Math.round(flat.fontSize * s * 2) / 2 } : null),
+    ...(typeof flat.fontSize === 'number' ? { fontSize: Math.round(flat.fontSize * s) } : null),
     ...(typeof flat.lineHeight === 'number' ? { lineHeight: Math.round(flat.lineHeight * s) } : null),
   };
 }
@@ -121,7 +122,7 @@ export function Screen({
   const bottomInset = motion && !rail ? 0 : insets.bottom;
   const gutters = { paddingLeft: col.left, paddingRight: col.right };
   const inner = (
-    <View testID="screen-inner" style={[styles.inner, { gap: Math.round(space.xl * s) }, !scroll ? { flex: 1 } : null]}>
+    <View testID="screen-inner" style={[styles.inner, { gap: Math.round(space.lg * s) }, !scroll ? { flex: 1 } : null]}>
       {children}
     </View>
   );
@@ -133,7 +134,7 @@ export function Screen({
           key={scrollKey}
           contentContainerStyle={[
             styles.scroll,
-            { paddingTop: Math.round(space.xl * s), paddingBottom: Math.round(space.xxl * s) + (footer ? 0 : bottomInset) },
+            { paddingTop: Math.round(space.lg * s), paddingBottom: Math.round(space.xxl * s) + (footer ? 0 : bottomInset) },
             gutters,
           ]}
           keyboardShouldPersistTaps="handled">
@@ -141,7 +142,7 @@ export function Screen({
         </ScrollView>
       ) : (
         // Lists scroll themselves and pad their own end; the frame adds no fixed strip at the bottom.
-        <View style={[{ flex: 1, paddingTop: Math.round(space.xl * s), paddingBottom: footer ? 0 : bottomInset }, gutters]}>{inner}</View>
+        <View style={[{ flex: 1, paddingTop: Math.round(space.lg * s), paddingBottom: footer ? 0 : bottomInset }, gutters]}>{inner}</View>
       )}
       {footer ? (
         <View style={[styles.footer, { backgroundColor: c.surface, borderTopColor: c.hairline, paddingBottom: space.md + bottomInset }, gutters]}>
@@ -180,11 +181,12 @@ export function Columns({
   // Any landscape window from tablet width up (a phone on its side too) has room for two columns.
   const landscape = win.width > win.height && win.width >= TABLET_MIN;
   if (!(wide ?? (isWide || landscape))) {
+    if (!left && !right) return null;
     return (
-      <>
+      <View testID={testID} style={{ gap: space.lg }}>
         {left}
         {right}
-      </>
+      </View>
     );
   }
   return (
@@ -206,7 +208,7 @@ export function Card({
   testID?: string;
   variant?: 'default' | 'ledger';
 }) {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const s = useUiScale();
   return (
     <View
@@ -218,6 +220,7 @@ export function Card({
           backgroundColor: c.surfaceCard,
           borderColor: variant === 'ledger' ? c.border : c.hairline,
           borderWidth: variant === 'ledger' ? 1.5 : 1,
+          boxShadow: scheme === 'light' ? SHADOW.card : 'none',
         },
         style,
       ]}>
@@ -353,7 +356,7 @@ export function Button({
   labelStyle?: StyleProp<TextStyle>;
   accessibilityLabel?: string;
 }) {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const s = useUiScale();
   const k = (n: number) => Math.round(n * s);
   const off = disabled || loading;
@@ -365,7 +368,7 @@ export function Button({
         : kind === 'danger'
           ? c.danger
           : kind === 'secondary'
-            ? c.surface
+            ? c.surfaceCard
             : 'transparent';
   const fg =
     off && (kind === 'primary' || kind === 'danger')
@@ -389,33 +392,47 @@ export function Button({
       accessibilityState={{ disabled: !!off, busy: !!loading }}
       disabled={off}
       onPress={onPress}
+      hitSlop={compact ? { top: 5, bottom: 5, left: 4, right: 4 } : undefined}
       style={({ pressed }) => [
         styles.btn,
         { minHeight: k(TOUCH), paddingHorizontal: k(space.lg) },
         big && styles.btnBig,
         big && { minHeight: k(68) },
-        compact && { minHeight: k(38), paddingHorizontal: k(space.md), paddingVertical: 6 },
+        compact && { minHeight: k(38), borderRadius: k(12), paddingHorizontal: k(space.md), paddingVertical: 6 },
         {
           backgroundColor:
             pressed && !off && kind === 'primary'
-              ? c.accentDisplay
+              ? scheme === 'light'
+                ? c.accentDisplay
+                : c.accent
               : pressed && !off && kind === 'secondary'
                 ? c.surfaceAlt
                 : bg,
           borderColor: border,
-          opacity: off && kind === 'secondary' ? 0.55 : 1,
-          transform: [{ scale: pressed && !off ? 0.98 : 1 }],
+          opacity:
+            off && kind === 'secondary'
+              ? 0.55
+              : pressed && !off && (kind === 'ghost' || kind === 'danger' || (kind === 'primary' && scheme === 'dark'))
+                ? 0.78
+                : 1,
         },
         style,
       ]}>
       {loading ? <ActivityIndicator color={fg} /> : icon}
-      <View style={{ alignItems: big && icon ? 'flex-start' : 'center', flexShrink: 1 }}>
+      <View style={{ alignItems: big && icon ? 'flex-start' : 'center', flexShrink: 1, minWidth: 0 }}>
         <Text
+          maxFontSizeMultiplier={1.25}
           style={[
             scaleText(
               [
                 big ? VARIANTS.title : VARIANTS.label,
-                { color: fg, textAlign: 'center', fontSize: compact ? size.sm : size.md, lineHeight: compact ? 20 : 24 },
+                {
+                  color: fg,
+                  textAlign: 'center',
+                  flexShrink: 1,
+                  ...FONT.semibold,
+                  ...(big ? null : { fontSize: compact ? TYPE.small.fontSize : TYPE.body.fontSize, lineHeight: compact ? TYPE.small.lineHeight : 20 }),
+                },
               ],
               s,
             ),
@@ -468,22 +485,33 @@ export function Chip({
       testID={testID}
       onPress={onPress}
       disabled={disabled || !onPress}
+      hitSlop={4}
       accessibilityRole={onPress ? (selected === undefined ? 'button' : 'checkbox') : undefined}
       accessibilityState={selected === undefined ? undefined : { checked: selected, disabled }}
       style={({ pressed }) => [
         styles.chip,
         {
-          minHeight: Math.round(40 * s),
-          paddingHorizontal: Math.round(space.md * s),
-          backgroundColor: selected ? c.accentSoft : c.surface,
+          minHeight: Math.round(38 * s),
+          paddingHorizontal: Math.round(14 * s),
+          backgroundColor: selected ? c.accentSoft : pressed ? c.surfaceAlt : c.surfaceCard,
           borderColor: selected ? c.accent : c.hairline,
           borderWidth: 1,
-          opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
+          opacity: disabled ? 0.5 : pressed ? 0.88 : 1,
         },
       ]}>
-      {selected ? <Icon name="check" size={16} color={c.accent} /> : null}
+      {selected ? <Icon name="check" size={15} color={c.accent} /> : null}
       {left}
-      <Text style={scaleText([selected ? VARIANTS.label : VARIANTS.body, { color: selected ? c.accent : c.text, flexShrink: 1 }], s)}>
+      <Text
+        numberOfLines={1}
+        maxFontSizeMultiplier={1.2}
+        style={scaleText(
+          [
+            TYPE.small,
+            selected ? FONT.semibold : FONT.medium,
+            { color: selected ? c.accent : c.text, flexShrink: 1 },
+          ],
+          s,
+        )}>
         {label}
       </Text>
     </Pressable>
@@ -523,9 +551,9 @@ export function Radio({ label, selected, onPress }: { label: string; selected: b
       onPress={onPress}
       accessibilityRole="radio"
       accessibilityState={{ selected, checked: selected }}
-      style={[
-        styles.chip,
-        { backgroundColor: selected ? c.accentSoft : c.surface, borderColor: selected ? c.accent : c.hairline, borderWidth: 1 },
+      style={({ pressed }) => [
+        styles.radio,
+        { backgroundColor: selected ? c.accentSoft : pressed ? c.surfaceAlt : c.surfaceCard, borderColor: selected ? c.accent : c.hairline },
       ]}>
       <View style={[styles.radioDot, { borderColor: selected ? c.accent : c.border }]}>
         {selected ? <View style={[styles.radioInner, { backgroundColor: c.accent }]} /> : null}
@@ -605,19 +633,64 @@ export function PillTabs<V extends string>({
   const { c } = useTheme();
   const s = useUiScale();
   const fill = tone === 'accent' ? c.accent : c.espresso;
+  const activeFg = tone === 'accent' ? c.onAccent : c.onEspresso;
+  const [trackW, setTrackW] = useState(0);
+  const activeIdx = Math.max(
+    0,
+    options.findIndex(([v]) => v === value),
+  );
+  const [slide] = useState(() => new Animated.Value(activeIdx));
+
+  useEffect(() => {
+    const anim = Animated.timing(slide, {
+      toValue: activeIdx,
+      duration: reduceMotion.current ? 0 : 190,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: Platform.OS !== 'web',
+    });
+    anim.start();
+    return () => anim.stop();
+  }, [activeIdx, slide]);
+
+  const useSliding = tone !== 'accent' && trackW > 0 && options.length > 1;
+  const segW = useSliding ? (trackW - 8 - (options.length - 1) * 4) / options.length : 0;
+
   return (
     <View
       accessibilityRole="tablist"
       accessibilityLabel={label}
+      onLayout={(e) => setTrackW(e.nativeEvent.layout.width)}
       style={{
         flexDirection: 'row',
-        padding: 5,
+        padding: 4,
         gap: 4,
-        borderRadius: tone === 'accent' ? radius.md : radius.pill,
+        borderRadius: 14,
         borderWidth: 1,
         borderColor: c.hairline,
-        backgroundColor: c.surfaceCard,
+        backgroundColor: c.surfaceAlt,
       }}>
+      {useSliding ? (
+        <Animated.View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            top: 4,
+            bottom: 4,
+            left: 4,
+            width: segW,
+            borderRadius: 10,
+            backgroundColor: fill,
+            transform: [
+              {
+                translateX: slide.interpolate({
+                  inputRange: options.map((_, idx) => idx),
+                  outputRange: options.map((_, idx) => idx * (segW + 4)),
+                }),
+              },
+            ],
+          }}
+        />
+      ) : null}
       {options.map(([v, lbl, tid]) => {
         const active = value === v;
         return (
@@ -626,23 +699,33 @@ export function PillTabs<V extends string>({
             testID={tid}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
-            onPress={() => onChange(v)}
+            onPress={() => {
+              if (v !== value && Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+              onChange(v);
+            }}
+            hitSlop={4}
             style={({ pressed }) => ({
               // Espresso pills split the track evenly; red ones size to their words so none is cut off.
               flexGrow: 1,
               flexShrink: 1,
               flexBasis: tone === 'accent' ? 'auto' : 0,
               minWidth: 0,
-              minHeight: Math.round(46 * s),
+              minHeight: Math.round(40 * s),
               paddingHorizontal: tone === 'accent' ? space.md : space.sm,
-              borderRadius: tone === 'accent' ? radius.sm : radius.pill,
+              borderRadius: 10,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: active ? fill : pressed ? c.surfaceAlt : 'transparent',
+              backgroundColor: active ? (useSliding ? 'transparent' : fill) : pressed ? c.surfaceCard : 'transparent',
             })}>
             <Text
               numberOfLines={1}
-              style={scaleText([VARIANTS.label, { color: active ? c.onEspresso : c.muted, textAlign: 'center' }], s)}>
+              adjustsFontSizeToFit
+              minimumFontScale={0.82}
+              maxFontSizeMultiplier={1.15}
+              style={scaleText(
+                [TYPE.small, active ? FONT.semibold : FONT.medium, { color: active ? activeFg : c.muted, textAlign: 'center' }],
+                s,
+              )}>
               {lbl}
             </Text>
           </Pressable>
@@ -668,6 +751,7 @@ export function HairlineSegmented<V extends string | number>({
   disabled?: boolean;
 }) {
   const { c } = useTheme();
+  const s = useUiScale();
   return (
     <View style={{ gap: space.xs, opacity: disabled ? 0.6 : 1 }}>
       {label ? <T v="small" tone="muted">{label}</T> : null}
@@ -679,9 +763,9 @@ export function HairlineSegmented<V extends string | number>({
           flexDirection: 'row',
           borderWidth: 1,
           borderColor: c.hairline,
-          borderRadius: radius.sm,
+          borderRadius: radius.md,
           overflow: 'hidden',
-          backgroundColor: c.surface,
+          backgroundColor: c.surfaceCard,
         }}>
         {options.map(([v, lbl], idx) => {
           const active = value === v;
@@ -700,14 +784,21 @@ export function HairlineSegmented<V extends string | number>({
                 justifyContent: 'center',
                 borderLeftWidth: idx > 0 ? 1 : 0,
                 borderLeftColor: c.hairline,
-                backgroundColor: active ? c.accentSoft : pressed && !disabled ? c.surfaceAlt : c.surface,
+                backgroundColor: active ? c.accentSoft : pressed && !disabled ? c.surfaceAlt : c.surfaceCard,
               })}>
               <Text
                 numberOfLines={2}
-                style={[
-                  active ? VARIANTS.label : VARIANTS.body,
-                  { color: active ? c.accent : c.text, textAlign: 'center', fontVariant: ['tabular-nums'] },
-                ]}>
+                adjustsFontSizeToFit
+                minimumFontScale={0.85}
+                maxFontSizeMultiplier={1.15}
+                style={scaleText(
+                  [
+                    TYPE.small,
+                    active ? FONT.semibold : FONT.medium,
+                    { color: active ? c.accent : c.text, textAlign: 'center', fontVariant: ['tabular-nums'] },
+                  ],
+                  s,
+                )}>
                 {lbl}
               </Text>
             </Pressable>
@@ -831,14 +922,18 @@ export function Field({
   error,
   hint,
   style,
+  onFocus,
+  onBlur,
   ...p
 }: TextInputProps & { label: string; error?: string; hint?: string }) {
   const { c } = useTheme();
   const s = useUiScale();
   const labelId = useId();
+  const [focused, setFocused] = useState(false);
+  const webReset = Platform.OS === 'web' ? ({ outlineStyle: 'none', outlineWidth: 0 } as unknown as TextStyle) : null;
   return (
     <View style={{ gap: space.xs }}>
-      <T v="label" nativeID={labelId}>
+      <T v="small" nativeID={labelId} style={FONT.semibold}>
         {label}
       </T>
       <TextInput
@@ -846,15 +941,26 @@ export function Field({
         aria-labelledby={labelId}
         placeholderTextColor={c.muted}
         {...p}
+        onFocus={(e) => {
+          setFocused(true);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          onBlur?.(e);
+        }}
         style={[
           styles.input,
           {
             minHeight: Math.round(48 * s),
-            fontSize: Math.round(size.md * s),
-            borderColor: error ? c.danger : c.hairline,
+            fontSize: Math.round(TYPE.body.fontSize * s),
+            lineHeight: Math.round(20 * s),
+            borderColor: error ? c.danger : focused ? c.focus : c.inputLine,
+            borderWidth: error || focused ? 1.5 : 1,
             color: c.text,
-            backgroundColor: c.surface,
+            backgroundColor: c.surfaceCard,
           },
+          webReset,
           style,
         ]}
       />
@@ -891,16 +997,28 @@ export function Stepper({
   testID?: string;
 }) {
   const { c } = useTheme();
+  const s = useUiScale();
+  const btnSize = Math.round(42 * s);
   const btn = (kind: 'plus' | 'minus', next: number, a11y: string) => (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={a11y}
       disabled={next < min || next > max}
-      onPress={() => onChange(next)}
+      onPress={() => {
+        if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+        onChange(next);
+      }}
+      hitSlop={5}
       testID={testID ? `${testID}-${kind}` : undefined}
       style={({ pressed }) => [
         styles.stepBtn,
-        { borderColor: c.hairline, backgroundColor: c.surface, opacity: next < min || next > max ? 0.4 : pressed ? 0.8 : 1 },
+        {
+          width: btnSize,
+          height: btnSize,
+          borderColor: c.hairline,
+          backgroundColor: pressed ? c.surfaceCard : c.surfaceAlt,
+          opacity: next < min || next > max ? 0.4 : 1,
+        },
       ]}>
       <Icon name={kind} size={18} color={c.text} />
     </Pressable>
@@ -908,9 +1026,9 @@ export function Stepper({
   return (
     <View style={{ gap: space.xs }}>
       {hideLabel ? null : <T v="label">{label}</T>}
-      <Row gap={space.md} style={{ flexWrap: 'nowrap' }}>
+      <Row gap={space.sm} style={{ flexWrap: 'nowrap' }}>
         {btn('minus', value - step, `Giảm ${label.toLowerCase()}`)}
-        <T v="h2" tabular style={{ minWidth: 64, textAlign: 'center' }} accessibilityLiveRegion="polite">
+        <T v="title" tabular maxFontSizeMultiplier={1.2} style={{ ...FONT.bold, minWidth: 36, textAlign: 'center' }} accessibilityLiveRegion="polite">
           {format ? format(value) : value}
         </T>
         {btn('plus', value + step, `Tăng ${label.toLowerCase()}`)}
@@ -994,11 +1112,22 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
 export function Notice({ children, tone = 'info', testID }: { children: ReactNode; tone?: 'info' | 'ok' | 'warn'; testID?: string }) {
   const { c } = useTheme();
   const bg = tone === 'ok' ? c.okSoft : tone === 'warn' ? c.warnSoft : c.surfaceAlt;
-  const border = tone === 'ok' ? c.herbSoft : tone === 'warn' ? c.warnSoft : c.hairline;
+  const accentBar = tone === 'ok' ? c.herb : tone === 'warn' ? c.warn : c.info;
   return (
     <View
       testID={testID}
-      style={[styles.card, { backgroundColor: bg, borderColor: border, borderRadius: radius.md, padding: space.md, gap: space.xs }]}>
+      style={[
+        styles.card,
+        {
+          backgroundColor: bg,
+          borderColor: c.hairline,
+          borderLeftWidth: 3,
+          borderLeftColor: accentBar,
+          borderRadius: 14,
+          padding: space.md,
+          gap: space.xs,
+        },
+      ]}>
       {children}
     </View>
   );
@@ -1056,22 +1185,24 @@ export function Sheet({
 }) {
   const { c } = useTheme();
   const { isTabletUp } = useLayout();
+  const insets = useSafeAreaInsets();
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={visible} transparent statusBarTranslucent animationType="fade" onRequestClose={onClose}>
       <View style={[styles.overlay, { backgroundColor: c.overlay, justifyContent: isTabletUp ? 'center' : 'flex-end', padding: isTabletUp ? space.xl : 0 }]}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Đóng" />
         <View
           testID={testID}
           accessibilityViewIsModal
-            style={[
-              styles.sheet,
-              {
-                backgroundColor: c.surface,
-                borderColor: c.hairline,
-                maxWidth: isTabletUp ? 560 : undefined,
-                borderRadius: isTabletUp ? radius.lg : undefined,
-              },
-            ]}>
+          style={[
+            styles.sheet,
+            {
+              backgroundColor: c.surface,
+              borderColor: c.hairline,
+              maxWidth: isTabletUp ? 560 : undefined,
+              borderRadius: isTabletUp ? 20 : undefined,
+              paddingBottom: isTabletUp ? space.lg : 0,
+            },
+          ]}>
           {!isTabletUp ? <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: radius.sm, backgroundColor: c.hairline, marginTop: -4 }} /> : null}
           <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
             <T v="h2" accessibilityRole="header" style={{ flexShrink: 1 }}>
@@ -1085,7 +1216,9 @@ export function Sheet({
               <Icon name="close" size={20} color={c.muted} />
             </Pressable>
           </Row>
-          <ScrollView contentContainerStyle={{ gap: space.md, paddingBottom: space.lg }} keyboardShouldPersistTaps="handled">
+          <ScrollView
+            contentContainerStyle={{ gap: space.md, paddingBottom: isTabletUp ? space.xs : Math.max(insets.bottom, space.md) + space.md }}
+            keyboardShouldPersistTaps="handled">
             {children}
           </ScrollView>
         </View>
@@ -1114,15 +1247,15 @@ export function ProgressDots({ step, total, label }: { step: number; total: numb
 }
 
 const styles = StyleSheet.create({
-  scroll: { flexGrow: 1, paddingTop: space.xl, paddingBottom: space.xxl },
-  inner: { width: '100%', alignSelf: 'center', gap: space.xl },
+  scroll: { flexGrow: 1, paddingTop: space.lg, paddingBottom: space.xxl },
+  inner: { width: '100%', alignSelf: 'center', gap: space.lg },
   footer: { borderTopWidth: 1, paddingVertical: space.md },
   footerInner: { width: '100%', alignSelf: 'center', gap: space.sm },
-  card: { borderRadius: radius.lg, borderWidth: 1, padding: space.lg, gap: space.sm },
+  card: { borderRadius: 18, borderWidth: 1, padding: space.lg, gap: space.sm },
   btn: {
     minHeight: TOUCH,
     maxWidth: '100%',
-    borderRadius: radius.sm,
+    borderRadius: 14,
     borderWidth: 1,
     paddingHorizontal: space.lg,
     paddingVertical: space.sm,
@@ -1131,18 +1264,30 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: space.sm,
   },
-  btnBig: { minHeight: 68, borderRadius: radius.md, justifyContent: 'flex-start', paddingHorizontal: space.lg, gap: space.md },
+  btnBig: { minHeight: 68, borderRadius: radius.lg, justifyContent: 'flex-start', paddingHorizontal: space.lg, gap: space.md },
   chip: {
-    minHeight: 40,
+    minHeight: 38,
     maxWidth: '100%',
-    borderRadius: radius.sm,
+    borderRadius: radius.pill,
     borderWidth: 1,
-    paddingHorizontal: space.md,
+    paddingHorizontal: 14,
     paddingVertical: 6,
     flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexWrap: 'nowrap',
     alignItems: 'center',
-    gap: space.xs,
+    gap: 6,
+  },
+  radio: {
+    minHeight: 44,
+    maxWidth: '100%',
+    borderRadius: radius.md,
+    borderWidth: 1,
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
+    flexDirection: 'row',
+    flexWrap: 'nowrap',
+    alignItems: 'center',
+    gap: space.sm,
   },
   radioDot: { width: 18, height: 18, borderRadius: radius.pill, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   radioInner: { width: 10, height: 10, borderRadius: radius.pill },
@@ -1150,18 +1295,19 @@ const styles = StyleSheet.create({
   input: {
     minHeight: 48,
     borderWidth: 1,
-    borderRadius: radius.sm,
+    borderRadius: radius.md,
     paddingHorizontal: space.md,
     ...FONT.regular,
-    fontSize: size.md,
+    fontSize: TYPE.body.fontSize,
+    lineHeight: 20,
   },
-  stepBtn: { width: TOUCH, height: TOUCH, borderRadius: radius.sm, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  stepBtn: { width: 42, height: 42, borderRadius: radius.md, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   overlay: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
   sheet: {
     width: '100%',
     maxHeight: '88%',
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
     borderWidth: 1,
     padding: space.lg,
     gap: space.md,

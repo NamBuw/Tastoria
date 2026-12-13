@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { type Href, useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { api, ApiError, call, isCode, type Schemas } from '@/api/client';
 import { errorText } from '@/api/errors';
@@ -10,17 +11,36 @@ import { useSession } from '@/auth/session';
 import { recipePhotoFor } from '@/components/Brand';
 import { DetailModal, DetailRow } from '@/components/DetailModal';
 import { RecipeQuickView } from '@/components/RecipeQuickView';
-import { fmtBowls, FreshBadge, Icon, KcalBar, SLOT_LABEL } from '@/components/domain';
-import { Button, Card, Chip, Columns, Empty, ErrorBox, Loading, Notice, Row, Screen, Section, Segmented, Sheet, Skeleton, Stepper, T, UnderlineTabs } from '@/components/ui';
+import { fmtBowls, FreshBadge, Icon, type IconName, KcalBar, SLOT_LABEL } from '@/components/domain';
+import {
+  Button,
+  Card,
+  Chip,
+  Columns,
+  Empty,
+  ErrorBox,
+  Loading,
+  Notice,
+  PillTabs,
+  Rise,
+  Row,
+  Screen,
+  Section,
+  Sheet,
+  Skeleton,
+  Stepper,
+  T,
+} from '@/components/ui';
 import { useIdempotencyKey } from '@/lib/idempotency';
 import { addQuickMealLog, defaultMealSlot } from '@/lib/mealLog';
 import { currentMeal, MEAL_LABEL, qk, useLatestPlan, useLots, useReference, useSettings } from '@/lib/queries';
-import { FONT, gridColumns, radius, space, useLayout, useScaled, useTheme } from '@/theme';
+import { FONT, gridColumns, radius, SHADOW, space, TYPE, useLayout, useScaled, useTheme } from '@/theme';
 
 type Plan = Schemas['MealPlan'];
 type Item = Schemas['MealPlanItem'];
 type RecipeSummary = Schemas['RecipeSummary'];
 type Meal = 'lunch' | 'dinner';
+type Slot = 'man' | 'rau' | 'canh';
 
 const SWAP_REASONS = [
   { v: 'khong_hop_gu', l: 'Không hợp khẩu vị' },
@@ -35,9 +55,20 @@ function shouldResetIdemOnError(e: unknown): boolean {
   return e instanceof ApiError && e.status >= 400 && e.status < 500 && !isCode(e, 'idempotency_in_progress');
 }
 
-/** Nấu ăn (UC15–UC18): Nấu nhanh 1–2 món từ tủ lạnh hoặc ghép mâm cơm 3 món cân đối. */
+function useSlotVisual() {
+  const { c } = useTheme();
+  return (slot: Slot): { bg: string; fg: string; icon: IconName } => {
+    if (slot === 'man') return { bg: c.accentSoft, fg: c.accent, icon: 'flame' };
+    if (slot === 'rau') return { bg: c.herbSoft, fg: c.herb, icon: 'leaf' };
+    return { bg: c.warnSoft, fg: c.warn, icon: 'pot' };
+  };
+}
+
+/** Nấu ăn (UC15–UC18): Nấu nhanh hoặc ghép mâm cơm 3 món cân đối. */
 export default function TrayScreen() {
   const router = useRouter();
+  const { c, scheme } = useTheme();
+  const k = useScaled();
   const [meal, setMeal] = useState<Meal>(currentMeal());
   const latest = useLatestPlan(meal);
   const [modePick, setModePick] = useState<'quick' | 'tray' | null>(null);
@@ -47,41 +78,101 @@ export default function TrayScreen() {
 
   return (
     <Screen testID="screen-tray" scrollKey={`${cookMode}-${plan && !composing ? plan.id : meal}`}>
-      <T v="huge" accessibilityRole="header">
-        Nấu ăn
-      </T>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: k(12) }}>
+        <T v="huge" accessibilityRole="header" style={{ flex: 1, minWidth: 0 }}>
+          Nấu ăn
+        </T>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Khám phá kho công thức"
+          onPress={() => router.push('/kham-pha' as Href)}
+          hitSlop={4}
+          style={({ pressed }) => ({
+            minHeight: k(40),
+            flexShrink: 0,
+            paddingHorizontal: k(12),
+            borderRadius: radius.pill,
+            backgroundColor: pressed ? c.surfaceAlt : c.surfaceCard,
+            borderWidth: 1,
+            borderColor: c.hairline,
+            boxShadow: scheme === 'light' ? '0px 2px 8px rgba(59, 42, 32, 0.05)' : 'none',
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: k(6),
+          })}>
+          <Icon name="compass" size={16} color={c.accent} />
+          <Text
+            numberOfLines={1}
+            maxFontSizeMultiplier={1.2}
+            style={{ ...FONT.semibold, fontSize: k(TYPE.small.fontSize), lineHeight: k(TYPE.small.lineHeight), color: c.text }}>
+            Khám phá
+          </Text>
+        </Pressable>
+      </View>
 
-      <UnderlineTabs
+      <PillTabs
         label="Kiểu nấu ăn"
         options={[
-          ['quick', 'Nấu nhanh 1–2 món', 'cook-mode-quick'],
           ['tray', 'Mâm cơm 3 món', 'cook-mode-tray'],
+          ['quick', 'Nấu nhanh', 'cook-mode-quick'],
         ]}
         value={cookMode}
         onChange={setModePick}
       />
 
       {cookMode === 'quick' ? (
-        <QuickCookPanel onOpenExplore={() => router.push('/kham-pha' as Href)} onSwitchTray={() => setModePick('tray')} />
+        <Rise key="mode-quick">
+          <QuickCookPanel onOpenExplore={() => router.push('/kham-pha' as Href)} onSwitchTray={() => setModePick('tray')} />
+        </Rise>
       ) : (
-        <>
-          <MealSwitch meal={meal} onChange={setMeal} />
-          {latest.isLoading ? <Loading /> : null}
+        <View style={{ gap: k(space.md) }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: k(10) }}>
+            <MealSwitch meal={meal} onChange={setMeal} />
+            {plan && !composing ? (
+              plan.status === 'accepted' ? (
+                <View style={{ maxWidth: '100%', flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: k(10), paddingVertical: k(4), borderRadius: radius.pill, backgroundColor: c.herbSoft }}>
+                  <Icon name="check" size={12} color={c.herb} />
+                  <Text numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ ...FONT.semibold, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: c.herb }}>Đã chọn</Text>
+                </View>
+              ) : (
+                <View style={{ maxWidth: '100%', flexShrink: 0, paddingHorizontal: k(10), paddingVertical: k(4), borderRadius: radius.pill, backgroundColor: c.accentSoft }}>
+                  <Text numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ ...FONT.semibold, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: c.accent }}>Gợi ý mới</Text>
+                </View>
+              )
+            ) : null}
+          </View>
+          {latest.isLoading ? <TraySkeleton /> : null}
           {latest.error ? <ErrorBox message={errorText(latest.error)} onRetry={() => latest.refetch()} /> : null}
           {plan && !composing ? (
-            <PlanView key={plan.id} plan={plan} onNew={() => setComposing(true)} />
+            <Rise key={`plan-${plan.id}`}>
+              <PlanView key={plan.id} plan={plan} onNew={() => setComposing(true)} />
+            </Rise>
           ) : latest.isSuccess ? (
-            <Composer
-              key={meal}
-              meal={meal}
-              defaultPersons={plan?.persons}
-              onDone={() => setComposing(false)}
-              onCancel={plan ? () => setComposing(false) : undefined}
-            />
+            <Rise key={`compose-${meal}`}>
+              <Composer
+                key={meal}
+                meal={meal}
+                defaultPersons={plan?.persons}
+                onDone={() => setComposing(false)}
+                onCancel={plan ? () => setComposing(false) : undefined}
+              />
+            </Rise>
           ) : null}
-        </>
+        </View>
       )}
     </Screen>
+  );
+}
+
+function TraySkeleton() {
+  const k = useScaled();
+  return (
+    <View style={{ gap: k(10) }} accessibilityRole="progressbar" accessibilityLabel="Đang tải mâm cơm">
+      <Skeleton height={k(98)} r={k(18)} />
+      <Skeleton height={k(98)} r={k(18)} />
+      <Skeleton height={k(98)} r={k(18)} />
+      <Skeleton height={k(72)} r={k(18)} />
+    </View>
   );
 }
 
@@ -95,10 +186,10 @@ function QuickCookPanel({
   const router = useRouter();
   const qc = useQueryClient();
   const { user } = useSession();
-  const { c } = useTheme();
-  // Photo grid: as many ~170-pt dishes as fit (2 upright on a phone, more on its side or on a tablet).
+  const { c, scheme } = useTheme();
+  const slotVisual = useSlotVisual();
   const { columnWidth } = useLayout();
-  const [slot, setSlot] = useState<'all' | 'man' | 'rau' | 'canh'>('all');
+  const [slot, setSlot] = useState<'all' | Slot>('all');
   const [maxMin, setMaxMin] = useState<number | undefined>(30);
   const [onlyEnough, setOnlyEnough] = useState(false);
   const [loggedIds, setLoggedIds] = useState<Record<string, boolean>>({});
@@ -155,34 +246,108 @@ function QuickCookPanel({
   const gap = k(12);
   const cols = gridColumns(columnWidth, k(170), gap);
   const tileW = Math.floor((columnWidth - gap * (cols - 1)) / cols);
-  const filters: { key: string; label: string; on: boolean; press: () => void }[] = [
-    { key: 't15', label: '≤ 15 phút', on: maxMin === 15, press: () => setMaxMin(15) },
-    { key: 't30', label: '≤ 30 phút', on: maxMin === 30, press: () => setMaxMin(30) },
-    { key: 'tany', label: 'Mọi lúc', on: maxMin === undefined, press: () => setMaxMin(undefined) },
-    { key: 'enough', label: 'Đủ đồ', on: onlyEnough, press: () => setOnlyEnough((v) => !v) },
-    ...(['all', 'man', 'rau', 'canh'] as const).map((sl) => ({
-      key: sl,
-      label: sl === 'all' ? 'Tất cả' : SLOT_LABEL[sl],
-      on: slot === sl,
-      press: () => setSlot(sl),
-    })),
+  const tapHaptic = () => {
+    if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+  };
+  const timeFilters: { key: string; label: string; on: boolean; press: () => void }[] = [
+    { key: 't15', label: '≤ 15 phút', on: maxMin === 15, press: () => { tapHaptic(); setMaxMin(15); } },
+    { key: 't30', label: '≤ 30 phút', on: maxMin === 30, press: () => { tapHaptic(); setMaxMin(30); } },
+    { key: 'tany', label: 'Mọi lúc', on: maxMin === undefined, press: () => { tapHaptic(); setMaxMin(undefined); } },
+    { key: 'enough', label: 'Đủ đồ', on: onlyEnough, press: () => { tapHaptic(); setOnlyEnough((v) => !v); } },
   ];
+  const hasCustomFilter = slot !== 'all' || onlyEnough || maxMin !== 30;
 
   return (
-    <View testID="quick-cook-panel" style={{ gap: k(space.lg) }}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: k(8) }}>
-        {filters.map((f, i) => (
+    <View testID="quick-cook-panel" style={{ gap: k(space.md) }}>
+      <View
+        accessibilityRole="tablist"
+        accessibilityLabel="Nhóm món"
+        style={{
+          flexDirection: 'row',
+          padding: 3,
+          gap: 3,
+          borderRadius: 12,
+          backgroundColor: c.surfaceAlt,
+          borderWidth: 1,
+          borderColor: c.hairline,
+        }}>
+        {(['all', 'man', 'rau', 'canh'] as const).map((sl) => {
+          const on = slot === sl;
+          return (
+            <Pressable
+              key={sl}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              onPress={() => {
+                if (slot !== sl) {
+                  tapHaptic();
+                  setSlot(sl);
+                }
+              }}
+              hitSlop={4}
+              style={({ pressed }) => ({
+                flex: 1,
+                minHeight: k(36),
+                borderRadius: 9,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: on ? c.surfaceCard : pressed ? c.surface : 'transparent',
+                boxShadow: on && scheme === 'light' ? '0px 1px 4px rgba(59, 42, 32, 0.08)' : 'none',
+              })}>
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.85}
+                maxFontSizeMultiplier={1.15}
+                style={{
+                  ...(on ? FONT.semibold : FONT.medium),
+                  fontSize: k(TYPE.small.fontSize),
+                  lineHeight: k(TYPE.small.lineHeight),
+                  color: on ? c.text : c.muted,
+                }}>
+                {sl === 'all' ? 'Tất cả' : SLOT_LABEL[sl]}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: k(8), alignItems: 'center' }}>
+        {timeFilters.map((f, i) => (
           <View key={f.key} style={{ flexDirection: 'row', alignItems: 'center', gap: k(8) }}>
-            {i === 4 ? <View style={{ width: 1, height: k(24), backgroundColor: c.hairline }} /> : null}
+            {i === 3 ? <View style={{ width: 1, height: k(20), backgroundColor: c.hairline }} /> : null}
             <Chip label={f.label} selected={f.on} onPress={f.press} />
           </View>
         ))}
       </ScrollView>
 
+      {recipesQ.data ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: -k(2) }}>
+          <Text style={{ ...FONT.medium, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: c.muted, fontVariant: ['tabular-nums'] }}>
+            {sortedRecipes.length} món phù hợp
+          </Text>
+          {hasCustomFilter ? (
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={8}
+              onPress={() => {
+                tapHaptic();
+                setOnlyEnough(false);
+                setMaxMin(30);
+                setSlot('all');
+              }}>
+              <Text style={{ ...FONT.semibold, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: c.accent }}>
+                Đặt lại
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
+
       {recipesQ.isLoading ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
           {Array.from({ length: cols * 2 }, (_, i) => (
-            <Skeleton key={i} width={tileW} height={Math.round(tileW * 1.25)} r={k(20)} />
+            <Skeleton key={i} width={tileW} height={Math.round(tileW * 1.2)} r={k(18)} />
           ))}
         </View>
       ) : null}
@@ -214,6 +379,7 @@ function QuickCookPanel({
           const ratio = r.pantry_match_ratio;
           const full = ratio != null && ratio >= 1;
           const photo = recipePhotoFor(r.name_vi, r.slot);
+          const sv = slotVisual(r.slot);
           return (
             <Pressable
               key={r.id}
@@ -223,31 +389,77 @@ function QuickCookPanel({
               onPress={() => setOpen(r)}
               style={({ pressed }) => [
                 styles.tile,
-                { width: tileW, borderRadius: k(20), backgroundColor: c.surfaceCard, borderColor: c.hairline, transform: [{ scale: pressed ? 0.97 : 1 }] },
+                {
+                  width: tileW,
+                  borderRadius: k(18),
+                  backgroundColor: pressed ? c.surfaceAlt : c.surfaceCard,
+                  borderColor: pressed ? c.border : c.hairline,
+                  boxShadow: scheme === 'light' ? SHADOW.card : 'none',
+                },
               ]}>
-              <View style={{ width: '100%', height: Math.round(tileW * 0.78), backgroundColor: c.accentSoft }}>
+              <View style={{ width: '100%', height: Math.round(tileW * 0.72), backgroundColor: sv.bg }}>
                 {photo ? (
-                  <Image source={photo} contentFit="cover" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+                  <Image source={photo} contentFit="cover" transition={200} style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
                 ) : (
-                  <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
-                    <Icon name="pot" size={34} color={c.accent} />
+                  <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', gap: k(6) }]}>
+                    <View
+                      style={{
+                        width: k(48),
+                        height: k(48),
+                        borderRadius: k(24),
+                        backgroundColor: c.surfaceCard,
+                        opacity: 0.78,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}>
+                      <Icon name={sv.icon} size={26} color={sv.fg} />
+                    </View>
+                    <Text style={{ ...FONT.semibold, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: sv.fg }}>
+                      Món {SLOT_LABEL[r.slot].toLowerCase()}
+                    </Text>
                   </View>
                 )}
                 {ratio != null ? (
-                  <View style={[styles.badge, { top: k(8), left: k(8), backgroundColor: full ? c.herb : 'rgba(28,20,15,0.66)' }]}>
-                    <Text style={{ ...FONT.bold, fontSize: k(11), color: full ? c.onLime : '#FFFFFF' }}>{full ? 'Đủ đồ' : `${Math.round(ratio * 100)}% đồ`}</Text>
+                  <View
+                    style={[
+                      styles.badge,
+                      {
+                        top: k(8),
+                        left: k(8),
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 3,
+                        paddingHorizontal: k(8),
+                        paddingVertical: k(3),
+                        backgroundColor: full ? c.herb : 'rgba(27, 18, 13, 0.76)',
+                      },
+                    ]}>
+                    {full ? <Icon name="check" size={11} color={c.onLime} /> : null}
+                    <Text style={{ ...FONT.bold, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: full ? c.onLime : '#FFFFFF', fontVariant: ['tabular-nums'] }}>
+                      {full ? 'Đủ đồ' : `${Math.round(ratio * 100)}% đồ`}
+                    </Text>
                   </View>
                 ) : null}
               </View>
-              <View style={{ padding: k(12), gap: k(4) }}>
-                <Text numberOfLines={2} style={{ ...FONT.semibold, fontSize: k(15), lineHeight: k(20), color: c.text, minHeight: k(40) }}>
+              <View style={{ padding: k(11), gap: k(8) }}>
+                <Text numberOfLines={2} style={{ ...FONT.semibold, fontSize: k(TYPE.body.fontSize), lineHeight: k(20), color: c.text, minHeight: k(40) }}>
                   {r.name_vi}
                 </Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(6) }}>
-                  <Icon name="clock" size={14} color={c.muted} />
-                  <Text style={{ ...FONT.medium, fontSize: k(12), color: c.muted }}>{r.total_minutes}′</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(5) }}>
+                  <Icon name="clock" size={13} color={c.muted} />
+                  <Text
+                    numberOfLines={1}
+                    maxFontSizeMultiplier={1.15}
+                    style={{ flexShrink: 1, ...FONT.medium, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: c.muted, fontVariant: ['tabular-nums'] }}>
+                    {r.total_minutes} phút
+                  </Text>
                   {r.kcal_per_serving != null ? (
-                    <Text style={{ ...FONT.semibold, fontSize: k(12), color: c.accent, marginLeft: 'auto' }}>{Math.round(r.kcal_per_serving)} kcal</Text>
+                    <Text
+                      numberOfLines={1}
+                      maxFontSizeMultiplier={1.15}
+                      style={{ flexShrink: 0, ...FONT.semibold, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: c.accent, marginLeft: 'auto', fontVariant: ['tabular-nums'] }}>
+                      {Math.round(r.kcal_per_serving)} kcal
+                    </Text>
                   ) : null}
                 </View>
               </View>
@@ -256,16 +468,32 @@ function QuickCookPanel({
         })}
       </View>
 
-      <Row gap={space.sm} style={{ justifyContent: 'space-between' }}>
-        <Button label="Mọi công thức →" kind="ghost" onPress={onOpenExplore} />
-        <Button label="Ghép mâm 3 món →" kind="ghost" onPress={onSwitchTray} />
-      </Row>
+      <View style={{ flexDirection: 'row', gap: k(10) }}>
+        <Button
+          label="Kho công thức"
+          kind="secondary"
+          compact
+          onPress={onOpenExplore}
+          iconRight={<Icon name="arrow-right" size={15} color={c.text} />}
+          labelStyle={{ fontSize: k(TYPE.small.fontSize) }}
+          style={{ flex: 1 }}
+        />
+        <Button
+          label="Ghép mâm"
+          kind="secondary"
+          compact
+          onPress={onSwitchTray}
+          iconRight={<Icon name="arrow-right" size={15} color={c.text} />}
+          labelStyle={{ fontSize: k(TYPE.small.fontSize) }}
+          style={{ flex: 1 }}
+        />
+      </View>
 
       <DetailModal
         visible={open !== null}
         onClose={() => setOpen(null)}
         photo={open ? recipePhotoFor(open.name_vi, open.slot) : null}
-        kicker={open ? `Món ${SLOT_LABEL[open.slot].toLowerCase()} · ${open.total_minutes} phút` : undefined}
+        kicker={open ? `Món ${SLOT_LABEL[open.slot].toLowerCase()}, ${open.total_minutes} phút` : undefined}
         title={open?.name_vi ?? ''}
         testID="recipe-detail"
         maxWidth={560}
@@ -273,7 +501,8 @@ function QuickCookPanel({
           open ? (
             <>
               <Button
-                label="Xem cách làm →"
+                label="Xem cách làm"
+                iconRight={<Icon name="arrow-right" size={18} color={c.onAccent} />}
                 testID="recipe-open-steps"
                 onPress={() => {
                   const id = open.id;
@@ -282,7 +511,7 @@ function QuickCookPanel({
                 }}
               />
               <Button
-                label={loggedIds[open.id] ? 'Đã ghi Nhật ký' : 'Đã ăn · Ghi Nhật ký'}
+                label={loggedIds[open.id] ? 'Đã ghi Nhật ký' : 'Đã ăn, ghi Nhật ký'}
                 kind="ghost"
                 disabled={Boolean(loggedIds[open.id])}
                 onPress={() => void quickLogRecipe(open)}
@@ -300,23 +529,71 @@ const styles = StyleSheet.create({
   summary: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1 },
   pillBtn: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   dish: { flexDirection: 'row', alignItems: 'center', borderWidth: 1 },
-  slotPill: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+  slotPill: { alignSelf: 'flex-start', maxWidth: '100%', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
   tile: { overflow: 'hidden', borderWidth: 1 },
-  badge: { position: 'absolute', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
+  badge: { position: 'absolute', borderRadius: 999 },
 });
 
 function MealSwitch({ meal, onChange }: { meal: Meal; onChange: (m: Meal) => void }) {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
+  const k = useScaled();
+  const [trackW, setTrackW] = useState(0);
+  const activeIdx = meal === 'lunch' ? 0 : 1;
+  const [slide] = useState(() => new Animated.Value(activeIdx));
+
+  useEffect(() => {
+    const anim = Animated.timing(slide, {
+      toValue: activeIdx,
+      duration: 180,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: Platform.OS !== 'web',
+    });
+    anim.start();
+    return () => anim.stop();
+  }, [activeIdx, slide]);
+
+  const thumbW = trackW > 0 ? (trackW - 9) / 2 : 0;
+
   return (
     <View
       testID="MealSwitch"
       accessibilityRole="radiogroup"
+      onLayout={(e) => setTrackW(e.nativeEvent.layout.width)}
       style={{
         flexDirection: 'row',
-        borderBottomWidth: 1,
-        borderBottomColor: c.hairline,
-        gap: space.xl,
+        padding: 3,
+        gap: 3,
+        minWidth: k(164),
+        maxWidth: '100%',
+        flexShrink: 1,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: c.hairline,
+        backgroundColor: c.surfaceAlt,
       }}>
+      {thumbW > 0 ? (
+        <Animated.View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            top: 3,
+            bottom: 3,
+            left: 3,
+            width: thumbW,
+            borderRadius: 9,
+            backgroundColor: c.surfaceCard,
+            boxShadow: scheme === 'light' ? '0px 1px 4px rgba(59, 42, 32, 0.08)' : 'none',
+            transform: [
+              {
+                translateX: slide.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [0, thumbW + 3],
+                }),
+              },
+            ],
+          }}
+        />
+      ) : null}
       {(['lunch', 'dinner'] as const).map((m) => {
         const on = meal === m;
         return (
@@ -324,19 +601,35 @@ function MealSwitch({ meal, onChange }: { meal: Meal; onChange: (m: Meal) => voi
             key={m}
             accessibilityRole="radio"
             accessibilityState={{ selected: on, checked: on }}
-            onPress={() => onChange(m)}
-            style={{
-              minHeight: 44,
-              paddingVertical: space.sm,
-              paddingHorizontal: 2,
+            onPress={() => {
+              if (meal !== m) {
+                if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+                onChange(m);
+              }
+            }}
+            hitSlop={5}
+            style={({ pressed }) => ({
+              flex: 1,
+              minHeight: k(34),
+              paddingHorizontal: k(12),
+              borderRadius: 9,
+              alignItems: 'center',
               justifyContent: 'center',
-              borderBottomWidth: 2,
-              borderBottomColor: on ? c.accent : 'transparent',
-              marginBottom: -1,
-            }}>
-            <T v={on ? 'label' : 'body'} style={{ color: on ? c.text : c.muted }}>
+              backgroundColor: on ? (thumbW > 0 ? 'transparent' : c.surfaceCard) : pressed ? c.surface : 'transparent',
+            })}>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+              maxFontSizeMultiplier={1.15}
+              style={{
+                ...(on ? FONT.semibold : FONT.medium),
+                fontSize: k(TYPE.small.fontSize),
+                lineHeight: k(TYPE.small.lineHeight),
+                color: on ? c.text : c.muted,
+              }}>
               {MEAL_LABEL[m]}
-            </T>
+            </Text>
           </Pressable>
         );
       })}
@@ -375,7 +668,8 @@ function Composer({
   onDone: () => void;
   onCancel?: () => void;
 }) {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
+  const k = useScaled();
   const settings = useSettings();
   const ref = useReference();
   const lots = useLots();
@@ -384,61 +678,195 @@ function Composer({
   const [minutes, setMinutes] = useState(60);
   const [coeater, setCoeater] = useState<string[]>([]);
   const [pins, setPins] = useState<string[]>([]);
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const n = persons ?? settings.data?.default_persons ?? 2;
 
   const pinnable = (lots.data?.items ?? []).filter((l) => l.available);
   const err = create.error;
   const shortfalls = err instanceof ApiError ? ((err.problem?.shortfalls as Schemas['TrayShortfall'][] | undefined) ?? []) : [];
   const unmetPins = err instanceof ApiError ? ((err.problem?.unmet_pinned_lot_ids as string[] | undefined) ?? []) : [];
+  const activeCount = coeater.length + pins.length;
+  const summaryParts = [
+    coeater.length > 0 ? `${coeater.length} dị ứng` : null,
+    pins.length > 0 ? `${pins.length} ưu tiên` : null,
+  ].filter(Boolean);
 
   return (
-    <View style={{ gap: space.lg }}>
-      <View style={{ gap: 2 }}>
-        <T v="h1" accessibilityRole="header">
-          Gợi ý mâm cơm {MEAL_LABEL[meal].toLowerCase()}
-        </T>
-        <T tone="muted">
-          Tự chọn từ đồ đang có trong tủ, ưu tiên đồ sắp hỏng và cân đối 1 món mặn, 1 món rau, 1 món canh.
-        </T>
-      </View>
+    <View style={{ gap: k(space.md) }}>
+      <Text style={{ ...FONT.regular, fontSize: k(TYPE.small.fontSize), lineHeight: k(19), color: c.muted }}>
+        Gợi ý mâm cơm {MEAL_LABEL[meal].toLowerCase()} từ đồ sẵn có trong tủ, ưu tiên đồ sắp hỏng và cân đối 1 món mặn, 1 món rau, 1 món canh.
+      </Text>
 
-      <Card style={{ gap: space.lg }}>
-        <Stepper label="Số người ăn" value={n} onChange={setPersons} min={1} max={6} testID="persons" />
-        <Segmented label="Thời gian nấu tối đa" options={[30, 45, 60, 90, 120].map((m) => [m, `${m} phút`] as const)} value={minutes} onChange={setMinutes} />
+      <Card style={{ gap: k(14), padding: k(14) }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: k(12) }}>
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <Text style={{ ...FONT.semibold, fontSize: k(TYPE.body.fontSize), lineHeight: k(21), color: c.text }}>Số người ăn</Text>
+            <Text style={{ ...FONT.regular, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: c.muted }}>
+              Khẩu phần mặc định của bữa
+            </Text>
+          </View>
+          <Stepper label="Số người ăn" hideLabel value={n} onChange={setPersons} min={1} max={6} testID="persons" />
+        </View>
+
+        <View style={{ height: 1, backgroundColor: c.hairline }} />
+
+        <View style={{ gap: k(8) }}>
+          <Text style={{ ...FONT.semibold, fontSize: k(TYPE.small.fontSize), lineHeight: k(TYPE.small.lineHeight), color: c.muted }}>
+            Thời gian nấu tối đa
+          </Text>
+          <View
+            accessibilityRole="radiogroup"
+            accessibilityLabel="Thời gian nấu tối đa"
+            style={{
+              flexDirection: 'row',
+              padding: 3,
+              gap: 3,
+              borderRadius: 12,
+              backgroundColor: c.surfaceAlt,
+              borderWidth: 1,
+              borderColor: c.hairline,
+            }}>
+            {(
+              [
+                [30, '30p'],
+                [45, '45p'],
+                [60, '60p'],
+                [90, '90p'],
+                [120, '2 giờ'],
+              ] as const
+            ).map(([m, shortLabel]) => {
+              const on = minutes === m;
+              return (
+                <Pressable
+                  key={m}
+                  accessibilityRole="radio"
+                  accessibilityLabel={`${m} phút`}
+                  accessibilityState={{ selected: on, checked: on }}
+                  onPress={() => {
+                    if (minutes !== m) {
+                      if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+                      setMinutes(m);
+                    }
+                  }}
+                  hitSlop={4}
+                  style={({ pressed }) => ({
+                    flex: 1,
+                    minHeight: k(38),
+                    borderRadius: 9,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: on ? c.surfaceCard : pressed ? c.surface : 'transparent',
+                    boxShadow: on && scheme === 'light' ? '0px 1px 4px rgba(59, 42, 32, 0.08)' : 'none',
+                  })}>
+                  <Text
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.8}
+                    maxFontSizeMultiplier={1.15}
+                    style={{
+                      ...(on ? FONT.semibold : FONT.medium),
+                      fontSize: k(TYPE.small.fontSize),
+                      lineHeight: k(TYPE.small.lineHeight),
+                      color: on ? c.accent : c.muted,
+                      fontVariant: ['tabular-nums'],
+                    }}>
+                    {shortLabel}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
       </Card>
 
-      <View style={{ borderTopWidth: 1, borderTopColor: c.hairline, paddingTop: space.lg, gap: space.lg }}>
-        <Section title="Người ăn cùng dị ứng (bữa này)">
-          <T v="small" tone="muted">
-            Món gây dị ứng của bạn đã được lọc tự động. Chọn thêm nếu bữa này có người ăn cùng bị dị ứng khác:
-          </T>
-          <Row>
-            {(ref.data?.allergen_groups ?? []).map((g) => (
-              <Chip
-                key={g.code}
-                label={g.name_vi.replace(/ \(.*\)$/, '')}
-                selected={coeater.includes(g.code)}
-                onPress={() => setCoeater((s) => (s.includes(g.code) ? s.filter((x) => x !== g.code) : [...s, g.code]))}
-              />
-            ))}
-          </Row>
-        </Section>
+      <View
+        style={{
+          borderRadius: k(18),
+          backgroundColor: c.surfaceCard,
+          borderWidth: 1,
+          borderColor: c.hairline,
+          overflow: 'hidden',
+          boxShadow: scheme === 'light' ? SHADOW.card : 'none',
+        }}>
+        <Pressable
+          testID="composer-toggle-options"
+          accessibilityRole="button"
+          accessibilityState={{ expanded: optionsOpen }}
+          onPress={() => {
+            if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+            setOptionsOpen((v) => !v);
+          }}
+          style={({ pressed }) => ({
+            padding: k(14),
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: k(12),
+            backgroundColor: pressed ? c.surfaceAlt : 'transparent',
+          })}>
+          <View
+            style={{
+              width: k(36),
+              height: k(36),
+              borderRadius: k(18),
+              backgroundColor: activeCount > 0 ? c.accentSoft : c.surfaceAlt,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+            <Icon name="sliders" size={17} color={activeCount > 0 ? c.accent : c.muted} />
+          </View>
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <Text style={{ ...FONT.semibold, fontSize: k(TYPE.body.fontSize), lineHeight: k(21), color: c.text }}>
+              Dị ứng &amp; ưu tiên nguyên liệu
+            </Text>
+            <Text numberOfLines={1} style={{ ...FONT.regular, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: activeCount > 0 ? c.accent : c.muted }}>
+              {activeCount > 0 ? `Đã chọn ${summaryParts.join(', ')}` : 'Tuỳ chọn thêm cho bữa này'}
+            </Text>
+          </View>
+          {activeCount > 0 ? (
+            <View style={{ minWidth: k(22), height: k(22), borderRadius: k(11), paddingHorizontal: k(6), backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ ...FONT.bold, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: c.accent, fontVariant: ['tabular-nums'] }}>
+                {activeCount}
+              </Text>
+            </View>
+          ) : null}
+          <Icon name={optionsOpen ? 'chevron-up' : 'chevron-down'} size={18} color={c.muted} />
+        </Pressable>
 
-        {pinnable.length ? (
-          <Section title="Muốn ưu tiên nấu món gì? (tối đa 2)">
-            <Row>
-              {pinnable.slice(0, 12).map((l) => (
-                <Chip
-                  key={l.id}
-                  label={l.ingredient_name_vi}
-                  left={<FreshBadge value={l.freshness_label} small />}
-                  selected={pins.includes(l.id)}
-                  disabled={!pins.includes(l.id) && pins.length >= 2}
-                  onPress={() => setPins((s) => (s.includes(l.id) ? s.filter((x) => x !== l.id) : [...s, l.id]))}
-                />
-              ))}
-            </Row>
-          </Section>
+        {optionsOpen ? (
+          <View style={{ borderTopWidth: 1, borderTopColor: c.hairline, padding: k(14), gap: k(16) }}>
+            <Section title="Người ăn cùng dị ứng (bữa này)">
+              <T v="small" tone="muted">
+                Món gây dị ứng của bạn đã được lọc tự động. Chọn thêm nếu bữa này có người ăn cùng bị dị ứng khác:
+              </T>
+              <Row>
+                {(ref.data?.allergen_groups ?? []).map((g) => (
+                  <Chip
+                    key={g.code}
+                    label={g.name_vi.replace(/ \(.*\)$/, '')}
+                    selected={coeater.includes(g.code)}
+                    onPress={() => setCoeater((s) => (s.includes(g.code) ? s.filter((x) => x !== g.code) : [...s, g.code]))}
+                  />
+                ))}
+              </Row>
+            </Section>
+
+            {pinnable.length ? (
+              <Section title="Muốn ưu tiên nấu món gì? (tối đa 2)">
+                <Row>
+                  {pinnable.slice(0, 12).map((l) => (
+                    <Chip
+                      key={l.id}
+                      label={l.ingredient_name_vi}
+                      left={<FreshBadge value={l.freshness_label} small />}
+                      selected={pins.includes(l.id)}
+                      disabled={!pins.includes(l.id) && pins.length >= 2}
+                      onPress={() => setPins((s) => (s.includes(l.id) ? s.filter((x) => x !== l.id) : [...s, l.id]))}
+                    />
+                  ))}
+                </Row>
+              </Section>
+            ) : null}
+          </View>
         ) : null}
       </View>
 
@@ -463,8 +891,13 @@ function Composer({
           create.mutate({ meal, persons: n, max_minutes: minutes, coeater_allergen_codes: coeater, pinned_lot_ids: pins })
         }
         loading={create.isPending}
+        style={{
+          minHeight: k(52),
+          borderRadius: 14,
+          boxShadow: scheme === 'light' ? '0px 6px 18px rgba(181, 56, 39, 0.24)' : 'none',
+        }}
       />
-      {create.isPending ? <T tone="muted">Đang chọn mâm cơm…</T> : null}
+      {create.isPending ? <T v="small" tone="muted">Đang chọn mâm cơm…</T> : null}
       {onCancel ? <Button label="Giữ mâm đang có" kind="ghost" onPress={onCancel} /> : null}
     </View>
   );
@@ -474,7 +907,7 @@ function NoTray({ shortfalls }: { shortfalls: Schemas['TrayShortfall'][] }) {
   return (
     <Notice tone="warn">
       <T v="title">Chưa đủ nguyên liệu để ghép mâm 3 món</T>
-      <T>Mâm gần đủ nhất chỉ còn thiếu vài món sau (hoặc chuyển sang tab Nấu nhanh 1–2 món ở trên):</T>
+      <T>Mâm gần đủ nhất chỉ còn thiếu vài món sau, hoặc bạn có thể chuyển sang tab Nấu nhanh ở trên:</T>
       {shortfalls.map((s) => (
         <View key={s.rank} style={{ gap: space.xs }}>
           <T v="label">Phương án {s.rank}</T>
@@ -483,7 +916,7 @@ function NoTray({ shortfalls }: { shortfalls: Schemas['TrayShortfall'][] }) {
           ))}
         </View>
       ))}
-      {!shortfalls.length ? <T>Thêm nguyên liệu vào Tủ lạnh hoặc chuyển qua Nấu nhanh 1–2 món.</T> : null}
+      {!shortfalls.length ? <T>Thêm nguyên liệu vào Tủ lạnh hoặc chuyển qua Nấu nhanh.</T> : null}
     </Notice>
   );
 }
@@ -518,21 +951,21 @@ function ShoppingRow({
   });
   return (
     <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-      <View style={{ flexShrink: 1 }}>
+      <View style={{ flex: 1, minWidth: 0 }}>
         <T>{name}</T>
         <T v="small" tone="muted" tabular>
           cần {Math.round(needG)} g, đang có {Math.round(haveG)} g
         </T>
       </View>
       {add.isSuccess ? (
-        <Row gap={space.xs} style={{ flexWrap: 'nowrap' }}>
+        <Row gap={space.xs} style={{ flexWrap: 'nowrap', flexShrink: 0 }}>
           <Icon name="check" size={16} color={c.herb} />
           <T v="label" tone="herb">
             Đã thêm
           </T>
         </Row>
       ) : (
-        <Button label="Thêm vào đi chợ" kind="secondary" onPress={() => add.mutate()} loading={add.isPending} testID={`shop-add-${name}`} />
+        <Button label="Thêm vào đi chợ" kind="secondary" compact onPress={() => add.mutate()} loading={add.isPending} testID={`shop-add-${name}`} />
       )}
     </Row>
   );
@@ -541,7 +974,8 @@ function ShoppingRow({
 // ---- plan view ----------------------------------------------------------------------------------
 
 function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
+  const slotVisual = useSlotVisual();
   const router = useRouter();
   const qc = useQueryClient();
   const [dish, setDish] = useState<Item | null>(null);
@@ -626,19 +1060,54 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
   const canEdit = plan.status === 'proposed' || plan.status === 'accepted';
 
   const summary = (
-    <View style={[styles.summary, { borderRadius: k(20), padding: k(14), backgroundColor: c.surfaceCard, borderColor: c.hairline }]}>
-      <View style={{ flex: 1, alignItems: 'center' }}>
-        <Text style={{ ...FONT.display, fontSize: k(20), color: c.accent }}>
-          {kcalLow != null && kcalHigh != null ? `${kcalLow}–${kcalHigh}` : '—'}
+    <View
+      style={[
+        styles.summary,
+        {
+          borderRadius: k(18),
+          padding: k(12),
+          gap: k(8),
+          backgroundColor: c.surfaceCard,
+          borderColor: c.hairline,
+          boxShadow: scheme === 'light' ? SHADOW.card : 'none',
+        },
+      ]}>
+      <View style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 2 }}>
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+          maxFontSizeMultiplier={1.15}
+          style={{ ...FONT.bold, fontSize: k(TYPE.title.fontSize), lineHeight: k(22), color: c.accent, fontVariant: ['tabular-nums'] }}>
+          {kcalLow != null && kcalHigh != null ? (kcalLow === kcalHigh ? `${kcalLow}` : `${kcalLow}-${kcalHigh}`) : 'Chưa rõ'}
         </Text>
-        <Text style={{ ...FONT.medium, fontSize: k(11), color: c.muted }}>kcal / người</Text>
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+          maxFontSizeMultiplier={1.15}
+          style={{ ...FONT.medium, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: c.muted }}>
+          kcal / người
+        </Text>
       </View>
-      <View style={{ width: 1, alignSelf: 'stretch', backgroundColor: c.hairline }} />
-      <View style={{ flex: 1, alignItems: 'center' }}>
-        <Text style={{ ...FONT.display, fontSize: k(20), color: c.text }}>
-          {plan.rice_bowls_per_person ? fmtBowls(plan.rice_bowls_per_person) : '—'}
+      <View style={{ width: 1, height: k(32), backgroundColor: c.hairline }} />
+      <View style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 2 }}>
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+          maxFontSizeMultiplier={1.15}
+          style={{ ...FONT.bold, fontSize: k(TYPE.title.fontSize), lineHeight: k(22), color: c.text, fontVariant: ['tabular-nums'] }}>
+          {plan.rice_bowls_per_person ? fmtBowls(plan.rice_bowls_per_person) : 'Chưa rõ'}
         </Text>
-        <Text style={{ ...FONT.medium, fontSize: k(11), color: c.muted }}>bát cơm / người</Text>
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+          maxFontSizeMultiplier={1.15}
+          style={{ ...FONT.medium, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: c.muted }}>
+          bát cơm / người
+        </Text>
       </View>
       <Pressable
         testID="plan-kcal-detail"
@@ -646,14 +1115,19 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
         accessibilityLabel="Xem chi tiết năng lượng bữa ăn"
         onPress={() => setKcalOpen(true)}
         hitSlop={6}
-        style={({ pressed }) => [styles.pillBtn, { height: k(36), paddingHorizontal: k(12), backgroundColor: pressed ? c.accentSoft : c.surfaceAlt }]}>
-        <Text style={{ ...FONT.semibold, fontSize: k(13), color: c.text }}>Chi tiết</Text>
+        style={({ pressed }) => [styles.pillBtn, { minHeight: k(36), paddingHorizontal: k(10), flexShrink: 0, backgroundColor: pressed ? c.accentSoft : c.surfaceAlt }]}>
+        <Text
+          numberOfLines={1}
+          maxFontSizeMultiplier={1.15}
+          style={{ ...FONT.semibold, fontSize: k(TYPE.small.fontSize), lineHeight: k(TYPE.small.lineHeight), color: c.text }}>
+          Chi tiết
+        </Text>
       </Pressable>
     </View>
   );
 
   const actionGroup = (
-    <>
+    <View style={{ gap: k(8) }}>
       {overTime ? (
         <Notice tone="warn">
           <T tabular>
@@ -671,16 +1145,27 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
         icon={<Icon name="flame" size={20} color={c.onAccent} />}
         onPress={() => cook.mutate(false)}
         loading={cook.isPending}
-        style={{ minHeight: k(54), borderRadius: k(16) }}
+        style={{
+          minHeight: k(52),
+          borderRadius: 14,
+          boxShadow: scheme === 'light' ? '0px 6px 18px rgba(181, 56, 39, 0.24)' : 'none',
+        }}
       />
-      <Button label="Đổi mâm khác" kind="ghost" onPress={onNew} testID="new-plan" />
-    </>
+      <Button
+        label="Đổi mâm khác"
+        kind="ghost"
+        onPress={onNew}
+        testID="new-plan"
+        icon={<Icon name="refresh" size={16} color={c.accent} />}
+      />
+    </View>
   );
 
   const dishes = (
-    <View style={{ gap: k(12) }}>
+    <View style={{ gap: k(10) }}>
       {ordered.map((i) => {
         const dishPhoto = recipePhotoFor(i.recipe_name_vi, i.slot);
+        const sv = slotVisual(i.slot);
         return (
           <Pressable
             key={i.id}
@@ -693,28 +1178,77 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
             }}
             style={({ pressed }) => [
               styles.dish,
-              { borderRadius: k(22), padding: k(10), gap: k(14), backgroundColor: c.surfaceCard, borderColor: c.hairline, transform: [{ scale: pressed ? 0.98 : 1 }] },
+              {
+                borderRadius: k(18),
+                padding: k(10),
+                gap: k(12),
+                backgroundColor: pressed ? c.surfaceAlt : c.surfaceCard,
+                borderColor: pressed ? c.border : c.hairline,
+                boxShadow: scheme === 'light' ? SHADOW.card : 'none',
+              },
             ]}>
-            <View style={{ width: k(92), height: k(92), borderRadius: k(16), overflow: 'hidden', backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+            <View
+              style={{
+                width: k(84),
+                height: k(84),
+                borderRadius: k(14),
+                overflow: 'hidden',
+                backgroundColor: sv.bg,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
               {dishPhoto ? (
-                <Image source={dishPhoto} contentFit="cover" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+                <Image source={dishPhoto} contentFit="cover" transition={200} style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
               ) : (
-                <Icon name="pot" size={30} color={c.accent} />
+                <View
+                  style={{
+                    width: k(46),
+                    height: k(46),
+                    borderRadius: k(23),
+                    backgroundColor: c.surfaceCard,
+                    opacity: 0.72,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}>
+                  <Icon name={sv.icon} size={24} color={sv.fg} />
+                </View>
               )}
             </View>
-            <View style={{ flex: 1, minWidth: 0, gap: k(6) }}>
-              <View style={[styles.slotPill, { backgroundColor: c.herbSoft }]}>
-                <Text style={{ ...FONT.bold, fontSize: k(11), color: c.herb }}>Món {SLOT_LABEL[i.slot].toLowerCase()}</Text>
+            <View style={{ flex: 1, minWidth: 0, gap: k(4) }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(6), flexWrap: 'wrap' }}>
+                <View style={[styles.slotPill, { backgroundColor: sv.bg, paddingHorizontal: k(8), paddingVertical: k(2) }]}>
+                  <Text style={{ ...FONT.semibold, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: sv.fg, flexShrink: 1 }}>
+                    Món {SLOT_LABEL[i.slot].toLowerCase()}
+                  </Text>
+                </View>
+                {i.substitutions.length > 0 ? (
+                  <View style={[styles.slotPill, { backgroundColor: c.herbSoft, paddingHorizontal: k(8), paddingVertical: k(2) }]}>
+                    <Text style={{ ...FONT.semibold, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: c.herb, flexShrink: 1 }}>
+                      Đã thay đồ
+                    </Text>
+                  </View>
+                ) : null}
               </View>
-              <Text numberOfLines={2} style={{ ...FONT.semibold, fontSize: k(17), lineHeight: k(22), color: c.text }}>
+              <Text numberOfLines={2} style={{ ...FONT.semibold, fontSize: k(TYPE.body.fontSize), lineHeight: k(21), color: c.text }}>
                 {i.recipe_name_vi}
               </Text>
-              <Text style={{ ...FONT.medium, fontSize: k(12), color: c.muted }}>
-                {i.kcal_per_person != null ? `${Math.round(i.kcal_per_person)} kcal` : ''}
-                {i.substitutions.length ? ' · đã thay nguyên liệu' : ''}
+              <Text style={{ ...FONT.medium, fontSize: k(TYPE.small.fontSize), lineHeight: k(TYPE.small.lineHeight), color: c.muted, fontVariant: ['tabular-nums'] }}>
+                {i.kcal_per_person != null ? `${Math.round(i.kcal_per_person)} kcal / người` : 'Món cơm nhà'}
               </Text>
             </View>
-            {canEdit ? <Icon name="chevron-right" size={20} color={c.muted} /> : null}
+            {canEdit ? (
+              <View
+                style={{
+                  width: k(32),
+                  height: k(32),
+                  borderRadius: k(16),
+                  backgroundColor: c.surfaceAlt,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                <Icon name="chevron-right" size={16} color={c.muted} />
+              </View>
+            ) : null}
           </Pressable>
         );
       })}
@@ -722,9 +1256,23 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
   );
 
   const settings = (
-    <View style={{ gap: k(12) }}>
+    <View
+      style={{
+        borderRadius: k(18),
+        padding: k(14),
+        gap: k(12),
+        backgroundColor: c.surfaceCard,
+        borderWidth: 1,
+        borderColor: c.hairline,
+        boxShadow: scheme === 'light' ? SHADOW.card : 'none',
+      }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: k(12) }}>
-        <Text style={{ ...FONT.semibold, fontSize: k(15), color: c.text }}>{persons} người ăn</Text>
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+          <Text style={{ ...FONT.semibold, fontSize: k(TYPE.body.fontSize), lineHeight: k(21), color: c.text }}>Số người ăn</Text>
+          <Text style={{ ...FONT.regular, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: c.muted }}>
+            Điều chỉnh khẩu phần
+          </Text>
+        </View>
         <Stepper label="Số người ăn" hideLabel value={persons} onChange={setPersons} min={1} max={6} testID="plan-persons" />
       </View>
       {persons !== plan.persons ? (
@@ -745,43 +1293,122 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
         />
       ) : null}
       {regroup.error ? <ErrorBox message={errorText(regroup.error)} /> : null}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(8), flexWrap: 'wrap' }}>
-        <Text style={{ ...FONT.semibold, fontSize: k(15), color: c.text, marginRight: k(4) }}>Dọn mâm</Text>
-        {(
-          [
-            [0, 'Nấu luôn'],
-            [30, '+30 phút'],
-            [60, '+1 giờ'],
-          ] as const
-        ).map(([m, lbl]) => (
-          <Chip key={m} label={lbl} selected={serveIn === m} onPress={() => setServeIn(m)} />
-        ))}
+      <View style={{ height: 1, backgroundColor: c.hairline }} />
+      <View style={{ gap: k(8) }}>
+        <Text style={{ ...FONT.semibold, fontSize: k(TYPE.small.fontSize), lineHeight: k(TYPE.small.lineHeight), color: c.muted }}>Giờ dọn mâm</Text>
+        <View
+          accessibilityRole="radiogroup"
+          accessibilityLabel="Giờ dọn mâm"
+          style={{
+            flexDirection: 'row',
+            padding: 3,
+            gap: 3,
+            borderRadius: 12,
+            backgroundColor: c.surfaceAlt,
+            borderWidth: 1,
+            borderColor: c.hairline,
+          }}>
+          {(
+            [
+              [0, 'Nấu luôn'],
+              [30, '+30 phút'],
+              [60, '+1 giờ'],
+            ] as const
+          ).map(([m, lbl]) => {
+            const on = serveIn === m;
+            return (
+              <Pressable
+                key={m}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: on, checked: on }}
+                onPress={() => {
+                  if (serveIn !== m) {
+                    if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+                    setServeIn(m);
+                  }
+                }}
+                hitSlop={4}
+                style={({ pressed }) => ({
+                  flex: 1,
+                  minHeight: k(36),
+                  borderRadius: 9,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: on ? c.surfaceCard : pressed ? c.surface : 'transparent',
+                  boxShadow: on && scheme === 'light' ? '0px 1px 4px rgba(59, 42, 32, 0.08)' : 'none',
+                })}>
+                <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                  maxFontSizeMultiplier={1.15}
+                  style={{
+                    ...(on ? FONT.semibold : FONT.medium),
+                    fontSize: k(TYPE.small.fontSize),
+                    lineHeight: k(TYPE.small.lineHeight),
+                    color: on ? c.accent : c.muted,
+                  }}>
+                  {lbl}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
     </View>
   );
 
+  const hasTasteNote = Boolean(plan.reason_vi && /hợp gu|khẩu vị/i.test(plan.reason_vi));
   const notes = [
     plan.reason_vi,
-    plan.ranker_version_id != null ? 'Hợp khẩu vị nhà bạn' : null,
+    plan.ranker_version_id != null && !hasTasteNote ? 'Hợp khẩu vị nhà bạn' : null,
     pinnedNames.length ? `Ưu tiên: ${pinnedNames.join(', ')}` : null,
   ].filter((x): x is string => Boolean(x));
 
   return (
-    <View style={{ gap: k(space.lg) }} testID="plan-view">
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: k(8) }}>
-        <Text accessibilityRole="header" style={{ ...FONT.display, fontSize: k(24), color: c.text }}>
-          {MEAL_LABEL[plan.meal]} · {plan.persons} người
-        </Text>
-        {plan.status === 'accepted' ? <Text style={{ ...FONT.semibold, fontSize: k(13), color: c.herb }}>Đã chọn ✓</Text> : null}
-      </View>
-
+    <View style={{ gap: k(space.md) }} testID="plan-view">
       {notes.length ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: k(6) }} testID={plan.reason_vi ? 'plan-reason' : undefined}>
-          {notes.map((n) => (
-            <View key={n} style={[styles.slotPill, { backgroundColor: c.okSoft, paddingVertical: k(4), paddingHorizontal: k(10) }]}>
-              <Text style={{ ...FONT.semibold, fontSize: k(12), color: c.herb }}>{n}</Text>
-            </View>
-          ))}
+        <View
+          testID={plan.reason_vi ? 'plan-reason' : undefined}
+          style={{
+            width: '100%',
+            borderRadius: k(14),
+            paddingHorizontal: k(12),
+            paddingVertical: k(10),
+            backgroundColor: c.okSoft,
+            borderWidth: 1,
+            borderColor: c.hairline,
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: k(8),
+          }}>
+          <View style={{ marginTop: 2 }}>
+            <Icon name="leaf" size={14} color={c.herb} />
+          </View>
+          <View style={{ flex: 1, minWidth: 0, gap: k(6) }}>
+            <Text style={{ ...FONT.medium, fontSize: k(TYPE.small.fontSize), lineHeight: k(TYPE.small.lineHeight), color: c.herb, flexShrink: 1 }}>
+              {notes[0]}
+            </Text>
+            {notes.length > 1 ? (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: k(6) }}>
+                {notes.slice(1).map((n) => (
+                  <View
+                    key={n}
+                    style={{
+                      maxWidth: '100%',
+                      borderRadius: radius.pill,
+                      backgroundColor: c.surfaceCard,
+                      paddingHorizontal: k(8),
+                      paddingVertical: k(2),
+                    }}>
+                    <Text style={{ ...FONT.semibold, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: c.herb, flexShrink: 1 }}>
+                      {n}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+          </View>
         </View>
       ) : null}
 
@@ -797,18 +1424,20 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
         }
       />
       {swappedOut.length ? (
-        <Text style={{ ...FONT.regular, fontSize: k(12), color: c.muted }}>Đã bỏ qua: {swappedOut.map((i) => i.recipe_name_vi).join(', ')}</Text>
+        <Text style={{ ...FONT.regular, fontSize: k(TYPE.caption.fontSize), lineHeight: k(17), color: c.muted }}>
+          Đã bỏ qua: {swappedOut.map((i) => i.recipe_name_vi).join(', ')}
+        </Text>
       ) : null}
 
       <DetailModal
         visible={kcalOpen}
         onClose={() => setKcalOpen(false)}
-        kicker={`${MEAL_LABEL[plan.meal]} · ${plan.persons} người`}
+        kicker={`${MEAL_LABEL[plan.meal]}, ${plan.persons} người`}
         title="Năng lượng bữa ăn"
         testID="plan-kcal-modal">
         <KcalBar low={plan.kcal_low} high={plan.kcal_high} target={plan.e_target_kcal} />
         {ordered.map((i) => (
-          <DetailRow key={i.id} label={i.recipe_name_vi} value={i.kcal_per_person != null ? `${Math.round(i.kcal_per_person)} kcal` : '—'} />
+          <DetailRow key={i.id} label={i.recipe_name_vi} value={i.kcal_per_person != null ? `${Math.round(i.kcal_per_person)} kcal` : 'Chưa rõ'} />
         ))}
         <DetailRow
           label="Cơm trắng"
@@ -824,13 +1453,14 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
         {dish && mode === 'menu' ? (
           <>
             {dish.kcal_per_person != null ? (
-              <T tone="muted" tabular>
+              <T v="small" tone="muted" tabular>
                 Khoảng {Math.round(dish.kcal_per_person)} kcal mỗi người.
               </T>
             ) : null}
             <Button
               label="Xem công thức"
               kind="secondary"
+              icon={<Icon name="book" size={18} color={c.text} />}
               onPress={() => {
                 const d = dish;
                 setDish(null);
@@ -839,14 +1469,22 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
             />
             {plan.status === 'proposed' || plan.status === 'accepted' ? (
               <>
-                <Button label="Đổi món" testID="dish-swap" onPress={() => setMode('swap')} />
-                <Button label="Thiếu gì?" kind="secondary" testID="dish-missing" onPress={() => setMode('missing')} />
+                <Button label="Đổi món" icon={<Icon name="refresh" size={18} color={c.onAccent} />} testID="dish-swap" onPress={() => setMode('swap')} />
+                <Button label="Thiếu gì?" kind="secondary" icon={<Icon name="cart" size={18} color={c.text} />} testID="dish-missing" onPress={() => setMode('missing')} />
               </>
             ) : null}
           </>
         ) : null}
         {dish && mode === 'swap' ? (
           <>
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={6}
+              onPress={() => setMode('menu')}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 32 }}>
+              <Icon name="arrow-left" size={16} color={c.accent} />
+              <Text style={{ ...FONT.semibold, fontSize: k(TYPE.small.fontSize), lineHeight: k(TYPE.small.lineHeight), color: c.accent }}>Quay lại</Text>
+            </Pressable>
             <T>Vì sao muốn đổi món này?</T>
             {SWAP_REASONS.map((r) => (
               <Button
@@ -869,7 +1507,19 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
             ) : null}
           </>
         ) : null}
-        {dish && mode === 'missing' ? <Missing plan={plan} item={dish} onChanged={(p) => refresh(p)} /> : null}
+        {dish && mode === 'missing' ? (
+          <>
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={6}
+              onPress={() => setMode('menu')}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 32 }}>
+              <Icon name="arrow-left" size={16} color={c.accent} />
+              <Text style={{ ...FONT.semibold, fontSize: k(TYPE.small.fontSize), lineHeight: k(TYPE.small.lineHeight), color: c.accent }}>Quay lại</Text>
+            </Pressable>
+            <Missing plan={plan} item={dish} onChanged={(p) => refresh(p)} />
+          </>
+        ) : null}
       </Sheet>
     </View>
   );
@@ -913,18 +1563,18 @@ function Missing({ plan, item, onChanged }: { plan: Plan; item: Item; onChanged:
                     {cand.in_pantry ? (
                       <View
                         testID="sub-origin-lookup"
-                        style={{ backgroundColor: c.herbSoft, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: 2, maxWidth: '100%', flexShrink: 1 }}>
-                        <T v="small" tone="herb" style={{ ...FONT.medium, flexShrink: 1 }}>
+                        style={{ backgroundColor: c.herbSoft, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3, maxWidth: '100%', flexShrink: 1 }}>
+                        <T v="small" tone="herb" style={{ ...FONT.medium, fontSize: TYPE.caption.fontSize, lineHeight: TYPE.caption.lineHeight, flexShrink: 1 }}>
                           Thay bằng đồ sẵn có
                         </T>
                       </View>
                     ) : (
                       <View
                         testID={cand.origin === 'embedding' ? 'sub-origin-embedding' : 'sub-origin-lookup'}
-                        style={{ backgroundColor: c.infoSoft, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: 2, maxWidth: '100%', flexShrink: 1 }}>
+                        style={{ backgroundColor: c.infoSoft, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3, maxWidth: '100%', flexShrink: 1 }}>
                         <Row gap={space.xs} style={{ flexWrap: 'nowrap', maxWidth: '100%' }}>
-                          <Icon name="compass" size={14} color={c.info} />
-                          <T v="small" tone="info" style={{ ...FONT.medium, flexShrink: 1 }}>
+                          <Icon name="compass" size={13} color={c.info} />
+                          <T v="small" tone="info" style={{ ...FONT.medium, fontSize: TYPE.caption.fontSize, lineHeight: TYPE.caption.lineHeight, flexShrink: 1 }}>
                             Thay thế tương đương
                           </T>
                         </Row>
@@ -932,7 +1582,7 @@ function Missing({ plan, item, onChanged }: { plan: Plan; item: Item; onChanged:
                     )}
                   </Row>
                   <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-                    <View style={{ flexShrink: 1 }}>
+                    <View style={{ flex: 1, minWidth: 0 }}>
                       <T tabular>
                         {cand.name_vi}, {Math.round(cand.grams)} g
                       </T>
@@ -943,6 +1593,7 @@ function Missing({ plan, item, onChanged }: { plan: Plan; item: Item; onChanged:
                     <Button
                       label="Dùng thay"
                       kind="secondary"
+                      compact
                       loading={apply.isPending}
                       onPress={() =>
                         apply.mutate({

@@ -24,24 +24,30 @@ describe('pantryDisplay (friendly quantities & grouped fridge items)', () => {
       countable: true,
       units: [{ unit_code: 'qua' as const, grams_per_unit: 55, source: 'NIN' }],
     };
-    expect(formatFriendlyQty(165, 165, eggs)).toBe('3 quả (~170 g)');
-    expect(formatFriendlyQty(150, 180, eggs)).toBe('~3 quả (~170 g)');
+    expect(formatFriendlyQty(165, 165, eggs)).toBe('3 quả (170 g)');
+    expect(formatFriendlyQty(150, 180, eggs)).toBe('Khoảng 3 quả (170 g)');
     expect(formatFriendlyQty(55, 55, eggs)).toBe('1 quả');
+    expect(formatFriendlyQty(165, 165, eggs, { compact: true })).toBe('3 quả');
+    expect(formatFriendlyQty(150, 180, eggs, { compact: true })).toBe('Khoảng 3 quả');
 
     const greens = {
       countable: false,
       units: [{ unit_code: 'bo' as const, grams_per_unit: 300, source: 'NIN' }],
     };
-    expect(formatFriendlyQty(250, 350, greens)).toBe('~1 bó (~300 g)');
+    expect(formatFriendlyQty(250, 350, greens)).toBe('Khoảng 1 bó (300 g)');
+    expect(formatFriendlyQty(250, 350, greens, { compact: true })).toBe('Khoảng 1 bó');
 
     // Ranges starting at 0 map to human levels instead of "0 đến 300 g"
     expect(formatFriendlyQty(0, 120, null)).toBe('Còn ít');
     expect(formatFriendlyQty(0, 300, null)).toBe('Còn vừa');
     expect(formatFriendlyQty(0, 600, null)).toBe('Còn nhiều');
     expect(formatFriendlyQty(0, 0, null)).toBe('Sắp hết');
-    expect(formatFriendlyQty(250, 500, null)).toBe('~380 g');
+    expect(formatFriendlyQty(250, 500, null)).toBe('Khoảng 380 g');
+    expect(formatFriendlyQty(250, 500, null, { compact: true })).toBe('Khoảng 380 g');
     expect(formatFriendlyQty(500, 500, null)).toBe('500 g');
     expect(formatFriendlyQty(0, 300, null)).not.toContain('0 đến');
+    expect(formatFriendlyQty(150, 180, eggs)).not.toContain('~');
+    expect(formatFriendlyQty(250, 500, null)).not.toContain('~');
   });
 
   it('merges duplicate lots by ingredient_id and elevates worst urgency freshness', () => {

@@ -1,4 +1,4 @@
-import type { TextStyle } from 'react-native';
+import { Platform, type TextStyle } from 'react-native';
 
 /**
  * "Mỹ Vị" — Warm, clean, high-contrast everyday Vietnamese kitchen palette, light and dark.
@@ -204,17 +204,37 @@ export const font = {
 } as const;
 
 /**
- * Text styles, all in Fraunces (a soft serif, like a food magazine). Spread one into a text style
- * (`...FONT.semibold`); headings, page titles and big numbers use `FONT.display`. Each weight is its own
- * loaded font file, so no `fontWeight` is set: that keeps iOS, Android and web rendering the same face.
- * The logo keeps Newsreader (`font.display*`).
+ * UI & body typography in clean geometric `BeVietnamPro` across all controls, forms, and tabular
+ * numerals; editorial display titles and brand wordmarks use `Newsreader_700Bold` (`FONT.display`).
+ * Each weight maps to a bundled TTF file so iOS, Android, and web render identically without relying
+ * on synthetic `fontWeight`.
  */
+const androidFontFix: Partial<TextStyle> = Platform.OS === 'android' ? { includeFontPadding: false } : {};
+
 export const FONT = {
-  regular: { fontFamily: 'Fraunces_400Regular' },
-  medium: { fontFamily: 'Fraunces_500Medium' },
-  semibold: { fontFamily: 'Fraunces_600SemiBold' },
-  bold: { fontFamily: 'Fraunces_700Bold' },
-  display: { fontFamily: 'Fraunces_700Bold' },
+  regular: { fontFamily: 'BeVietnamPro_400Regular', ...androidFontFix },
+  medium: { fontFamily: 'BeVietnamPro_500Medium', ...androidFontFix },
+  semibold: { fontFamily: 'BeVietnamPro_600SemiBold', ...androidFontFix },
+  bold: { fontFamily: 'BeVietnamPro_700Bold', ...androidFontFix },
+  display: { fontFamily: 'Newsreader_700Bold' },
 } satisfies Record<string, TextStyle>;
+
+/** 6-step modular type scale with balanced Vietnamese line heights. */
+export const TYPE = {
+  caption: { fontSize: 12, lineHeight: 16 },
+  small: { fontSize: 13, lineHeight: 18 },
+  body: { fontSize: 15, lineHeight: 22 },
+  title: { fontSize: 17, lineHeight: 23 },
+  h2: { fontSize: 20, lineHeight: 26 },
+  h1: { fontSize: 28, lineHeight: 35 },
+  heroNumber: { fontSize: 32, lineHeight: 38 },
+} as const;
+
+/** Soft surface elevation in light mode (dark mode stays crisp flat + hairline). */
+export const SHADOW = {
+  card: '0px 2px 10px rgba(59, 42, 32, 0.05)',
+  hero: '0px 8px 24px rgba(59, 42, 32, 0.09)',
+  modal: '0px 20px 50px rgba(28, 20, 15, 0.24)',
+} as const;
 
 export const size = { xs: 12, sm: 14, md: 16, sub: 18, lg: 20, xl: 24, display: 30, huge: 36 } as const;

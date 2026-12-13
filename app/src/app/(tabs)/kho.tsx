@@ -1,24 +1,78 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
-import { memo, useCallback, useMemo, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { memo, type ReactNode, useCallback, useMemo, useState } from 'react';
+import { FlatList, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextStyle } from 'react-native';
 
 import { api, call, type Schemas } from '@/api/client';
 import { errorText } from '@/api/errors';
+import { ShoppingListBody } from '@/app/di-cho';
 import { DetailModal, DetailRow } from '@/components/DetailModal';
-import { BADGE_LABEL, FreshBadge, Icon } from '@/components/domain';
+import { BADGE_LABEL, capitalizeVi, FreshBadge, Icon } from '@/components/domain';
+import { IngredientArt, ingredientStageTone, resolveIngredientKind } from '@/components/IngredientArt';
 import { AddLotSheet, daysAgoIso, PurchaseDate, QuantityEditor } from '@/components/pantryForms';
-import { Button, Chip, Empty, ErrorBox, Loading, Notice, Row, Screen, Section, Sheet, T } from '@/components/ui';
+import { Button, Chip, Empty, ErrorBox, Loading, Notice, PillTabs, Rise, Row, Screen, Section, Sheet, Skeleton, T } from '@/components/ui';
 import { useCatalog } from '@/lib/catalog';
 import { formatFriendlyQty, groupLotsByIngredient, type GroupedPantryItem, type Ingredient, type Lot } from '@/lib/pantryDisplay';
 import { useLots, useShoppingItems } from '@/lib/queries';
-import { FONT, gridColumns, space, useLayout, useScaled, useTheme } from '@/theme';
-
+import { FONT, gridColumns, radius, SHADOW, space, TYPE, useLayout, useScaled, useTheme } from '@/theme';
 
 type Qty = Schemas['QuantityInput'];
 type FilterKey = 'all' | 'dung_ngay' | 'dung_som' | 'tuoi' | 'kiem_tra' | 'not_seen';
 
 const MERGE = { headers: { 'Content-Type': 'application/merge-patch+json' } };
+
+const SHORT_BADGE: Record<GroupedPantryItem['freshness_label'], string> = {
+  tuoi: 'Tươi',
+  dung_som: 'Dùng sớm',
+  dung_ngay: 'Dùng ngay',
+  kiem_tra: 'Kiểm tra',
+  chua_ro: 'Chưa rõ',
+};
+
+function PantryArtStage({
+  name,
+  foodGroupCode,
+  height,
+  artSize,
+  glowSize,
+  borderRadius,
+  children,
+}: {
+  name: string;
+  foodGroupCode?: string | null;
+  height: number;
+  artSize: number;
+  glowSize: number;
+  borderRadius?: number;
+  children?: ReactNode;
+}) {
+  const { scheme } = useTheme();
+  const stage = ingredientStageTone(resolveIngredientKind(name, foodGroupCode), scheme);
+  return (
+    <View
+      style={{
+        height,
+        borderRadius,
+        backgroundColor: stage.bg,
+        alignItems: 'center',
+        justifyContent: 'center',
+        overflow: 'hidden',
+      }}>
+      <View
+        style={{
+          position: 'absolute',
+          width: glowSize,
+          height: glowSize,
+          borderRadius: 999,
+          backgroundColor: stage.glow,
+        }}
+      />
+      <IngredientArt name={name} foodGroupCode={foodGroupCode} size={artSize} />
+      {children}
+    </View>
+  );
+}
 
 const FILTERS: { key: FilterKey; label: string; testID: string }[] = [
   { key: 'all', label: 'Tất cả', testID: 'pantry-filter-all' },
@@ -53,10 +107,12 @@ const GroupCard = memo(function GroupCard({
   onPress: (group: GroupedPantryItem) => void;
   width: number;
 }) {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const k = useScaled();
-  const qtyText = formatFriendlyQty(item.balance_g_min, item.balance_g_max, ingredient);
+  const qtyText = formatFriendlyQty(item.balance_g_min, item.balance_g_max, ingredient, { compact: true });
   const check = item.freshness_label === 'kiem_tra' || item.hasNotSeen;
+  const freshColor = c.fresh[item.freshness_label];
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -65,39 +121,109 @@ const GroupCard = memo(function GroupCard({
       testID={`lot-${item.ingredient_name_vi}`}
       style={({ pressed }) => [
         styles.tile,
-        { width, padding: k(14), borderRadius: k(20), backgroundColor: c.surfaceCard, borderColor: c.hairline, transform: [{ scale: pressed ? 0.97 : 1 }] },
+        {
+          width,
+          borderRadius: k(20),
+          backgroundColor: pressed ? c.surfaceAlt : c.surfaceCard,
+          borderColor: pressed ? c.border : c.hairline,
+          overflow: 'hidden',
+          boxShadow: scheme === 'light' ? SHADOW.card : 'none',
+        },
       ]}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <View style={[styles.dotDisc, { width: k(30), height: k(30), backgroundColor: c.freshSoft[item.freshness_label] }]}>
-          <View style={{ width: k(10), height: k(10), borderRadius: 99, backgroundColor: c.fresh[item.freshness_label] }} />
+      <PantryArtStage
+        name={item.ingredient_name_vi}
+        foodGroupCode={ingredient?.food_group_code}
+        height={k(88)}
+        glowSize={k(68)}
+        artSize={k(58)}>
+        {item.lots.length > 1 ? (
+          <View
+            style={{
+              position: 'absolute',
+              top: k(8),
+              left: k(8),
+              paddingHorizontal: k(6),
+              paddingVertical: 2,
+              borderRadius: radius.pill,
+              backgroundColor: scheme === 'light' ? 'rgba(42, 27, 20, 0.72)' : 'rgba(255, 248, 238, 0.18)',
+            }}>
+            <Text
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.1}
+              style={{
+                ...FONT.semibold,
+                fontSize: k(10),
+                lineHeight: k(13),
+                color: scheme === 'light' ? '#FFFDF9' : c.text,
+                fontVariant: ['tabular-nums'],
+              }}>
+              {`${item.lots.length} lô`}
+            </Text>
+          </View>
+        ) : null}
+        <View
+          style={{
+            position: 'absolute',
+            top: k(8),
+            right: k(8),
+            maxWidth: item.lots.length > 1 ? '62%' : '82%',
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 4,
+            paddingHorizontal: k(7),
+            paddingVertical: 3,
+            borderRadius: radius.pill,
+            backgroundColor: scheme === 'light' ? 'rgba(255, 253, 249, 0.94)' : 'rgba(28, 22, 18, 0.90)',
+            borderWidth: StyleSheet.hairlineWidth,
+            borderColor: c.hairline,
+          }}>
+          {check ? (
+            <Icon name="alert-triangle" size={11} color={c.warn} />
+          ) : (
+            <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: freshColor, flexShrink: 0 }} />
+          )}
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.85}
+            maxFontSizeMultiplier={1.15}
+            style={{ ...FONT.semibold, fontSize: k(11), lineHeight: k(14), color: freshColor, flexShrink: 1 }}>
+            {SHORT_BADGE[item.freshness_label]}
+          </Text>
         </View>
-        {check ? <Icon name="alert-triangle" size={16} color={c.warn} /> : null}
-      </View>
-      <Text numberOfLines={1} style={{ ...FONT.semibold, fontSize: k(16), lineHeight: k(22), color: c.text, marginTop: k(8) }}>
-        {item.ingredient_name_vi}
-      </Text>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: k(6) }}>
-        <Text numberOfLines={1} style={{ ...FONT.medium, fontSize: k(13), color: c.muted, flexShrink: 1 }}>
-          {qtyText}
+      </PantryArtStage>
+      <View style={{ padding: k(11), paddingTop: k(10), gap: k(4) }}>
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.86}
+          style={{ ...FONT.semibold, fontSize: k(TYPE.body.fontSize), lineHeight: k(20), color: c.text }}>
+          {capitalizeVi(item.ingredient_name_vi)}
         </Text>
-        <Text numberOfLines={1} style={{ ...FONT.semibold, fontSize: k(12), color: c.fresh[item.freshness_label] }}>
-          {BADGE_LABEL[item.freshness_label]}
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.88}
+          maxFontSizeMultiplier={1.15}
+          style={{ ...FONT.medium, fontSize: k(TYPE.small.fontSize), lineHeight: k(TYPE.small.lineHeight), color: c.muted, fontVariant: ['tabular-nums'] }}>
+          {qtyText}
         </Text>
       </View>
     </Pressable>
   );
 });
 
-/** Tủ lạnh & Đi chợ (UC14 + UC18): nguyên liệu gộp gọn theo tên, đơn vị đời thường, và danh sách đi chợ cùng chỗ. */
+/** Tủ lạnh & Đi chợ (UC14 + UC18): kho nguyên liệu theo lô và danh sách đi chợ cùng chỗ. */
 export default function Pantry() {
   const router = useRouter();
+  const qc = useQueryClient();
   const catalog = useCatalog();
   const { columnWidth } = useLayout();
   const k = useScaled();
-  const { c } = useTheme();
-  // As many ~150-pt tiles as fit: 2 upright on a phone, more on its side or on a tablet.
-  const cols = gridColumns(columnWidth, k(150), k(12), 2, 5);
+  const { c, scheme } = useTheme();
+  const cols = gridColumns(columnWidth, k(156), k(12), 2, 5);
   const tileW = Math.floor((columnWidth - k(12) * (cols - 1)) / cols);
+  const [tab, setTab] = useState<'lots' | 'shopping'>('lots');
   const [detail, setDetail] = useState<GroupedPantryItem | null>(null);
   const [checkOpen, setCheckOpen] = useState(false);
   const [sort, setSort] = useState<'urgency' | 'created_at'>('urgency');
@@ -105,6 +231,7 @@ export default function Pantry() {
   const shopping = useShoppingItems();
   const [filter, setFilter] = useState<FilterKey>('all');
   const [search, setSearch] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<GroupedPantryItem | null>(null);
 
@@ -114,7 +241,28 @@ export default function Pantry() {
     () => (shopping.data?.items ?? []).filter((s) => s.status === 'open').length,
     [shopping.data],
   );
+  const urgentCount = useMemo(() => grouped.filter((g) => g.freshness_label === 'dung_ngay').length, [grouped]);
+  const soonCount = useMemo(() => grouped.filter((g) => g.freshness_label === 'dung_som').length, [grouped]);
+  const freshCount = useMemo(() => grouped.filter((g) => g.freshness_label === 'tuoi').length, [grouped]);
   const checkCount = useMemo(() => grouped.filter((g) => g.freshness_label === 'kiem_tra').length, [grouped]);
+
+  const markUsedUp = useMutation({
+    mutationFn: async (group: GroupedPantryItem) => {
+      await Promise.all(
+        group.lots.map((l) =>
+          call(api.PATCH('/pantry/lots/{id}', { params: { path: { id: l.id } }, body: { status: 'used_up' }, ...MERGE })),
+        ),
+      );
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['lots'] });
+      setDetail(null);
+    },
+  });
+
+  const tapHaptic = () => {
+    if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+  };
 
   const filtered = useMemo(() => {
     const q = norm(search.trim());
@@ -134,92 +282,286 @@ export default function Pantry() {
     return [...filtered, ...spacers];
   }, [filtered, cols]);
 
-  const header = (
-    <View style={{ gap: k(space.md), marginBottom: k(space.md) }}>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: k(10) }}>
-        <T v="huge" accessibilityRole="header">
+  const webInputReset = Platform.OS === 'web' ? ({ outlineStyle: 'none', outlineWidth: 0 } as unknown as TextStyle) : null;
+  const hasActiveFilter = filter !== 'all' || search.trim().length > 0;
+
+  const topShell = (
+    <View style={{ gap: k(space.md) }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: k(10) }}>
+        <T v="huge" accessibilityRole="header" style={{ flex: 1, minWidth: 0 }}>
           Tủ lạnh
         </T>
-        {lots.data ? (
-          <Text style={{ ...FONT.semibold, fontSize: k(15), color: c.muted }}>{grouped.length} món</Text>
-        ) : null}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(8), flexShrink: 0 }}>
+          <Pressable
+            testID="pantry-scan"
+            accessibilityRole="button"
+            accessibilityLabel="Quét ảnh đồ mới mua"
+            onPress={() => router.push({ pathname: '/quet', params: { mode: 'haul' } })}
+            hitSlop={4}
+            style={({ pressed }) => ({
+              width: k(40),
+              height: k(40),
+              borderRadius: radius.pill,
+              backgroundColor: pressed ? c.surfaceAlt : c.surfaceCard,
+              borderWidth: 1,
+              borderColor: c.hairline,
+              boxShadow: scheme === 'light' ? '0px 2px 8px rgba(59, 42, 32, 0.05)' : 'none',
+              alignItems: 'center',
+              justifyContent: 'center',
+            })}>
+            <Icon name="camera" size={18} color={c.text} />
+          </Pressable>
+          <Pressable
+            testID="pantry-add"
+            accessibilityRole="button"
+            accessibilityLabel="Thêm đồ vào tủ"
+            onPress={() => setAdding(true)}
+            hitSlop={4}
+            style={({ pressed }) => ({
+              minHeight: k(40),
+              paddingHorizontal: k(13),
+              borderRadius: radius.pill,
+              backgroundColor: pressed && scheme === 'light' ? c.accentDisplay : c.accent,
+              opacity: pressed && scheme === 'dark' ? 0.88 : 1,
+              boxShadow: scheme === 'light' ? '0px 4px 12px rgba(181, 56, 39, 0.22)' : 'none',
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: k(5),
+            })}>
+            <Icon name="plus" size={16} color={c.onAccent} />
+            <Text
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.15}
+              style={{ ...FONT.semibold, fontSize: k(TYPE.small.fontSize), lineHeight: k(TYPE.small.lineHeight), color: c.onAccent }}>
+              Thêm
+            </Text>
+          </Pressable>
+        </View>
       </View>
-      <Row gap={space.sm} style={{ flexWrap: 'nowrap' }}>
-        <Button
-          label="Quét ảnh"
-          kind="secondary"
-          testID="pantry-scan"
-          icon={<Icon name="camera" size={18} color={c.text} />}
-          onPress={() => router.push({ pathname: '/quet', params: { mode: 'haul' } })}
-          style={{ flex: 1 }}
-        />
-        <Button
-          label="Thêm đồ"
-          kind="primary"
-          testID="pantry-add"
-          icon={<Icon name="plus" size={18} color={c.onAccent} />}
-          onPress={() => setAdding(true)}
-          style={{ flex: 1 }}
-        />
-      </Row>
 
-      <Pressable
-        testID="pantry-open-shopping"
-        accessibilityRole="button"
-        accessibilityLabel={openShopCount ? `Đi chợ: ${openShopCount} món cần mua` : 'Mở danh sách đi chợ'}
-        onPress={() => router.push('/di-cho')}
-        style={({ pressed }) => [styles.shopBtn, { borderRadius: k(20), padding: k(14), gap: k(14), backgroundColor: c.surfaceCard, borderColor: c.hairline, transform: [{ scale: pressed ? 0.98 : 1 }] }]}>
-        <View style={[styles.dotDisc, { width: k(46), height: k(46), backgroundColor: c.warnSoft }]}>
-          <Icon name="cart" size={24} color={c.warn} />
-        </View>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={{ ...FONT.display, fontSize: k(18), color: c.text }}>Đi chợ</Text>
-          <Text style={{ ...FONT.medium, fontSize: k(14), color: openShopCount ? c.warn : c.muted }}>
-            {openShopCount ? `${openShopCount} món cần mua` : 'Danh sách đang trống'}
-          </Text>
-        </View>
-        <Icon name="chevron-right" size={22} color={c.muted} />
-      </Pressable>
+      <PillTabs
+        label="Ngăn tủ lạnh"
+        options={[
+          ['lots', `Trong tủ (${grouped.length})`, 'pantry-tab-lots'],
+          ['shopping', `Đi chợ (${openShopCount})`, 'pantry-open-shopping'],
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
+    </View>
+  );
 
-      <View style={[styles.search, { height: k(48), borderRadius: k(16), backgroundColor: c.surfaceCard, borderColor: c.hairline, paddingHorizontal: k(14) }]}>
-        <Icon name="search" size={18} color={c.muted} />
+  const summaryStrip =
+    grouped.length > 0 ? (
+      <View style={{ flexDirection: 'row', gap: k(8) }}>
+        {(
+          [
+            { key: 'dung_ngay' as FilterKey, label: 'Dùng ngay', count: urgentCount, fg: c.fresh.dung_ngay, soft: c.freshSoft.dung_ngay },
+            { key: 'dung_som' as FilterKey, label: 'Dùng sớm', count: soonCount, fg: c.fresh.dung_som, soft: c.freshSoft.dung_som },
+            { key: 'tuoi' as FilterKey, label: 'Đang tươi', count: freshCount, fg: c.fresh.tuoi, soft: c.freshSoft.tuoi },
+          ] as const
+        ).map((item) => {
+          const active = filter === item.key;
+          return (
+            <Pressable
+              key={item.key}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={`${item.label}: ${item.count} món`}
+              onPress={() => {
+                tapHaptic();
+                setFilter((cur) => (cur === item.key ? 'all' : item.key));
+              }}
+              style={({ pressed }) => ({
+                flex: 1,
+                minWidth: 0,
+                borderRadius: k(14),
+                paddingVertical: k(10),
+                paddingHorizontal: k(9),
+                borderWidth: active ? 1.5 : 1,
+                borderColor: active ? item.fg : c.hairline,
+                backgroundColor: active ? item.soft : pressed ? c.surfaceAlt : c.surfaceCard,
+                boxShadow: scheme === 'light' ? SHADOW.card : 'none',
+                gap: k(2),
+              })}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(6) }}>
+                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: item.fg }} />
+                <Text
+                  maxFontSizeMultiplier={1.15}
+                  style={{
+                    ...FONT.bold,
+                    fontSize: k(20),
+                    lineHeight: k(24),
+                    color: item.count > 0 ? item.fg : c.muted,
+                    fontVariant: ['tabular-nums'],
+                  }}>
+                  {item.count}
+                </Text>
+              </View>
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.82}
+                maxFontSizeMultiplier={1.15}
+                style={{
+                  ...FONT.semibold,
+                  fontSize: k(TYPE.caption.fontSize),
+                  lineHeight: k(TYPE.caption.lineHeight),
+                  color: active ? item.fg : c.muted,
+                }}>
+                {item.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    ) : null;
+
+  const lotsControls = (
+    <View style={{ gap: k(space.md), marginBottom: k(space.xs) }}>
+      {summaryStrip}
+
+      <View
+        style={[
+          styles.search,
+          {
+            minHeight: k(44),
+            borderRadius: k(12),
+            backgroundColor: c.surfaceCard,
+            borderColor: searchFocused ? c.focus : c.inputLine,
+            borderWidth: searchFocused ? 1.5 : 1,
+            paddingHorizontal: k(12),
+            boxShadow: scheme === 'light' ? SHADOW.card : 'none',
+          },
+        ]}>
+        <Icon name="search" size={17} color={searchFocused ? c.focus : c.muted} />
         <TextInput
           testID="pantry-search"
           accessibilityLabel="Tìm nguyên liệu trong tủ"
           value={search}
           onChangeText={setSearch}
-          placeholder="Tìm trong tủ…"
+          onFocus={() => setSearchFocused(true)}
+          onBlur={() => setSearchFocused(false)}
+          placeholder="Tìm nguyên liệu trong tủ…"
           placeholderTextColor={c.muted}
           autoCapitalize="none"
-          style={{ flex: 1, minWidth: 0, height: '100%', ...FONT.regular, fontSize: k(16), color: c.text }}
+          style={[{ flex: 1, minWidth: 0, height: k(42), ...FONT.regular, fontSize: k(TYPE.body.fontSize), lineHeight: k(20), color: c.text }, webInputReset]}
         />
+        {search.length > 0 ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Xoá tìm kiếm"
+            onPress={() => setSearch('')}
+            hitSlop={8}
+            style={{ width: k(28), height: k(28), alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="close" size={16} color={c.muted} />
+          </Pressable>
+        ) : null}
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, alignItems: 'center' }}>
-        <Chip
-          testID="pantry-sort"
-          label={sort === 'urgency' ? '↕ Sắp hỏng' : '↕ Mới thêm'}
-          onPress={() => setSort((v) => (v === 'urgency' ? 'created_at' : 'urgency'))}
-        />
-        <View style={{ width: 1, height: k(24), backgroundColor: c.hairline }} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: k(8), alignItems: 'center' }}>
         {FILTERS.map((f) => (
-          <Chip key={f.key} testID={f.testID} label={f.label} selected={filter === f.key} onPress={() => setFilter(f.key)} />
+          <Chip
+            key={f.key}
+            testID={f.testID}
+            label={f.label}
+            selected={filter === f.key}
+            onPress={() => {
+              tapHaptic();
+              setFilter(f.key);
+            }}
+          />
         ))}
       </ScrollView>
+
+      {grouped.length > 0 ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: k(8) }}>
+          <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: k(8) }}>
+            <Text
+              numberOfLines={1}
+              style={{ ...FONT.medium, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: c.muted, fontVariant: ['tabular-nums'], flexShrink: 1 }}>
+              {filtered.length} nguyên liệu
+            </Text>
+            {hasActiveFilter ? (
+              <Pressable
+                accessibilityRole="button"
+                hitSlop={8}
+                onPress={() => {
+                  tapHaptic();
+                  setFilter('all');
+                  setSearch('');
+                }}>
+                <Text style={{ ...FONT.semibold, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: c.accent }}>
+                  Bỏ lọc
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
+          <Pressable
+            testID="pantry-sort"
+            accessibilityRole="button"
+            accessibilityLabel={sort === 'urgency' ? 'Đang sắp xếp: Sắp hỏng trước. Chạm để đổi' : 'Đang sắp xếp: Mới thêm. Chạm để đổi'}
+            onPress={() => {
+              tapHaptic();
+              setSort((v) => (v === 'urgency' ? 'created_at' : 'urgency'));
+            }}
+            hitSlop={8}
+            style={({ pressed }) => ({
+              flexShrink: 0,
+              minHeight: k(32),
+              paddingHorizontal: k(10),
+              borderRadius: radius.pill,
+              backgroundColor: pressed ? c.surfaceAlt : c.surfaceCard,
+              borderWidth: 1,
+              borderColor: c.hairline,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: k(5),
+            })}>
+            <Icon name="sliders" size={13} color={c.accent} />
+            <Text
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.15}
+              style={{ ...FONT.semibold, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: c.text }}>
+              {sort === 'urgency' ? 'Sắp hỏng trước' : 'Mới thêm'}
+            </Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       {checkCount ? (
         <Pressable
           testID="pantry-check-banner"
           accessibilityRole="button"
           onPress={() => setCheckOpen(true)}
-          style={({ pressed }) => [styles.banner, { borderRadius: k(14), padding: k(12), backgroundColor: c.warnSoft, opacity: pressed ? 0.8 : 1 }]}>
+          style={({ pressed }) => [
+            styles.banner,
+            {
+              borderRadius: k(14),
+              padding: k(12),
+              backgroundColor: c.warnSoft,
+              borderWidth: 1,
+              borderColor: c.hairline,
+              borderLeftWidth: 3,
+              borderLeftColor: c.warn,
+              opacity: pressed ? 0.85 : 1,
+            },
+          ]}>
           <Icon name="alert-triangle" size={18} color={c.warn} />
-          <Text style={{ flex: 1, ...FONT.semibold, fontSize: k(14), color: c.warn }}>{checkCount} món cần kiểm tra</Text>
+          <Text style={{ flex: 1, minWidth: 0, ...FONT.semibold, fontSize: k(TYPE.small.fontSize), lineHeight: k(TYPE.small.lineHeight), color: c.warn }}>
+            {checkCount} món cần kiểm tra trước khi nấu
+          </Text>
           <Icon name="chevron-right" size={18} color={c.warn} />
         </Pressable>
       ) : null}
 
-      {lots.isLoading ? <Loading rows={4} /> : null}
+      {lots.isLoading ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: k(12) }} accessibilityRole="progressbar" accessibilityLabel="Đang tải tủ lạnh">
+          {Array.from({ length: cols * 2 }, (_, idx) => (
+            <Skeleton key={idx} width={tileW} height={k(152)} r={k(20)} />
+          ))}
+        </View>
+      ) : null}
       {lots.error ? <ErrorBox message={errorText(lots.error)} onRetry={() => lots.refetch()} /> : null}
     </View>
   );
@@ -227,7 +569,7 @@ export default function Pantry() {
   const emptyEl = lots.isLoading ? null : lots.data && grouped.length === 0 ? (
     <Empty
       title="Tủ lạnh đang trống"
-      body="Chụp nhanh thực phẩm vừa mua hoặc chọn tay những món thường có sẵn để bắt đầu nhận gợi ý nấu ăn."
+      body="Chụp nhanh thực phẩm vừa mua hoặc thêm tay những nguyên liệu sẵn có để bắt đầu nhận gợi ý nấu ăn."
       action={
         <Row gap={space.sm}>
           <Button label="Chụp đồ trong tủ" onPress={() => router.push({ pathname: '/quet', params: { mode: 'haul' } })} />
@@ -254,57 +596,93 @@ export default function Pantry() {
 
   return (
     <Screen testID="screen-pantry" scroll={false}>
-      <FlatList
-        key={cols}
-        data={gridData}
-        numColumns={cols}
-        keyExtractor={(l) => ('kind' in l ? l.id : l.ingredient_id)}
-        windowSize={5}
-        initialNumToRender={12}
-        ListHeaderComponent={header}
-        ListEmptyComponent={emptyEl ?? undefined}
-        columnWrapperStyle={cols > 1 ? { gap: k(12) } : undefined}
-        contentContainerStyle={{ gap: k(12), paddingBottom: space.xxl }}
-        renderItem={({ item }) =>
-          'kind' in item && item.kind === 'spacer' ? (
-            <View style={{ flex: 1, minWidth: 0 }} pointerEvents="none" />
-          ) : (
-            <GroupCard
-              item={item as GroupedPantryItem}
-              ingredient={catalog.ingredients.get((item as GroupedPantryItem).ingredient_id)}
-              onPress={setDetail}
-              width={tileW}
-            />
-          )
-        }
-      />
+      {topShell}
+      {tab === 'shopping' ? (
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: k(space.lg), paddingBottom: space.xxl }}>
+          <Rise key="tab-shopping">
+            <ShoppingListBody />
+          </Rise>
+        </ScrollView>
+      ) : (
+        <FlatList
+          key={cols}
+          data={gridData}
+          numColumns={cols}
+          keyExtractor={(l) => ('kind' in l ? l.id : l.ingredient_id)}
+          windowSize={5}
+          initialNumToRender={12}
+          ListHeaderComponent={lotsControls}
+          ListEmptyComponent={emptyEl ?? undefined}
+          columnWrapperStyle={cols > 1 ? { gap: k(12) } : undefined}
+          contentContainerStyle={{ gap: k(12), paddingBottom: space.xxl }}
+          renderItem={({ item }) =>
+            'kind' in item && item.kind === 'spacer' ? (
+              <View style={{ flex: 1, minWidth: 0 }} pointerEvents="none" />
+            ) : (
+              <GroupCard
+                item={item as GroupedPantryItem}
+                ingredient={catalog.ingredients.get((item as GroupedPantryItem).ingredient_id)}
+                onPress={(g) => {
+                  markUsedUp.reset();
+                  setDetail(g);
+                }}
+                width={tileW}
+              />
+            )
+          }
+        />
+      )}
+
       <AddLotSheet visible={adding} onClose={() => setAdding(false)} />
       <DetailModal
         visible={detail !== null}
-        onClose={() => setDetail(null)}
+        onClose={() => {
+          markUsedUp.reset();
+          setDetail(null);
+        }}
         kicker={detail ? BADGE_LABEL[detail.freshness_label] : undefined}
-        title={detail?.ingredient_name_vi ?? ''}
+        title={detail ? capitalizeVi(detail.ingredient_name_vi) : ''}
         testID="pantry-detail"
         actions={
           detail ? (
-            <Button
-              label="Sửa / dùng bớt"
-              testID="pantry-detail-edit"
-              onPress={() => {
-                const g = detail;
-                setDetail(null);
-                setEditing(g);
-              }}
-            />
+            <>
+              <Button
+                label="Sửa / dùng bớt"
+                testID="pantry-detail-edit"
+                onPress={() => {
+                  const g = detail;
+                  markUsedUp.reset();
+                  setDetail(null);
+                  setEditing(g);
+                }}
+              />
+              <Button
+                label="Đã dùng hết"
+                kind="secondary"
+                loading={markUsedUp.isPending}
+                onPress={() => markUsedUp.mutate(detail)}
+              />
+            </>
           ) : null
         }>
         {detail ? (
-          <View>
-            <DetailRow label="Còn lại" value={formatFriendlyQty(detail.balance_g_min, detail.balance_g_max, catalog.ingredients.get(detail.ingredient_id))} />
-            <DetailRow label={detail.acquired_basis === 'purchase_date_entered' ? 'Ngày mua' : 'Thấy lần đầu'} value={fmtDate(detail.acquired_at)} />
-            <DetailRow label="Số lần mua" value={String(detail.lots.length)} />
-            {detail.hasNotSeen ? <DetailRow label="Kiểm kê gần nhất" value="Chưa thấy" /> : null}
-            {detail.freshness_label === 'kiem_tra' ? <DetailRow label="Gợi ý món" value="Tạm ẩn tới khi xác nhận" /> : null}
+          <View style={{ gap: k(space.sm) }}>
+            <PantryArtStage
+              name={detail.ingredient_name_vi}
+              foodGroupCode={catalog.ingredients.get(detail.ingredient_id)?.food_group_code}
+              height={k(108)}
+              glowSize={k(84)}
+              artSize={k(76)}
+              borderRadius={k(16)}
+            />
+            <View>
+              <DetailRow label="Còn lại" value={formatFriendlyQty(detail.balance_g_min, detail.balance_g_max, catalog.ingredients.get(detail.ingredient_id))} />
+              <DetailRow label={detail.acquired_basis === 'purchase_date_entered' ? 'Ngày mua' : 'Thấy lần đầu'} value={fmtDate(detail.acquired_at)} />
+              <DetailRow label="Số lần mua" value={String(detail.lots.length)} />
+              {detail.hasNotSeen ? <DetailRow label="Kiểm kê gần nhất" value="Chưa thấy" /> : null}
+              {detail.freshness_label === 'kiem_tra' ? <DetailRow label="Gợi ý món" value="Tạm ẩn tới khi xác nhận" /> : null}
+            </View>
+            {markUsedUp.error ? <ErrorBox message={errorText(markUsedUp.error)} /> : null}
           </View>
         ) : null}
       </DetailModal>
@@ -326,7 +704,7 @@ export default function Pantry() {
                   setCheckOpen(false);
                   setEditing(g);
                 }}>
-                <DetailRow label={g.ingredient_name_vi} value="Xác nhận →" />
+                <DetailRow label={capitalizeVi(g.ingredient_name_vi)} value="Xác nhận" />
               </Pressable>
             ))}
         </View>
@@ -384,7 +762,7 @@ function EditGroupSheet({ group, onClose }: { group: GroupedPantryItem; onClose:
   const friendlyTotal = formatFriendlyQty(group.balance_g_min, group.balance_g_max, resolvedIng);
 
   return (
-    <Sheet visible onClose={onClose} title={group.ingredient_name_vi} testID="sheet-edit-lot">
+    <Sheet visible onClose={onClose} title={capitalizeVi(group.ingredient_name_vi)} testID="sheet-edit-lot">
       <Row style={{ justifyContent: 'space-between' }}>
         <FreshBadge value={group.freshness_label} />
         <T tabular>Hiện còn {friendlyTotal}</T>
@@ -445,28 +823,31 @@ function EditGroupSheet({ group, onClose }: { group: GroupedPantryItem; onClose:
         }
       />
       {err ? <ErrorBox message={errorText(err)} /> : null}
-      <Row>
+      <View style={{ flexDirection: 'row', gap: space.sm }}>
         <Button
           label="Đã dùng hết"
           kind="secondary"
+          compact
           onPress={() => patchTargets.mutate({ targets: group.lots, body: { status: 'used_up' } })}
+          style={{ flex: 1 }}
         />
         <Button
-          label="Vứt bỏ (đã hỏng)"
+          label="Vứt bỏ"
+          accessibilityLabel="Vứt bỏ (đã hỏng)"
           kind="danger"
+          compact
           testID="lot-discard"
           onPress={() => discardAll.mutate()}
           loading={discardAll.isPending}
+          style={{ flex: 1 }}
         />
-      </Row>
+      </View>
     </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  tile: { borderWidth: 1, gap: 2 },
-  dotDisc: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  tile: { borderWidth: 1 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1 },
   banner: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  shopBtn: { flexDirection: 'row', alignItems: 'center', borderWidth: 1 },
 });

@@ -305,7 +305,50 @@ export type IconName =
   | 'chevron-down'
   | 'chevron-up'
   | 'list'
-  | 'note';
+  | 'note'
+  | 'leaf'
+  | 'fish'
+  | 'egg'
+  | 'meat'
+  | 'carrot'
+  | 'refresh';
+
+/** Uppercases the first character cleanly for Vietnamese display labels. */
+export function capitalizeVi(text: string): string {
+  const s = text.trim();
+  if (!s) return '';
+  return s.charAt(0).toLocaleUpperCase('vi-VN') + s.slice(1);
+}
+
+/** Picks a matching culinary monoline icon for a Vietnamese pantry ingredient or food group. */
+export function ingredientIcon(name: string, foodGroupCode?: string | null): IconName {
+  const n = name
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd');
+  const fg = (foodGroupCode ?? '').toLowerCase();
+  if (n.includes('trung') || fg.includes('trung')) return 'egg';
+  if (/\b(ca|tom|cua|muc|ngao|so|oc|tep)\b/.test(n) || fg.includes('thuy_san') || fg.includes('hai_san')) return 'fish';
+  if (
+    /\b(thit|ga|vit|bo|heo|lon|suon|ba chi|gio|cha|dau phu|dau hu)\b/.test(n) ||
+    fg.includes('thit') ||
+    fg.includes('dam')
+  ) {
+    return 'meat';
+  }
+  if (
+    /\b(ca rot|khoai|bi|su hao|ca chua|dua|hanh tim|toi|gung|nam|ot|cu)\b/.test(n) ||
+    fg.includes('cu_qua') ||
+    fg.includes('nam')
+  ) {
+    return 'carrot';
+  }
+  if (/\b(rau|cai|hanh la|he|hung|ngo|xa lach|muong|ngot|mong toi|den)\b/.test(n) || fg.includes('rau')) {
+    return 'leaf';
+  }
+  return 'pot';
+}
 
 export { SVG_HIDDEN };
 
@@ -367,6 +410,12 @@ export function Icon({ name, color, size: base = 24 }: { name: IconName; color: 
       {name === 'lock-check' && (
         <Path {...p} d="M7 11h10a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M9.8 15.4l1.6 1.6 2.9-3" />
       )}
+      {name === 'leaf' && <Path {...p} d="M6 20C6 12 11 6 19 4c0 8-5 14-13 16zM6 20l8-9" />}
+      {name === 'fish' && <Path {...p} d="M3 12c3.5-4.5 9-5.5 14-2l4-3v10l-4-3c-5 3.5-10.5 2.5-14-2zM14.5 10.5h.01" />}
+      {name === 'egg' && <Path {...p} d="M12 3.5c-4 0-6.5 5.2-6.5 9.8a6.5 6.5 0 0 0 13 0c0-4.6-2.5-9.8-6.5-9.8z" />}
+      {name === 'meat' && <Path {...p} d="M6.5 17.5a3.5 3.5 0 0 1 0-5L12 7a4.5 4.5 0 1 1 6.4 6.4l-5.5 5.5a3.5 3.5 0 0 1-5 0zM15.2 10.2h.01" />}
+      {name === 'carrot' && <Path {...p} d="M16.5 7.5a3.8 3.8 0 0 1 0 5.4L8 20l-4-4 7.1-8.5a3.8 3.8 0 0 1 5.4 0zM15.5 6.5v-3M17.5 8.5h3M17 7l2.5-2.5" />}
+      {name === 'refresh' && <Path {...p} d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5" />}
     </Svg>
   );
 }

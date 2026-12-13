@@ -1,26 +1,26 @@
-import { type Href, usePathname, useRouter } from 'expo-router';
+import { type Href, useRouter } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useSession } from '@/auth/session';
 import { Icon, type IconName } from '@/components/domain';
 import { groupLotsByIngredient } from '@/lib/pantryDisplay';
 import { useLots } from '@/lib/queries';
-import { BADGE_INK, FONT, isCompactRail, RAIL, space, TABLET_MIN, uiScale, useScaled, useTheme, useUiScale } from '@/theme';
+import { FONT, isCompactRail, RAIL, space, TABLET_MIN, uiScale, useScaled, useTheme, useUiScale } from '@/theme';
 
 import { BowlMark, BrandWordmark } from './Brand';
-import { homeHeaderMode, HomeShortcutRow } from './HomeShortcuts';
 import { TAB_OWNER } from './tabMotion';
 
-/** The five tabs, in order. Quét sits in the middle as a round red button. */
+/** The five tabs, in order. Quét sits in the middle as a balanced terracotta action button. */
 export const NAV_ITEMS: readonly { name: string; label: string; icon: IconName; testID: string; primary?: boolean }[] = [
   { name: 'bep', label: 'Hôm nay', icon: 'home', testID: 'nav-bep' },
   { name: 'mam', label: 'Nấu ăn', icon: 'pot', testID: 'nav-mam' },
   { name: 'quet-tab', label: 'Quét', icon: 'camera', testID: 'nav-quet', primary: true },
   { name: 'kho', label: 'Tủ lạnh', icon: 'box', testID: 'nav-kho' },
-  { name: 'ho-so', label: 'Hồ sơ', icon: 'user', testID: 'nav-ho-so' },
+  { name: 'ho-so', label: 'Nhật ký', icon: 'book', testID: 'nav-ho-so' },
 ];
 
 /** Hidden routes light up the tab they belong to. */
@@ -51,45 +51,77 @@ function useSoonCount(): number {
 }
 
 /**
- * Plum app bar on every tab screen: a large wordmark tucked into the bar's left corner, search
- * (Khám phá) and the reminder bell (Tủ lạnh) in the right corner. It never scrolls with the content.
+ * Airy cream-canvas app bar on every tab screen: BowlMark + "Mỹ Vị." on the left,
+ * Search (Khám phá), Fridge reminder bell (Tủ lạnh), and Profile avatar (Hồ sơ & cài đặt) on the right.
  */
 export function TopBar() {
   const { c } = useTheme();
   const router = useRouter();
+  const { user } = useSession();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const k = useScaled();
   const soon = useSoonCount();
   const bar = topBarHeight(width, height);
   const phone = width < TABLET_MIN;
-  const pathname = usePathname();
-  // Phone on its side: Hôm nay has no room for its band, so its shortcuts ride in the bar.
-  const homeShortcuts = (pathname === '/bep' || pathname === '/') && homeHeaderMode(width, height) === 'bar';
+  const email = user?.email?.trim() ?? '';
+  const initial = email ? email[0].toUpperCase() : '';
+  const pillSize = k(38);
+
   return (
-    <View testID="app-top-bar" style={{ backgroundColor: c.brand, paddingTop: insets.top }}>
+    <View
+      testID="app-top-bar"
+      style={{
+        backgroundColor: c.bg,
+        paddingTop: insets.top,
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderBottomColor: c.hairline,
+      }}>
       <View
         style={[
           styles.topRow,
           {
             height: bar,
-            paddingLeft: insets.left + k(phone ? 20 : 28),
-            paddingRight: insets.right + k(phone ? space.sm : space.lg),
+            paddingLeft: insets.left + k(phone ? 16 : 28),
+            paddingRight: insets.right + k(phone ? 16 : 24),
+            gap: k(8),
           },
         ]}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(8) }} accessible accessibilityLabel="Mỹ Vị">
-          <BowlMark size={Math.round(bar * 0.48)} />
-          <BrandWordmark size={Math.round(bar * 0.56)} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(7) }} accessible accessibilityLabel="Mỹ Vị">
+          <BowlMark size={k(22)} color={c.accent} />
+          <BrandWordmark size={k(23)} color={c.text} dotColor={c.accent} />
         </View>
-        {homeShortcuts ? <HomeShortcutRow layout="stacked" /> : <View style={{ flex: 1 }} />}
-        <TopIcon icon="search" label="Tìm món" testID="top-search" onPress={() => router.push('/kham-pha' as Href)} />
-        <TopIcon
+        <View style={{ flex: 1 }} />
+        <TopPillIcon icon="search" label="Tìm món" testID="top-search" onPress={() => router.push('/kham-pha' as Href)} size={pillSize} />
+        <TopPillIcon
           icon="bell"
           label={soon ? `Nhắc nhở: ${soon} đồ sắp hỏng trong tủ lạnh` : 'Nhắc nhở: tủ lạnh'}
           testID="top-bell"
           badge={soon}
           onPress={() => router.push('/kho')}
+          size={pillSize}
         />
+        <Pressable
+          testID="top-profile"
+          accessibilityRole="button"
+          accessibilityLabel="Hồ sơ và cài đặt"
+          onPress={() => router.push('/cai-dat' as Href)}
+          hitSlop={6}
+          style={({ pressed }) => ({
+            width: pillSize,
+            height: pillSize,
+            borderRadius: 999,
+            backgroundColor: c.espresso,
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: pressed ? 0.78 : 1,
+          })}>
+          {initial ? (
+            <Text maxFontSizeMultiplier={1.15} style={{ ...FONT.bold, fontSize: k(14), lineHeight: k(18), color: c.onEspresso }}>{initial}</Text>
+          ) : (
+            <Icon name="user" color={c.onEspresso} size={17} />
+          )}
+        </Pressable>
       </View>
     </View>
   );
@@ -103,9 +135,8 @@ type StackHeaderProps = {
 };
 
 /**
- * Plum header for pages pushed over the tabs (Khám phá, Công thức, Đi chợ…). It is drawn by the page
- * itself rather than by iOS, so during the swipe-back it moves with the page as one block: the back
- * button keeps its inset instead of sliding to the edge and the title does not cross-fade.
+ * Light airy header for pages pushed over the tabs (Khám phá, Công thức, Đi chợ, Cài đặt…).
+ * Drawn by the page itself so swipe-back moves it cleanly as one block.
  */
 export function StackHeader({ navigation, options, back }: StackHeaderProps) {
   const { c } = useTheme();
@@ -116,7 +147,14 @@ export function StackHeader({ navigation, options, back }: StackHeaderProps) {
   const canBack = Boolean(back) || navigation.canGoBack();
   const title = options.title ?? '';
   return (
-    <View testID="stack-header" style={{ backgroundColor: c.brand, paddingTop: insets.top }}>
+    <View
+      testID="stack-header"
+      style={{
+        backgroundColor: c.bg,
+        paddingTop: insets.top,
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderBottomColor: c.hairline,
+      }}>
       <View style={{ height: bar, flexDirection: 'row', alignItems: 'center', paddingLeft: insets.left + k(8), paddingRight: insets.right + k(16) }}>
         {canBack ? (
           <Pressable
@@ -126,13 +164,13 @@ export function StackHeader({ navigation, options, back }: StackHeaderProps) {
             onPress={() => navigation.goBack()}
             hitSlop={8}
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 2, height: 44, paddingRight: k(8), opacity: pressed ? 0.6 : 1, zIndex: 1 })}>
-            <Icon name="chevron-left" size={26} color={c.onBrand} />
-            <Text style={{ ...FONT.semibold, fontSize: k(17), color: c.onBrand }}>Quay lại</Text>
+            <Icon name="chevron-left" size={24} color={c.text} />
+            <Text style={{ ...FONT.semibold, fontSize: k(15), lineHeight: k(20), color: c.text }}>Quay lại</Text>
           </Pressable>
         ) : null}
         {title ? (
           <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', paddingHorizontal: k(112) }]}>
-            <Text numberOfLines={1} accessibilityRole="header" style={{ ...FONT.display, fontSize: k(17), color: c.onBrand }}>
+            <Text numberOfLines={1} accessibilityRole="header" style={{ ...FONT.semibold, fontSize: k(17), lineHeight: k(22), color: c.text }}>
               {title}
             </Text>
           </View>
@@ -143,27 +181,28 @@ export function StackHeader({ navigation, options, back }: StackHeaderProps) {
 }
 
 /**
- * Height of the plum bar (without the status bar): 64 on phones and 72 on tablets at the reference size,
- * scaled by the device factor, and lower on a phone turned sideways where height is scarce.
+ * Height of the airy app bar (without status bar): 54 on phones, 62 on tablets, 48 in short landscape.
  */
 export function topBarHeight(width: number, height: number): number {
   const s = uiScale(width, height);
-  if (height < 500) return Math.round(52 * s);
-  return Math.round((width < TABLET_MIN ? 64 : 72) * s);
+  if (height < 500) return Math.round(48 * s);
+  return Math.round((width < TABLET_MIN ? 54 : 62) * s);
 }
 
-function TopIcon({
+function TopPillIcon({
   icon,
   label,
   onPress,
   testID,
   badge,
+  size,
 }: {
   icon: IconName;
   label: string;
   onPress: () => void;
   testID: string;
   badge?: number;
+  size: number;
 }) {
   const { c } = useTheme();
   return (
@@ -172,12 +211,21 @@ function TopIcon({
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      hitSlop={4}
-      style={({ pressed }) => [styles.topIcon, { opacity: pressed ? 0.7 : 1 }]}>
-      <Icon name={icon} color={c.onBrand} size={26} />
+      hitSlop={6}
+      style={({ pressed }) => ({
+        width: size,
+        height: size,
+        borderRadius: 999,
+        backgroundColor: pressed ? c.surfaceAlt : c.surfaceCard,
+        borderWidth: 1,
+        borderColor: c.hairline,
+        alignItems: 'center',
+        justifyContent: 'center',
+      })}>
+      <Icon name={icon} color={c.text} size={18} />
       {badge ? (
-        <View style={[styles.badge, { backgroundColor: c.brandDot, borderColor: c.brand }]}>
-          <Text style={[styles.badgeText, { color: BADGE_INK }]}>{badge > 9 ? '9+' : badge}</Text>
+        <View style={[styles.badge, { backgroundColor: c.accent, borderColor: c.bg }]}>
+          <Text maxFontSizeMultiplier={1.15} style={[styles.badgeText, { color: c.onAccent }]}>{badge > 9 ? '9+' : badge}</Text>
         </View>
       ) : null}
     </Pressable>
@@ -193,16 +241,15 @@ function useTabPress({ state, emitter, navigateToTab }: BottomTabBarProps) {
     const focused = state.routes[state.index]?.name === name;
     const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
     if (!focused && !event.defaultPrevented) {
-      // A light tick like the system tab bars; web has no haptics.
       if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
       navigateToTab(route.key);
     }
   };
 }
 
-/** Bottom tab bar on upright phones: five items, Quét as a raised red disc in the middle. */
+/** Bottom tab bar on upright phones: light elevated bar with clean accent pills and balanced center Quét action. */
 export function BottomNav(props: BottomTabBarProps) {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const s = useUiScale();
   const press = useTabPress(props);
@@ -216,8 +263,9 @@ export function BottomNav(props: BottomTabBarProps) {
         {
           backgroundColor: c.surfaceCard,
           borderTopColor: c.hairline,
-          paddingTop: Math.round(space.sm * s),
-          paddingBottom: Math.max(insets.bottom, space.sm),
+          paddingTop: Math.round(6 * s),
+          paddingBottom: Math.max(insets.bottom, Math.round(8 * s)),
+          boxShadow: scheme === 'light' ? '0px -2px 10px rgba(28, 25, 23, 0.05)' : 'none',
         },
       ]}>
       {NAV_ITEMS.map((item) => (
@@ -227,19 +275,11 @@ export function BottomNav(props: BottomTabBarProps) {
   );
 }
 
-/**
- * Rail sizes at 1×. The highlight is a vertical capsule inset evenly from the rail's sides and, for the
- * first and last item, from its round ends (padding = inset), so its curve runs parallel to the rail's.
- * Tablets show labels; a phone on its side has too little height for them and shows icons only.
- * Quét is a larger camera disc without a label on both.
- */
 const RAIL_SIZES = {
-  regular: { width: 92, pill: { width: 78, height: 100 }, icon: 31, label: 15, disc: 68, labels: true, maxGap: 10, margin: space.xl },
-  compact: { width: RAIL.compactWidth, pill: { width: 54, height: 60 }, icon: 25, label: 0, disc: 58, labels: false, maxGap: 14, margin: space.lg },
+  regular: { width: 92, pill: { width: 78, height: 100 }, icon: 28, label: 14, disc: 64, labels: true, maxGap: 10, margin: space.xl },
+  compact: { width: RAIL.compactWidth, pill: { width: 54, height: 60 }, icon: 24, label: 0, disc: 56, labels: false, maxGap: 14, margin: space.lg },
 } as const;
 type RailSize = (typeof RAIL_SIZES)[keyof typeof RAIL_SIZES];
-/** Highlight behind the current tab on the rail: the brand plum at 11% over the cream capsule. */
-const RAIL_ACTIVE_TINT = 'rgba(122, 30, 43, 0.11)';
 
 /** Which rail a window gets: compact on a phone on its side (short window), regular elsewhere. */
 export function railSize(height: number): RailSize {
@@ -247,13 +287,10 @@ export function railSize(height: number): RailSize {
 }
 
 /**
- * Floating vertical menu beside the content column (tablets, web, phones on their side): a capsule
- * with round ends and a soft shadow, centred in the beige area below the app bar with equal room above
- * and below. Everything in it (width, pills, icons, labels) scales together by `m`, shrinking only when
- * the screen is too short; the gaps stay small so the buttons read as one group.
+ * Floating vertical menu beside the content column (tablets, web, phones on their side).
  */
 export function NavRail(props: BottomTabBarProps) {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const s = uiScale(width, height);
@@ -263,7 +300,6 @@ export function NavRail(props: BottomTabBarProps) {
   const inset = (size.width - size.pill.width) / 2;
   const items = size.pill.height * 4 + size.disc + 10;
   const room = height - insets.top - topBarHeight(width, height) - size.margin * 2;
-  // Tablets may grow the rail a little past 1× (never wider than its footprint, RAIL.width); phones keep the device factor.
   const maxM = size.labels ? RAIL.width / size.width : s;
   const m = Math.max(0.62, Math.min(maxM, (room - 4 * 4) / (items + inset * 2)));
   const gap = Math.max(4, Math.min(Math.round(size.maxGap * m), Math.floor((room - (items + inset * 2) * m) / 4)));
@@ -273,7 +309,19 @@ export function NavRail(props: BottomTabBarProps) {
       <View
         testID="nav-rail"
         accessibilityRole="tablist"
-        style={[styles.rail, { width: railWidth, borderRadius: railWidth / 2, paddingVertical: Math.round(inset * m), gap, backgroundColor: c.surfaceCard }]}>
+        style={[
+          styles.rail,
+          {
+            width: railWidth,
+            borderRadius: railWidth / 2,
+            paddingVertical: Math.round(inset * m),
+            gap,
+            backgroundColor: c.surfaceCard,
+            borderWidth: 1,
+            borderColor: c.hairline,
+            boxShadow: scheme === 'light' ? '0px 8px 24px rgba(59, 42, 32, 0.14)' : 'none',
+          },
+        ]}>
         {NAV_ITEMS.map((item) => (
           <RailButton key={item.name} item={item} active={current === item.name} onPress={() => press(item.name)} size={size} m={m} />
         ))}
@@ -282,7 +330,7 @@ export function NavRail(props: BottomTabBarProps) {
   );
 }
 
-/** One rail item: a tab with its capsule highlight, or the Quét camera disc. */
+/** One rail item: a tab with its subtle accent capsule highlight, or the Quét camera disc. */
 function RailButton({
   item,
   active,
@@ -296,7 +344,7 @@ function RailButton({
   size: RailSize;
   m: number;
 }) {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const s = useUiScale();
   const spring = useActiveSpring(active);
   const k = (n: number) => Math.round(n * m);
@@ -311,76 +359,67 @@ function RailButton({
   if (item.primary) {
     const disc = k(size.disc);
     return (
-      <Pressable {...common} style={styles.railItem}>
-        {({ pressed }) => (
-          <View style={[styles.scanRing, { borderColor: active ? c.espresso : 'transparent', transform: [{ scale: pressed ? 0.92 : 1 }] }]}>
-            <View
-              style={{
-                width: disc,
-                height: disc,
-                borderRadius: disc / 2,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: pressed ? c.accentDisplay : c.accent,
-                boxShadow: '0px 6px 14px rgba(181, 56, 39, 0.32)',
-              }}>
-              <Icon name={item.icon} color={c.onAccent} size={icon(size.disc * 0.46)} />
-            </View>
-          </View>
-        )}
+      <Pressable {...common} style={({ pressed }) => [styles.railItem, { opacity: pressed ? 0.85 : 1 }]}>
+        <View
+          style={{
+            width: disc,
+            height: disc,
+            borderRadius: k(18),
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: c.accent,
+            borderWidth: active ? 2 : 0,
+            borderColor: active ? c.espresso : 'transparent',
+            boxShadow: scheme === 'light' ? '0px 4px 12px rgba(181, 56, 39, 0.28)' : 'none',
+          }}>
+          <Icon name={item.icon} color={c.onAccent} size={icon(size.disc * 0.44)} />
+        </View>
       </Pressable>
     );
   }
   const w = k(size.pill.width);
   const h = k(size.pill.height);
-  const tone = active ? c.brand : c.muted;
+  const tone = active ? c.accent : c.muted;
   return (
-    <Pressable {...common} style={styles.railItem}>
-      {({ pressed }) => (
-        <View style={[styles.railPill, { width: w, height: h, borderRadius: w / 2, gap: k(3), paddingHorizontal: k(5), transform: [{ scale: pressed ? 0.94 : 1 }] }]}>
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              StyleSheet.absoluteFill,
-              {
-                borderRadius: w / 2,
-                backgroundColor: RAIL_ACTIVE_TINT,
-                opacity: spring.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 1, 1], extrapolate: 'clamp' }),
-                transform: [{ scale: spring.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }],
-              },
-            ]}
-          />
-          {pressed && !active ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: w / 2, backgroundColor: c.surfaceAlt }]} /> : null}
-          {/* Wrapped so web stacks the icon above the absolutely positioned highlight (bare <svg> is not positioned). */}
-          <View>
-            <Icon name={item.icon} color={tone} size={icon(size.icon)} />
-          </View>
-          {size.labels ? (
-            <Text
-              numberOfLines={1}
-              style={[styles.label, { fontSize: Math.round(size.label * m * 2) / 2, lineHeight: k(size.label + 5), color: tone, ...(active ? FONT.bold : FONT.semibold) }]}>
-              {item.label}
-            </Text>
-          ) : null}
+    <Pressable {...common} style={({ pressed }) => [styles.railItem, { opacity: pressed ? 0.75 : 1 }]}>
+      <View style={[styles.railPill, { width: w, height: h, borderRadius: w / 2, gap: k(4), paddingHorizontal: k(5) }]}>
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              borderRadius: w / 2,
+              backgroundColor: c.accentSoft,
+              opacity: spring.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 1, 1], extrapolate: 'clamp' }),
+              transform: [{ scale: spring.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }) }],
+            },
+          ]}
+        />
+        <View>
+          <Icon name={item.icon} color={tone} size={icon(size.icon)} />
         </View>
-      )}
+        {size.labels ? (
+          <Text
+            numberOfLines={1}
+            style={[styles.label, { fontSize: k(size.label), lineHeight: k(size.label + 4), color: tone, ...(active ? FONT.semibold : FONT.medium) }]}>
+            {item.label}
+          </Text>
+        ) : null}
+      </View>
     </Pressable>
   );
 }
 
-/** 0 → 1 spring that follows `active`: the espresso pill pops in when its tab becomes current. */
+/** 0 → 1 spring that follows `active` smoothly without heavy bounce. */
 function useActiveSpring(active: boolean) {
   const [v] = useState(() => new Animated.Value(active ? 1 : 0));
   useEffect(() => {
-    Animated.spring(v, { toValue: active ? 1 : 0, useNativeDriver: Platform.OS !== 'web', speed: 20, bounciness: 8 }).start();
+    Animated.timing(v, { toValue: active ? 1 : 0, duration: 180, useNativeDriver: Platform.OS !== 'web' }).start();
   }, [active, v]);
   return v;
 }
 
-/**
- * One bottom-bar tab. `m` is the device factor. Icons are passed at `m / uiScale` because `Icon` applies
- * the factor.
- */
+/** One bottom-bar tab on portrait phone: slim accent pill around icon + concise BeVietnamPro label. */
 function NavButton({
   item,
   active,
@@ -392,14 +431,13 @@ function NavButton({
   onPress: () => void;
   m: number;
 }) {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const s = useUiScale();
-  const spring = useActiveSpring(active);
   const k = (n: number) => Math.round(n * m);
   const icon = (n: number) => Math.round((n * m) / s);
-  const label = { fontSize: Math.round(13 * m * 2) / 2, lineHeight: k(17) };
+  const labelStyle = { fontSize: k(11), lineHeight: k(14) };
+
   if (item.primary) {
-    const disc = k(52);
     return (
       <Pressable
         testID={item.testID}
@@ -407,37 +445,32 @@ function NavButton({
         accessibilityLabel={item.label}
         accessibilityState={{ selected: active }}
         onPress={onPress}
-        style={styles.barItem}>
-        {({ pressed }) => (
-          <>
-            <View
-              style={[
-                styles.scanRing,
-                { marginTop: -k(5), borderColor: active ? c.espresso : 'transparent', transform: [{ scale: pressed ? 0.92 : 1 }] },
-              ]}>
-              <View
-                style={{
-                  width: disc,
-                  height: disc,
-                  borderRadius: disc / 2,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: pressed ? c.accentDisplay : c.accent,
-                  boxShadow: '0px 6px 14px rgba(181, 56, 39, 0.32)',
-                }}>
-                <Icon name={item.icon} color={c.onAccent} size={icon(24)} />
-              </View>
-            </View>
-            <Text numberOfLines={1} style={[styles.label, label, { color: c.text, ...FONT.bold }]}>
-              {item.label}
-            </Text>
-          </>
-        )}
+        style={({ pressed }) => [styles.barItem, { minHeight: 48, opacity: pressed ? 0.84 : 1 }]}>
+        <View
+          style={{
+            width: k(48),
+            height: k(32),
+            borderRadius: k(12),
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: active && scheme === 'light' ? c.accentDisplay : c.accent,
+            boxShadow: scheme === 'light' ? '0px 4px 10px rgba(181, 56, 39, 0.24)' : 'none',
+          }}>
+          <Icon name={item.icon} color={c.onAccent} size={icon(19)} />
+        </View>
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.82}
+          maxFontSizeMultiplier={1.15}
+          style={[styles.label, labelStyle, { marginTop: k(4), color: active ? c.accent : c.text, ...FONT.semibold }]}>
+          {item.label}
+        </Text>
       </Pressable>
     );
   }
-  const pillRadius = k(18);
-  const pill = [styles.barPill, { maxWidth: k(72), height: k(62) }];
+
+  const tone = active ? c.accent : c.muted;
   return (
     <Pressable
       testID={item.testID}
@@ -445,73 +478,55 @@ function NavButton({
       accessibilityLabel={item.label}
       accessibilityState={{ selected: active }}
       onPress={onPress}
-      style={styles.barItem}>
-      {({ pressed }) => (
-        <View style={[pill, { gap: Math.max(1, k(3)), transform: [{ scale: pressed ? 0.94 : 1 }] }]}>
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              StyleSheet.absoluteFill,
-              {
-                borderRadius: pillRadius,
-                backgroundColor: c.espresso,
-                boxShadow: '0px 3px 6px rgba(59, 42, 32, 0.18), 0px 10px 22px rgba(59, 42, 32, 0.32)',
-                opacity: spring.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 1, 1], extrapolate: 'clamp' }),
-                transform: [{ scale: spring.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }],
-              },
-            ]}
-          />
-          {pressed && !active ? (
-            <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: pillRadius, backgroundColor: c.surfaceAlt }]} />
-          ) : null}
-          {/* Wrapped so web stacks the icon above the absolutely positioned pill (bare <svg> is not positioned). */}
-          <View>
-            <Icon name={item.icon} color={active ? c.onEspresso : c.muted} size={icon(24)} />
-          </View>
-          <Text
-            numberOfLines={1}
-            style={[styles.label, label, { color: active ? c.onEspresso : c.muted, ...(active ? FONT.bold : FONT.semibold) }]}>
-            {item.label}
-          </Text>
-        </View>
-      )}
+      style={({ pressed }) => [styles.barItem, { minHeight: 48, opacity: pressed ? 0.72 : 1 }]}>
+      <View
+        style={{
+          width: k(48),
+          height: k(32),
+          borderRadius: k(16),
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: active ? c.accentSoft : 'transparent',
+        }}>
+        <Icon name={item.icon} color={tone} size={icon(20)} />
+      </View>
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.82}
+        maxFontSizeMultiplier={1.15}
+        style={[styles.label, labelStyle, { marginTop: k(4), color: tone, ...(active ? FONT.semibold : FONT.medium) }]}>
+        {item.label}
+      </Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  topRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
-  topIcon: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  topRow: { flexDirection: 'row', alignItems: 'center' },
   badge: {
     position: 'absolute',
-    top: 5,
-    right: 4,
-    minWidth: 18,
-    height: 18,
+    top: -2,
+    right: -2,
+    minWidth: 17,
+    height: 17,
     borderRadius: 9,
-    borderWidth: 2,
+    borderWidth: 1.5,
     paddingHorizontal: 3,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeText: { ...FONT.bold, fontSize: 10, lineHeight: 12 },
+  badgeText: { ...FONT.bold, fontSize: 10, lineHeight: 12, fontVariant: ['tabular-nums'] },
   bar: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    borderTopWidth: 1,
+    alignItems: 'center',
+    borderTopWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: space.xs,
-    boxShadow: '0px -2px 6px rgba(59, 42, 32, 0.06), 0px -10px 28px rgba(59, 42, 32, 0.12)',
   },
-  barItem: { flex: 1, minWidth: 0, alignItems: 'center' },
-  barPill: { width: '100%', borderRadius: 18, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 },
-  scanRing: { borderWidth: 3, borderRadius: 999, padding: 2 },
+  barItem: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', paddingVertical: 2 },
   label: { textAlign: 'center' },
   railDock: { position: 'absolute', justifyContent: 'center' },
-  rail: {
-    alignItems: 'center',
-    // Floats above the page: a tight contact shadow for the edge plus a wide, soft drop below.
-    boxShadow: '0px 2px 8px rgba(59, 42, 32, 0.14), 0px 20px 44px rgba(59, 42, 32, 0.28)',
-  },
+  rail: { alignItems: 'center' },
   railItem: { alignItems: 'center' },
   railPill: { alignItems: 'center', justifyContent: 'center' },
 });
