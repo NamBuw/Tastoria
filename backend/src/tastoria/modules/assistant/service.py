@@ -1,6 +1,7 @@
 """Kitchen assistant (ML module B): an LLM agent loop with tools over the user's fridge and the recipe catalog.
 
-Flow of one request: the app sends the conversation (history lives on the device) → system prompt + turns go to the
+Flow of one request: the app sends the conversation (history lives on the device) → small talk ("hi", "cảm ơn") is
+answered at once by ``smalltalk``, without the LLM → otherwise system prompt + turns go to the
 LLM with the tool list → the LLM may call tools (read fridge, rank dishes with module A, read a recipe, check an
 ingredient list) for up to ``max_rounds`` rounds → its final text, the tools it used and the catalog dishes it
 mentioned come back. Nothing of the conversation is stored on the server.
@@ -19,7 +20,7 @@ from sqlalchemy.orm import Session
 from tastoria.core.auth import AuthUser
 from tastoria.core.config import Settings
 from tastoria.core.errors import ApiError, ProblemCode
-from tastoria.modules.assistant import tools
+from tastoria.modules.assistant import smalltalk, tools
 from tastoria.modules.assistant.nim import NimClient
 from tastoria.modules.assistant.schemas import AssistantMessageIn, AssistantReplyOut, AssistantToolUse
 from tastoria.modules.meal.service import MealDeps
@@ -43,6 +44,9 @@ Quy trình bắt buộc:
    người dùng đã trả lời hoặc đã gần đủ đồ mới hướng dẫn nấu, theo đúng những gì họ có. Mở đầu công thức tự soạn bằng
    dòng "⚠️ Công thức do AI soạn, chưa được kiểm chứng."
 5. Nguyên liệu có "khong_hop_ho_so": không dùng, đề xuất thứ khác, không đoán lý do sức khỏe.
+
+Chỉ gọi công cụ khi tin nhắn mới nhất cần tới. Tin xã giao, nhận xét hay ngoài chuyện bếp núc: trả lời 1–2 câu, không
+gọi công cụ, không liệt kê tủ lạnh, không nhắc lại danh sách món đã đưa.
 
 Quy tắc: không bịa nguyên liệu trong tủ; chỉ dựa vào kết quả công cụ. Chỉ nói "theo kho ứng dụng" khi
 lay_cong_thuc trả về công thức đó; công thức tự soạn luôn có dòng cảnh báo ở bước 4. Không tư vấn y tế.
@@ -119,6 +123,11 @@ def reply(session: Session, deps: AssistantDeps, user: AuthUser, body: Assistant
         raise ApiError(400, ProblemCode.invalid_request, "Tin nhắn cuối phải là của người dùng.")
     if deps.client is None:
         raise ApiError(503, ProblemCode.service_unavailable, "Trợ lý bếp chưa được bật trên máy chủ (thiếu khóa NIM).")
+
+    previous = next((t.content for t in reversed(body.messages[:-1]) if t.role == "assistant"), None)
+    quick = smalltalk.answer(body.messages[-1].content, previous)
+    if quick is not None:
+        return AssistantReplyOut(reply=quick, tools_used=[], recipes=[], model="smalltalk")
 
     ctx = tools.Context(session, deps.meal, user, user_text=body.messages[-1].content)
     # The fridge is read up front, every time: the agent always starts from what the user has, one LLM round saved.

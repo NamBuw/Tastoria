@@ -1,117 +1,299 @@
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { Fragment, useMemo, useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { type ComponentRef, Fragment, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Animated,
+  BackHandler,
+  Easing,
+  FlatList,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  type TextStyle,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { api, ApiError, call, isCode } from '@/api/client';
 import { errorText } from '@/api/errors';
 import { useSession } from '@/auth/session';
-import { Icon } from '@/components/domain';
-import { Button, Card, Screen, T } from '@/components/ui';
+import { ChatComposer } from '@/components/ChatComposer';
+import { Icon, type IconName, SVG_HIDDEN } from '@/components/domain';
+import { TabEnter } from '@/components/tabMotion';
+import { Button, Card, T } from '@/components/ui';
 import { type Chat, chatGroup, type ChatMessage, searchChats, turnsForRequest, useAssistantChats } from '@/lib/assistantChats';
 import { uuid } from '@/lib/ids';
-import { FONT, space, useContentColumn, useScaled, useTheme } from '@/theme';
+import { PANTRY_HREF } from '@/lib/nav';
+import { groupLotsByIngredient } from '@/lib/pantryDisplay';
+import { usePhonePortrait } from '@/lib/usePhonePortrait';
+import { useLots } from '@/lib/queries';
+import { useReveal } from '@/lib/useReveal';
+import { FONT, isCompactRail, RAIL, space, TABLET_MIN, useContentColumn, useScaled, useTheme } from '@/theme';
 
-/** Sidebar sits beside the chat from this content width; below it, it slides over the chat. */
-const INLINE_SIDEBAR_MIN = 760;
+/** Largest size of the framed chat on tablets and web. */
+const FRAME_MAX = { width: 1180, height: 900 } as const;
+/** Wall left visible around the frame, so its shadow has somewhere to fall. */
+const FRAME_MARGIN = { x: RAIL.gap, top: 28, bottom: 40 } as const;
+/** From this frame width the chat list starts open. */
+const SIDEBAR_OPEN_FROM = 900;
+/** Web only: the search field shows no browser focus ring. */
+const NO_RING = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null;
+/** Reading width of messages and composer inside the chat. */
+const READING_MAX = 780;
 
-const STARTERS = [
-  'Tối nay nấu gì với đồ trong tủ?',
-  'Món canh nào nấu dưới 20 phút?',
-  'Hướng dẫn nấu Trứng đúc thịt với đồ tôi có',
-  'Cho tôi công thức beefsteak Wellington',
+const STARTERS: readonly { icon: IconName; text: string }[] = [
+  { icon: 'pot', text: 'Tối nay nấu gì với đồ trong tủ?' },
+  { icon: 'clock', text: 'Món canh nào nấu dưới 20 phút?' },
+  { icon: 'book', text: 'Hướng dẫn nấu Trứng đúc thịt với đồ tôi có' },
+  { icon: 'sparkle', text: 'Cho tôi công thức beefsteak Wellington' },
 ];
 
 /**
  * Trợ lý bếp (ML module B): a chat with an agent that reads the fridge, ranks dishes (module A), reads catalog
- * recipes and checks the ingredients of dishes outside the catalog. A ChatGPT-like sidebar (new chat, search,
- * recent chats) opens and closes on the left; chats are stored on this device only.
+ * recipes and checks the ingredients of dishes outside the catalog. Chats are stored on this device only.
+ *
+ * Tablets and web: one frame hung on a warm wall, like a picture. Its size depends on the window only: opening the
+ * chat list takes room from the chat beside it, the frame stays as it is. Phones: no frame, the chat sits
+ * straight on the page, and the whole page slides right to uncover the list.
  */
 export default function AssistantScreen() {
+  const { c } = useTheme();
+  const k = useScaled();
   const { user } = useSession();
   const store = useAssistantChats(user?.id);
+  const win = useWindowDimensions();
+  const safe = useSafeAreaInsets();
   const col = useContentColumn();
-  const inline = col.width >= INLINE_SIDEBAR_MIN;
-  const [sidebarOpen, setSidebarOpen] = useState(inline);
+  const framed = win.width >= TABLET_MIN && !isCompactRail(win.height);
+  // Same gap between the rail and the frame as between the frame and the window's right edge.
+  const left = RAIL.left + RAIL.width + FRAME_MARGIN.x + safe.left;
+  const right = FRAME_MARGIN.x + safe.right;
+  const frameWidth = Math.min(FRAME_MAX.width, win.width - left - right);
+  const listWidth = k(frameWidth >= SIDEBAR_OPEN_FROM ? 280 : 236);
+
+  const [listOpen, setListOpen] = useState(framed && frameWidth >= SIDEBAR_OPEN_FROM);
+  const [searchFirst, setSearchFirst] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   // The chat pane restarts when the user picks a chat or a new one, not when its first message creates the chat.
   const [paneKey, setPaneKey] = useState('new-0');
   const [query, setQuery] = useState('');
-  const active = store.get(activeId);
+  usePhonePortrait();
 
   const pick = (id: string | null) => {
     setActiveId(id);
-    setPaneKey(id ?? `new-${Date.now()}`);
-    if (!inline) setSidebarOpen(false);
+    setPaneKey(id ?? `new-${uuid()}`);
   };
-
-  const sidebar = (
+  const openList = (search: boolean) => {
+    setSearchFirst(search);
+    setListOpen(true);
+  };
+  const panel = (close: () => void, after: () => void) => (
     <Sidebar
+      phone={!framed}
       chats={store.chats}
       activeId={activeId}
       query={query}
+      autoFocusSearch={framed && searchFirst}
       onQuery={setQuery}
-      onPick={pick}
-      onNew={() => pick(null)}
+      onPick={(id) => {
+        pick(id);
+        after();
+      }}
+      onNew={() => {
+        pick(null);
+        after();
+      }}
       onDelete={(id) => {
         store.remove(id);
         if (id === activeId) setActiveId(null);
       }}
-      onClose={() => setSidebarOpen(false)}
+      onClose={close}
+    />
+  );
+  const chat = (
+    <ChatPane
+      key={paneKey}
+      framed={framed}
+      chat={store.get(activeId)}
+      onOpenList={() => {
+        Keyboard.dismiss();
+        setDrawerOpen(true);
+      }}
+      onNew={() => pick(null)}
+      consent={store.consent}
+      onConsent={store.setConsent}
+      onCreate={(m) => {
+        const made = store.create(m);
+        setActiveId(made.id);
+        return made.id;
+      }}
+      onUpdate={store.update}
+      getChat={store.get}
     />
   );
 
   return (
-    <Screen testID="screen-assistant" scroll={false}>
-      <View style={{ flex: 1, flexDirection: 'row', gap: inline && sidebarOpen ? space.lg : 0 }}>
-        {inline && sidebarOpen ? <View style={{ width: 280 }}>{sidebar}</View> : null}
-        <ChatPane
-          key={paneKey}
-          chat={active}
-          showToggle={!(inline && sidebarOpen)}
-          onToggleSidebar={() => setSidebarOpen((v) => !v)}
-          onNew={() => pick(null)}
-          consent={store.consent}
-          onConsent={store.setConsent}
-          onCreate={(m) => {
-            const c = store.create(m);
-            setActiveId(c.id);
-            return c.id;
-          }}
-          onUpdate={store.update}
-          getChat={store.get}
-        />
-        {!inline && sidebarOpen ? (
-          <View style={StyleSheet.absoluteFill} testID="assistant-sidebar-overlay">
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Đóng lịch sử trò chuyện"
-              onPress={() => setSidebarOpen(false)}
-              style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(20,14,10,0.35)' }]}
-            />
-            <View style={{ width: '86%', maxWidth: 340, flex: 1 }}>{sidebar}</View>
+    <View testID="screen-assistant" style={{ flex: 1, backgroundColor: c.bg }}>
+      {framed ? <Wall /> : null}
+      <TabEnter>
+        {framed ? (
+          <View style={[styles.wall, { paddingLeft: left, paddingRight: right, paddingTop: FRAME_MARGIN.top, paddingBottom: FRAME_MARGIN.bottom + safe.bottom }]}>
+            <ChatFrame width={frameWidth}>
+              <SidePanel open={listOpen} width={listWidth} strip={k(60)}>
+                {listOpen ? (
+                  panel(() => setListOpen(false), () => {})
+                ) : (
+                  <View style={{ alignItems: 'center', gap: k(6), paddingVertical: k(12) }}>
+                    <IconBtn icon="sidebar" label="Mở lịch sử trò chuyện" onPress={() => openList(false)} testID="assistant-sidebar-open" />
+                    <IconBtn icon="edit" label="Trò chuyện mới" onPress={() => pick(null)} testID="assistant-new-icon" />
+                    <IconBtn icon="search" label="Tìm đoạn chat" onPress={() => openList(true)} testID="assistant-search-icon" />
+                  </View>
+                )}
+              </SidePanel>
+              {chat}
+            </ChatFrame>
           </View>
-        ) : null}
-      </View>
-    </Screen>
+        ) : (
+          <SlidePage open={drawerOpen} onClosed={() => setDrawerOpen(false)} panel={(close) => panel(close, close)}>
+            <View style={{ flex: 1, paddingLeft: col.left - space.lg, paddingRight: col.right - space.lg }}>{chat}</View>
+          </SlidePage>
+        )}
+      </TabEnter>
+    </View>
   );
 }
+
+// ---- frame -------------------------------------------------------------------------------------------------------
+
+/** Warm wall behind the frame. */
+function Wall() {
+  const { c } = useTheme();
+  return (
+    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" {...SVG_HIDDEN}>
+      <Defs>
+        <LinearGradient id="chatWall" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={c.authTop} />
+          <Stop offset="1" stopColor={c.authBottom} />
+        </LinearGradient>
+      </Defs>
+      <Rect x="0" y="0" width="100%" height="100%" fill="url(#chatWall)" />
+    </Svg>
+  );
+}
+
+function ChatFrame({ width, children }: { width: number; children: ReactNode }) {
+  const { c, scheme } = useTheme();
+  const k = useScaled();
+  const r = k(14);
+  // The shadow sits on an outer view: the inner one clips its children to the rounded corners.
+  return (
+    <View testID="assistant-frame" style={{ width, flex: 1, maxHeight: FRAME_MAX.height, borderRadius: r, backgroundColor: c.surface, boxShadow: FRAME_SHADOW[scheme] }}>
+      <View style={[styles.frame, { borderRadius: r, borderColor: c.hairline }]}>{children}</View>
+    </View>
+  );
+}
+
+/** Contact shadow, drop shadow and a wide soft one below: the frame reads as hanging off the wall. */
+const FRAME_SHADOW = {
+  light: '0px 2px 4px rgba(59, 42, 32, 0.22), 0px 16px 28px -6px rgba(59, 42, 32, 0.34), 0px 40px 64px -16px rgba(59, 42, 32, 0.46)',
+  dark: '0px 2px 4px rgba(0, 0, 0, 0.5), 0px 16px 28px -6px rgba(0, 0, 0, 0.6), 0px 40px 64px -16px rgba(0, 0, 0, 0.8)',
+} as const;
+
+/** Left part of the frame: a narrow icon strip, or the chat list. Its width slides; the chat takes what is left. */
+function SidePanel({ open, width, strip, children }: { open: boolean; width: number; strip: number; children: ReactNode }) {
+  const { c } = useTheme();
+  const [v] = useState(() => new Animated.Value(open ? 1 : 0));
+  useEffect(() => {
+    // Width cannot run on the native driver.
+    const anim = Animated.timing(v, { toValue: open ? 1 : 0, duration: 200, easing: Easing.out(Easing.cubic), useNativeDriver: false });
+    anim.start();
+    return () => anim.stop();
+  }, [open, v]);
+  return (
+    <Animated.View style={[styles.side, { width: v.interpolate({ inputRange: [0, 1], outputRange: [strip, width] }), backgroundColor: c.surfaceAlt, borderRightColor: c.hairline }]}>
+      <View style={{ flex: 1, width: open ? width : strip }}>{children}</View>
+    </Animated.View>
+  );
+}
+
+/**
+ * Phones: the chat list lies under the page. Opening it slides the page to the right, rounded and dimmed, with a
+ * strip still in view; tapping that strip slides it back.
+ */
+function SlidePage({ open, onClosed, panel, children }: { open: boolean; onClosed: () => void; panel: (close: () => void) => ReactNode; children: ReactNode }) {
+  const { c } = useTheme();
+  const k = useScaled();
+  const { width: screen } = useWindowDimensions();
+  const width = Math.min(Math.round(screen * 0.78), k(340));
+  const [v] = useState(() => new Animated.Value(0));
+  const close = useCallback(
+    () => Animated.timing(v, { ...SLIDE, toValue: 0 }).start(({ finished }) => (finished ? onClosed() : undefined)),
+    [v, onClosed],
+  );
+  useEffect(() => {
+    if (open) Animated.timing(v, { ...SLIDE, toValue: 1 }).start();
+  }, [open, v]);
+  useEffect(() => {
+    if (!open) return;
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      close();
+      return true;
+    });
+    return () => back.remove();
+  }, [open, close]);
+  const corner = open ? { borderTopLeftRadius: k(30), borderBottomLeftRadius: k(30) } : null;
+  return (
+    <View style={{ flex: 1, overflow: 'hidden', backgroundColor: open ? c.surface : c.bg }}>
+      {open ? <View style={[styles.under, { width }]}>{panel(close)}</View> : null}
+      <Animated.View
+        style={[
+          { flex: 1, backgroundColor: c.bg, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, width] }) }] },
+          corner,
+          open ? { boxShadow: '-6px 0px 30px rgba(28, 20, 15, 0.22)' } : null,
+        ]}>
+        <View style={[{ flex: 1, overflow: 'hidden' }, corner]}>
+          {children}
+          {open ? (
+            <Animated.View style={[StyleSheet.absoluteFill, { opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0, 0.55] }), backgroundColor: c.bg }]}>
+              <Pressable testID="assistant-sidebar-close" accessibilityRole="button" accessibilityLabel="Đóng lịch sử trò chuyện" onPress={close} style={{ flex: 1 }} />
+            </Animated.View>
+          ) : null}
+        </View>
+      </Animated.View>
+    </View>
+  );
+}
+
+const SLIDE = { duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' };
 
 // ---- sidebar -----------------------------------------------------------------------------------------------------
 
 function Sidebar({
+  phone,
   chats,
   activeId,
   query,
+  autoFocusSearch,
   onQuery,
   onPick,
   onNew,
   onDelete,
   onClose,
 }: {
+  /** Phone layout: title with a search button, then the list, and a floating new-chat button at the foot. */
+  phone: boolean;
   chats: Chat[];
   activeId: string | null;
   query: string;
+  autoFocusSearch: boolean;
   onQuery: (q: string) => void;
   onPick: (id: string) => void;
   onNew: () => void;
@@ -133,107 +315,178 @@ function Sidebar({
     return out;
   }, [found]);
 
-  return (
+  const [searching, setSearching] = useState(!!query);
+  const search = (
     <View
-      testID="assistant-sidebar"
-      style={[styles.sidebar, { borderRadius: k(20), backgroundColor: c.surfaceCard, borderColor: c.hairline, padding: k(10), gap: k(8) }]}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <IconBtn icon="sidebar" label="Đóng thanh bên" onPress={onClose} testID="assistant-sidebar-close" />
-        <IconBtn icon="edit" label="Trò chuyện mới" onPress={onNew} testID="assistant-new-icon" />
-      </View>
-      <SideRow icon="plus" label="Trò chuyện mới" onPress={onNew} testID="assistant-new" />
-      <View style={[styles.search, { height: k(40), borderRadius: k(12), backgroundColor: c.surfaceAlt, paddingHorizontal: k(10) }]}>
-        <Icon name="search" size={16} color={c.muted} />
-        <TextInput
-          testID="assistant-search"
-          accessibilityLabel="Tìm đoạn chat"
-          value={query}
-          onChangeText={onQuery}
-          placeholder="Tìm đoạn chat"
-          placeholderTextColor={c.muted}
-          autoCapitalize="none"
-          style={{ flex: 1, minWidth: 0, height: '100%', ...FONT.regular, fontSize: k(14), color: c.text }}
-        />
-      </View>
-      <FlatList
-        data={rows}
-        keyExtractor={(r) => (r.kind === 'group' ? `g-${r.label}` : r.chat.id)}
-        style={{ flex: 1 }}
-        ListEmptyComponent={
-          <Text style={{ ...FONT.regular, fontSize: k(13), color: c.muted, padding: k(8) }}>
-            {query ? 'Không thấy đoạn chat nào khớp.' : 'Chưa có cuộc trò chuyện nào.'}
-          </Text>
-        }
-        renderItem={({ item }) =>
-          item.kind === 'group' ? (
-            <Text style={{ ...FONT.semibold, fontSize: k(12), color: c.muted, paddingHorizontal: k(8), paddingTop: k(12), paddingBottom: k(4) }}>
-              {item.label}
-            </Text>
-          ) : (
-            <ChatRow chat={item.chat} active={item.chat.id === activeId} onPress={() => onPick(item.chat.id)} onDelete={() => onDelete(item.chat.id)} />
-          )
-        }
+      style={[
+        styles.search,
+        { height: k(phone ? 46 : 42), borderRadius: k(phone ? 23 : 12), borderColor: c.hairline, backgroundColor: c.surface, paddingHorizontal: k(12) },
+        phone ? { flex: 1 } : null,
+      ]}>
+      <Icon name="search" size={16} color={c.muted} />
+      <TextInput
+        testID="assistant-search"
+        accessibilityLabel="Tìm đoạn chat"
+        autoFocus={phone || autoFocusSearch}
+        value={query}
+        onChangeText={onQuery}
+        placeholder="Tìm đoạn chat"
+        placeholderTextColor={c.muted}
+        autoCapitalize="none"
+        style={{ flex: 1, minWidth: 0, height: '100%', ...FONT.regular, fontSize: k(phone ? 16 : 15), color: c.text, ...NO_RING }}
       />
+    </View>
+  );
+  const list = (
+    <FlatList
+      data={rows}
+      keyExtractor={(r) => (r.kind === 'group' ? `g-${r.label}` : r.chat.id)}
+      style={{ flex: 1 }}
+      contentContainerStyle={phone ? { paddingBottom: k(84) } : null}
+      keyboardShouldPersistTaps="handled"
+      ListEmptyComponent={
+        <Text style={{ ...FONT.regular, fontSize: k(phone ? 16 : 14), lineHeight: k(phone ? 23 : 20), color: c.muted, padding: k(8) }}>
+          {query ? 'Không thấy đoạn chat nào khớp.' : 'Các cuộc chat sẽ được lưu ở đây để bạn mở lại và hỏi tiếp.'}
+        </Text>
+      }
+      renderItem={({ item }) =>
+        item.kind === 'group' ? (
+          <Text style={{ ...FONT.semibold, fontSize: k(phone ? 13 : 12), color: c.muted, paddingHorizontal: k(8), paddingTop: k(12), paddingBottom: k(4) }}>
+            {item.label}
+          </Text>
+        ) : (
+          <ChatRow
+            chat={item.chat}
+            phone={phone}
+            active={item.chat.id === activeId}
+            onPress={() => onPick(item.chat.id)}
+            onDelete={() => onDelete(item.chat.id)}
+          />
+        )
+      }
+    />
+  );
+
+  if (phone) {
+    return (
+      <View testID="assistant-sidebar" style={{ flex: 1, paddingHorizontal: k(12), paddingTop: k(6), gap: k(8) }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(8), minHeight: k(54) }}>
+          {searching ? (
+            search
+          ) : (
+            <Text accessibilityRole="header" numberOfLines={1} style={{ flex: 1, paddingLeft: k(8), ...FONT.display, fontSize: k(24), color: c.text }}>
+              Trợ lý bếp
+            </Text>
+          )}
+          <IconBtn
+            round
+            icon={searching ? 'close' : 'search'}
+            label={searching ? 'Thôi tìm' : 'Tìm đoạn chat'}
+            testID="assistant-search-icon"
+            onPress={() => {
+              if (searching) onQuery('');
+              setSearching(!searching);
+            }}
+          />
+        </View>
+        {list}
+        <Pressable
+          testID="assistant-new"
+          accessibilityRole="button"
+          accessibilityLabel="Đoạn chat mới"
+          onPress={onNew}
+          style={({ pressed }) => [
+            styles.row,
+            styles.newPill,
+            { left: k(16), bottom: k(16), height: k(52), borderRadius: k(26), paddingHorizontal: k(22), backgroundColor: pressed ? c.accentDisplay : c.accent },
+          ]}>
+          <Icon name="edit" size={20} color={c.onAccent} />
+          <Text style={{ ...FONT.semibold, fontSize: k(17), color: c.onAccent }}>Đoạn chat</Text>
+        </Pressable>
+      </View>
+    );
+  }
+  return (
+    <View testID="assistant-sidebar" style={{ flex: 1, padding: k(12), gap: k(10) }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(8) }}>
+        <IconBtn icon="sidebar" label="Đóng thanh bên" onPress={onClose} testID="assistant-sidebar-close" />
+        <Text numberOfLines={1} style={{ flex: 1, ...FONT.display, fontSize: k(18), color: c.text }}>
+          Trợ lý bếp
+        </Text>
+      </View>
+      <Pressable
+        testID="assistant-new"
+        accessibilityRole="button"
+        onPress={onNew}
+        style={({ pressed }) => [
+          styles.row,
+          styles.newChat,
+          { height: k(44), borderRadius: k(12), borderColor: c.glow, backgroundColor: pressed ? c.accentSoft : c.surface },
+        ]}>
+        <Icon name="plus" size={18} color={c.accent} />
+        <Text style={{ ...FONT.semibold, fontSize: k(15), color: c.accent }}>Cuộc chat mới</Text>
+      </Pressable>
+      {search}
+      {list}
     </View>
   );
 }
 
-function ChatRow({ chat, active, onPress, onDelete }: { chat: Chat; active: boolean; onPress: () => void; onDelete: () => void }) {
+function ChatRow({ chat, phone, active, onPress, onDelete }: { chat: Chat; phone: boolean; active: boolean; onPress: () => void; onDelete: () => void }) {
   const { c } = useTheme();
   const k = useScaled();
   const [hover, setHover] = useState(false);
+  // The delete button sits beside the row's button, not inside it: web does not allow nested buttons.
   return (
-    <Pressable
-      testID="assistant-chat-row"
-      accessibilityRole="button"
-      accessibilityState={{ selected: active }}
-      accessibilityLabel={chat.title}
-      onPress={onPress}
-      onHoverIn={() => setHover(true)}
-      onHoverOut={() => setHover(false)}
-      style={({ pressed }) => [
-        styles.row,
-        { borderRadius: k(10), paddingVertical: k(8), paddingHorizontal: k(8), backgroundColor: active ? c.accentSoft : pressed || hover ? c.surfaceAlt : 'transparent' },
-      ]}>
-      <Text numberOfLines={1} style={{ flex: 1, ...FONT.medium, fontSize: k(14), color: c.text }}>
-        {chat.title}
-      </Text>
+    <View style={[styles.row, { borderRadius: k(10), paddingRight: k(8), backgroundColor: active ? c.accentSoft : hover ? c.surfaceAlt : 'transparent' }]}>
+      <Pressable
+        testID="assistant-chat-row"
+        accessibilityRole="button"
+        accessibilityState={{ selected: active }}
+        accessibilityLabel={chat.title}
+        onPress={onPress}
+        onHoverIn={() => setHover(true)}
+        onHoverOut={() => setHover(false)}
+        style={({ pressed }) => ({ flex: 1, minWidth: 0, paddingVertical: k(phone ? 12 : 8), paddingLeft: k(8), opacity: pressed ? 0.6 : 1 })}>
+        <Text numberOfLines={1} style={{ ...FONT.medium, fontSize: k(phone ? 17 : 14), color: c.text }}>
+          {chat.title}
+        </Text>
+      </Pressable>
       {active || hover ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={`Xoá ${chat.title}`} onPress={onDelete} hitSlop={8} testID="assistant-chat-delete">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Xoá ${chat.title}`}
+          onPress={onDelete}
+          onHoverIn={() => setHover(true)}
+          onHoverOut={() => setHover(false)}
+          hitSlop={8}
+          testID="assistant-chat-delete">
           <Icon name="trash" size={16} color={c.muted} />
         </Pressable>
       ) : null}
-    </Pressable>
+    </View>
   );
 }
 
-function SideRow({ icon, label, onPress, testID }: { icon: 'plus'; label: string; onPress: () => void; testID: string }) {
+function IconBtn({ icon, label, onPress, testID, round }: { icon: IconName; label: string; onPress: () => void; testID?: string; /** Raised circle (phones). */ round?: boolean }) {
   const { c } = useTheme();
   const k = useScaled();
-  return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [styles.row, { borderRadius: k(10), padding: k(8), backgroundColor: pressed ? c.surfaceAlt : 'transparent' }]}>
-      <Icon name={icon} size={18} color={c.text} />
-      <Text style={{ ...FONT.semibold, fontSize: k(14), color: c.text }}>{label}</Text>
-    </Pressable>
-  );
-}
-
-function IconBtn({ icon, label, onPress, testID }: { icon: 'sidebar' | 'edit'; label: string; onPress: () => void; testID?: string }) {
-  const { c } = useTheme();
-  const k = useScaled();
+  const [hover, setHover] = useState(false);
   return (
     <Pressable
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      hitSlop={6}
-      style={({ pressed }) => [styles.iconBtn, { width: k(40), height: k(40), borderRadius: k(10), backgroundColor: pressed ? c.surfaceAlt : 'transparent' }]}>
-      <Icon name={icon} size={20} color={c.text} />
+      onHoverIn={() => setHover(true)}
+      onHoverOut={() => setHover(false)}
+      hitSlop={4}
+      style={({ pressed }) => [
+        styles.iconBtn,
+        { width: k(42), height: k(42), borderRadius: k(12), backgroundColor: pressed || hover ? c.accentSoft : 'transparent' },
+        round ? [styles.round, { width: k(46), height: k(46), borderRadius: k(23), borderColor: c.hairline, backgroundColor: pressed ? c.accentSoft : c.surfaceCard }] : null,
+      ]}>
+      <Icon name={icon} size={21} color={c.text} />
     </Pressable>
   );
 }
@@ -241,9 +494,9 @@ function IconBtn({ icon, label, onPress, testID }: { icon: 'sidebar' | 'edit'; l
 // ---- chat ------------------------------------------------------------------------------------------------------------
 
 function ChatPane({
+  framed,
   chat,
-  showToggle,
-  onToggleSidebar,
+  onOpenList,
   onNew,
   consent,
   onConsent,
@@ -251,9 +504,9 @@ function ChatPane({
   onUpdate,
   getChat,
 }: {
+  framed: boolean;
   chat: Chat | null;
-  showToggle: boolean;
-  onToggleSidebar: () => void;
+  onOpenList: () => void;
   onNew: () => void;
   consent: boolean | null;
   onConsent: (v: boolean) => void;
@@ -263,10 +516,31 @@ function ChatPane({
 }) {
   const { c } = useTheme();
   const k = useScaled();
+  const router = useRouter();
+  const lots = useLots();
+  const pantryCount = useMemo(() => (lots.data ? groupLotsByIngredient(lots.data.items).length : null), [lots.data]);
   const [draft, setDraft] = useState('');
   const chatId = useRef<string | null>(chat?.id ?? null);
+  // One question at a time, known at once: `ask.isPending` only changes on the next render.
+  const sending = useRef(false);
   const list = useRef<FlatList<ChatMessage>>(null);
   const messages = chat?.messages ?? [];
+  // The answer that just arrived is written out bit by bit; older ones are simply there.
+  const [revealId, setRevealId] = useState<string | null>(null);
+  // Follow the newest text until the reader scrolls up, and again once they return to the end.
+  const follow = useRef(true);
+  const last = useRef({ y: 0, height: 0 });
+  const empty = messages.length === 0;
+  const ground = framed ? c.surface : c.bg;
+
+  // The keyboard's overlap is counted from the window's top, so the pane needs to know where it starts.
+  const pane = useRef<ComponentRef<typeof View>>(null);
+  const [paneTop, setPaneTop] = useState(0);
+  const measure = () => pane.current?.measureInWindow((_x, y) => setPaneTop(Math.round(y)));
+  const [stageHeight, setStageHeight] = useState(0);
+  const [dockHeight, setDockHeight] = useState(k(120));
+  // Keyboard open or a low window: only the greeting still fits beside the composer.
+  const low = stageHeight > 0 && stageHeight < k(framed ? 440 : 400);
 
   const ask = useMutation({
     mutationFn: async (id: string) => {
@@ -282,6 +556,7 @@ function ChatPane({
         recipes: r.recipes,
         tools: r.tools_used.map((t) => t.summary_vi),
       };
+      setRevealId(m.id);
       onUpdate(id, (ch) => ({ ...ch, updatedAt: m.at, messages: [...ch.messages, m] }));
     },
     onError: (e, id) => {
@@ -293,16 +568,21 @@ function ChatPane({
       const m: ChatMessage = { id: uuid(), role: 'assistant', content: text, at: Date.now(), error: true };
       onUpdate(id, (ch) => ({ ...ch, updatedAt: m.at, messages: [...ch.messages, m] }));
     },
+    onSettled: () => {
+      sending.current = false;
+    },
   });
 
   const send = (text: string) => {
     const t = text.trim();
-    if (!t || ask.isPending || !consent) return;
+    if (!t || sending.current || ask.isPending || !consent) return;
+    sending.current = true;
     const m: ChatMessage = { id: uuid(), role: 'user', content: t, at: Date.now() };
     let id = chatId.current;
     if (id && getChat(id)) onUpdate(id, (ch) => ({ ...ch, updatedAt: m.at, messages: [...ch.messages, m] }));
     else id = chatId.current = onCreate(m);
     setDraft('');
+    follow.current = true;
     ask.mutate(id);
   };
 
@@ -314,91 +594,153 @@ function ChatPane({
     ask.mutate(id);
   };
 
+  const starters = empty && consent && !(framed && low) ? <Starters rows={!framed} onPick={send} /> : null;
+  const gutter = k(framed ? 24 : 14);
+
   return (
-    <KeyboardAvoidingView style={{ flex: 1, minWidth: 0 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(8), marginBottom: k(8) }}>
-        {showToggle ? <IconBtn icon="sidebar" label="Mở lịch sử trò chuyện" onPress={onToggleSidebar} testID="assistant-sidebar-open" /> : null}
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <T v="h1" accessibilityRole="header" numberOfLines={1}>
-            {chat?.title ?? 'Trợ lý bếp'}
-          </T>
-        </View>
-        {showToggle && chat ? <IconBtn icon="edit" label="Trò chuyện mới" onPress={onNew} /> : null}
-      </View>
-
-      <FlatList
-        ref={list}
-        data={messages}
-        keyExtractor={(m) => m.id}
-        style={{ flex: 1 }}
-        contentContainerStyle={{ gap: k(12), paddingVertical: k(8), flexGrow: 1 }}
-        onContentSizeChange={() => list.current?.scrollToEnd({ animated: true })}
-        keyboardShouldPersistTaps="handled"
-        ListEmptyComponent={<Welcome consent={consent} onConsent={onConsent} onPick={send} />}
-        ListFooterComponent={ask.isPending ? <Typing /> : undefined}
-        renderItem={({ item, index }) => (
-          <Bubble msg={item} onRetry={item.error && index === messages.length - 1 && !ask.isPending ? retry : undefined} />
+    <View ref={pane} onLayout={measure} style={{ flex: 1, minWidth: 0 }}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={paneTop}>
+        {framed ? (
+          empty ? null : (
+            <View style={[styles.title, { height: k(52), borderBottomWidth: 1, borderBottomColor: c.hairline, paddingHorizontal: gutter }]}>
+              <Text accessibilityRole="header" numberOfLines={1} style={{ ...FONT.semibold, fontSize: k(16), color: c.text }}>
+                {chat?.title}
+              </Text>
+            </View>
+          )
+        ) : (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(8), height: k(62), paddingHorizontal: gutter }}>
+            <IconBtn round icon="menu" label="Mở lịch sử trò chuyện" onPress={onOpenList} testID="assistant-sidebar-open" />
+            <Text accessibilityRole="header" numberOfLines={1} style={{ flex: 1, textAlign: 'center', ...FONT.display, fontSize: k(18), color: c.text }}>
+              {chat?.title ?? 'Trợ lý bếp'}
+            </Text>
+            <IconBtn round icon="edit" label="Trò chuyện mới" onPress={onNew} testID="assistant-new-icon" />
+          </View>
         )}
-      />
 
-      {consent ? (
-        <View style={[styles.composer, { borderRadius: k(22), borderColor: c.hairline, backgroundColor: c.surfaceCard, paddingLeft: k(16), paddingRight: k(6), paddingVertical: k(6) }]}>
-          <TextInput
-            testID="assistant-input"
-            accessibilityLabel="Hỏi Trợ lý bếp"
-            value={draft}
-            onChangeText={setDraft}
-            placeholder="Hỏi nấu gì, cách nấu, thiếu đồ thì thay gì…"
-            placeholderTextColor={c.muted}
-            multiline
-            maxLength={4000}
-            onSubmitEditing={() => send(draft)}
-            blurOnSubmit={false}
-            onKeyPress={(e) => {
-              // Web: Enter sends, Shift+Enter breaks the line.
-              const ne = e.nativeEvent as unknown as { key: string; shiftKey?: boolean };
-              if (Platform.OS === 'web' && ne.key === 'Enter' && !ne.shiftKey) {
-                (e as unknown as { preventDefault?: () => void }).preventDefault?.();
-                send(draft);
-              }
-            }}
-            style={{ flex: 1, minWidth: 0, maxHeight: k(140), paddingVertical: k(8), ...FONT.regular, fontSize: k(16), color: c.text }}
-          />
-          <Pressable
-            testID="assistant-send"
-            accessibilityRole="button"
-            accessibilityLabel="Gửi"
-            disabled={!draft.trim() || ask.isPending}
-            onPress={() => send(draft)}
-            style={[styles.send, { width: k(40), height: k(40), backgroundColor: draft.trim() && !ask.isPending ? c.accent : c.surfaceAlt }]}>
-            <Icon name="send" size={18} color={draft.trim() && !ask.isPending ? c.onAccent : c.muted} />
-          </Pressable>
+        <View style={{ flex: 1 }} onLayout={(e) => setStageHeight(e.nativeEvent.layout.height)}>
+          {empty ? null : (
+            <FlatList
+              ref={list}
+              testID="assistant-messages"
+              data={messages}
+              keyExtractor={(m) => m.id}
+              style={StyleSheet.absoluteFill}
+              // Messages run on behind the floating composer; the end padding lets the last one clear it.
+              contentContainerStyle={[styles.reading, { gap: k(16), paddingHorizontal: gutter + k(6), paddingTop: k(16), paddingBottom: dockHeight + k(16) }]}
+              scrollIndicatorInsets={{ bottom: dockHeight }}
+              // Not scrollToEnd: it leaves out the end padding, and the last lines would stay behind the composer.
+              onContentSizeChange={(_w, h) => {
+                if (follow.current) list.current?.scrollToOffset({ offset: Math.max(0, h - stageHeight), animated: false });
+              }}
+              scrollEventThrottle={32}
+              onScroll={(e) => {
+                const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+                const left = contentSize.height - layoutMeasurement.height - contentOffset.y;
+                if (left < 40) follow.current = true;
+                // Content changing height moves the offset too; only a move at the same height is the reader's.
+                else if (contentSize.height === last.current.height && contentOffset.y < last.current.y - 2) follow.current = false;
+                last.current = { y: contentOffset.y, height: contentSize.height };
+              }}
+              keyboardDismissMode="interactive"
+              keyboardShouldPersistTaps="handled"
+              ListFooterComponent={ask.isPending ? <Typing /> : undefined}
+              renderItem={({ item, index }) => (
+                <Bubble msg={item} reveal={item.id === revealId} onRetry={item.error && index === messages.length - 1 && !ask.isPending ? retry : undefined} />
+              )}
+            />
+          )}
+
+          {/* The composer keeps its place in this tree whether it floats in the middle or at the foot, so typing
+              and focus carry on when the first message moves it down. */}
+          <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
+            <View key="above" pointerEvents={empty ? 'auto' : 'none'} style={{ flex: 1 }}>
+              {empty ? (
+                <ScrollView
+                  keyboardShouldPersistTaps="handled"
+                  contentContainerStyle={{ flexGrow: 1, justifyContent: framed && consent ? 'flex-end' : 'center', paddingHorizontal: gutter, paddingVertical: k(16), gap: k(20) }}>
+                  <Welcome consent={consent} onConsent={onConsent} low={low} />
+                </ScrollView>
+              ) : null}
+            </View>
+            <View key="dock" pointerEvents="box-none" onLayout={(e) => setDockHeight(Math.round(e.nativeEvent.layout.height))}>
+              {framed ? null : starters}
+              {empty ? null : <Fade color={ground} rise={k(28)} />}
+              {consent ? (
+                <View pointerEvents="box-none" style={[styles.reading, { paddingHorizontal: gutter, paddingTop: k(4), paddingBottom: k(framed ? 14 : 8), gap: k(8) }]}>
+                  <ChatComposer
+                    variant={framed ? 'card' : 'pill'}
+                    value={draft}
+                    onChange={setDraft}
+                    onSend={send}
+                    onFocus={measure}
+                    busy={ask.isPending}
+                    pantryCount={pantryCount}
+                    onAdd={() => router.push('/quet')}
+                    onPantry={() => router.push(PANTRY_HREF)}
+                  />
+                  <Text style={{ ...FONT.regular, fontSize: k(framed ? 12 : 11), color: c.muted, textAlign: 'center' }}>
+                    AI có thể sai. Công thức ngoài kho là do AI soạn, chưa kiểm chứng.
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+            <View key="below" pointerEvents="box-none" style={framed && empty && consent && !low ? { flex: 1, paddingHorizontal: gutter, paddingTop: k(8) } : null}>
+              {framed ? starters : null}
+            </View>
+          </View>
         </View>
-      ) : null}
-      <Text style={{ ...FONT.regular, fontSize: k(11), color: c.muted, textAlign: 'center', marginTop: k(6) }}>
-        AI có thể sai. Công thức ngoài kho là do AI soạn, chưa kiểm chứng.
-      </Text>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </View>
   );
 }
 
-function Welcome({ consent, onConsent, onPick }: { consent: boolean | null; onConsent: (v: boolean) => void; onPick: (t: string) => void }) {
+/** Messages dim as they pass behind the composer. */
+function Fade({ color, rise }: { color: string; rise: number }) {
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: -rise, bottom: 0 }}>
+      <Svg width="100%" height="100%" {...SVG_HIDDEN}>
+        <Defs>
+          <LinearGradient id="chatFade" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={color} stopOpacity={0} />
+            <Stop offset="0.3" stopColor={color} stopOpacity={0.6} />
+            <Stop offset="0.65" stopColor={color} stopOpacity={1} />
+            <Stop offset="1" stopColor={color} stopOpacity={1} />
+          </LinearGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100%" height="100%" fill="url(#chatFade)" />
+      </Svg>
+    </View>
+  );
+}
+
+function greeting(hour: number): string {
+  if (hour >= 4 && hour < 11) return 'Chào buổi sáng';
+  if (hour >= 11 && hour < 13) return 'Chào buổi trưa';
+  if (hour >= 13 && hour < 18) return 'Chào buổi chiều';
+  return 'Chào buổi tối';
+}
+
+function Welcome({ consent, onConsent, low }: { consent: boolean | null; onConsent: (v: boolean) => void; low: boolean }) {
   const { c } = useTheme();
   const k = useScaled();
   return (
-    <View style={{ flex: 1, justifyContent: 'center', gap: k(16), paddingVertical: k(24) }} testID="assistant-welcome">
+    <View style={{ gap: k(18), alignItems: 'center' }} testID="assistant-welcome">
       <View style={{ alignItems: 'center', gap: k(8) }}>
-        <View style={[styles.avatar, { width: k(56), height: k(56), backgroundColor: c.accentSoft }]}>
-          <Icon name="sparkle" size={28} color={c.accent} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(10) }}>
+          <Icon name="sparkle" size={30} color={c.glow} />
+          <Text accessibilityRole="header" style={{ flexShrink: 1, ...FONT.display, fontSize: k(28), lineHeight: k(36), color: c.text }}>
+            {greeting(new Date().getHours())}
+          </Text>
         </View>
-        <Text style={{ ...FONT.display, fontSize: k(22), color: c.text, textAlign: 'center' }}>Hôm nay nấu gì?</Text>
-        <Text style={{ ...FONT.regular, fontSize: k(14), color: c.muted, textAlign: 'center', maxWidth: 460 }}>
-          Trợ lý xem tủ lạnh của bạn trước, rồi gợi ý món và hướng dẫn nấu theo đúng đồ đang có. Món chưa có trong app, trợ lý
-          sẽ liệt kê nguyên liệu và hỏi lại bạn có gì.
-        </Text>
+        {low ? null : (
+          <Text style={{ ...FONT.regular, fontSize: k(15), lineHeight: k(22), color: c.muted, textAlign: 'center', maxWidth: k(420) }}>
+            Mình xem tủ lạnh của bạn trước, rồi gợi ý món và cách nấu theo đúng đồ đang có.
+          </Text>
+        )}
       </View>
       {consent === false ? (
-        <Card style={{ gap: space.sm }} testID="assistant-consent">
+        <Card style={{ gap: space.sm, maxWidth: k(520) }} testID="assistant-consent">
           <T v="title">Trước khi bắt đầu</T>
           <T v="small">
             Trợ lý bếp dùng dịch vụ AI bên ngoài (NVIDIA NIM). Để trả lời, nội dung trò chuyện và tên nguyên liệu trong tủ lạnh
@@ -407,19 +749,46 @@ function Welcome({ consent, onConsent, onPick }: { consent: boolean | null; onCo
           </T>
           <Button label="Đồng ý và bắt đầu" testID="assistant-consent-accept" onPress={() => onConsent(true)} />
         </Card>
-      ) : consent ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: k(8), justifyContent: 'center' }}>
-          {STARTERS.map((s) => (
-            <Pressable
-              key={s}
-              accessibilityRole="button"
-              onPress={() => onPick(s)}
-              style={({ pressed }) => [styles.starter, { borderRadius: k(14), padding: k(12), borderColor: c.hairline, backgroundColor: pressed ? c.surfaceAlt : c.surfaceCard }]}>
-              <Text style={{ ...FONT.medium, fontSize: k(14), color: c.text }}>{s}</Text>
-            </Pressable>
-          ))}
-        </View>
       ) : null}
+    </View>
+  );
+}
+
+/** Ready-made questions: chips under the card composer, or plain rows right above the phone's. */
+function Starters({ rows, onPick }: { rows: boolean; onPick: (t: string) => void }) {
+  const { c } = useTheme();
+  const k = useScaled();
+  if (rows) {
+    return (
+      <View style={{ paddingHorizontal: k(14), paddingBottom: k(10) }}>
+        {STARTERS.map((s) => (
+          <Pressable
+            key={s.text}
+            testID="assistant-starter"
+            accessibilityRole="button"
+            onPress={() => onPick(s.text)}
+            style={({ pressed }) => [styles.row, { minHeight: k(46), gap: k(14), paddingHorizontal: k(10), borderRadius: k(12), backgroundColor: pressed ? c.surfaceAlt : 'transparent' }]}>
+            <Icon name={s.icon} size={21} color={c.muted} />
+            <Text numberOfLines={1} style={{ flex: 1, ...FONT.medium, fontSize: k(16), color: c.muted }}>
+              {s.text}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+    );
+  }
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: k(8), justifyContent: 'center' }}>
+      {STARTERS.map((s) => (
+        <Pressable
+          key={s.text}
+          testID="assistant-starter"
+          accessibilityRole="button"
+          onPress={() => onPick(s.text)}
+          style={({ pressed }) => [styles.starter, { borderRadius: k(14), paddingVertical: k(10), paddingHorizontal: k(14), borderColor: c.hairline, backgroundColor: pressed ? c.accentSoft : c.surfaceCard }]}>
+          <Text style={{ ...FONT.medium, fontSize: k(14), color: c.text }}>{s.text}</Text>
+        </Pressable>
+      ))}
     </View>
   );
 }
@@ -435,7 +804,8 @@ function Typing() {
   );
 }
 
-function Bubble({ msg, onRetry }: { msg: ChatMessage; onRetry?: () => void }) {
+function Bubble({ msg, reveal, onRetry }: { msg: ChatMessage; reveal: boolean; onRetry?: () => void }) {
+  const { shown, done } = useReveal(msg.content, reveal);
   const { c } = useTheme();
   const k = useScaled();
   const router = useRouter();
@@ -454,9 +824,9 @@ function Bubble({ msg, onRetry }: { msg: ChatMessage; onRetry?: () => void }) {
           backgroundColor: mine ? c.accentSoft : msg.error ? c.warnSoft : 'transparent',
           ...(msg.error ? { paddingHorizontal: k(14), paddingVertical: k(10) } : null),
         }}>
-        {mine ? <Text style={{ ...FONT.regular, fontSize: k(15), lineHeight: k(22), color: c.text }}>{msg.content}</Text> : <Markdown text={msg.content} />}
+        {mine ? <Text style={{ ...FONT.regular, fontSize: k(15), lineHeight: k(22), color: c.text }}>{msg.content}</Text> : <Markdown text={shown} />}
       </View>
-      {msg.recipes?.length ? (
+      {done && msg.recipes?.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: k(8) }}>
           {msg.recipes.map((r) => (
             <Pressable
@@ -530,13 +900,18 @@ function Markdown({ text }: { text: string }) {
 }
 
 const styles = StyleSheet.create({
-  sidebar: { flex: 1, borderWidth: 1 },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  wall: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  frame: { flex: 1, flexDirection: 'row', overflow: 'hidden', borderWidth: 1 },
+  side: { overflow: 'hidden', borderRightWidth: 1 },
+  under: { position: 'absolute', left: 0, top: 0, bottom: 0 },
+  title: { alignItems: 'center', justifyContent: 'center' },
+  reading: { width: '100%', maxWidth: READING_MAX, alignSelf: 'center' },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  newChat: { justifyContent: 'center', borderWidth: 1 },
+  newPill: { position: 'absolute', boxShadow: '0px 8px 20px rgba(59, 42, 32, 0.28)' },
+  round: { borderWidth: 1, boxShadow: '0px 2px 8px rgba(59, 42, 32, 0.1)' },
   iconBtn: { alignItems: 'center', justifyContent: 'center' },
-  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, borderWidth: 1 },
-  send: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
-  avatar: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
-  starter: { borderWidth: 1, maxWidth: 320 },
+  starter: { borderWidth: 1 },
   recipe: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1 },
 });

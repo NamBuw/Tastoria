@@ -740,6 +740,7 @@ type = protected
 protected_modules =
     tastoria.modules.assistant.nim
     tastoria.modules.assistant.router
+    tastoria.modules.assistant.smalltalk
     tastoria.modules.assistant.tools
 allowed_importers =
     tastoria.modules.assistant

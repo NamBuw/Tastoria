@@ -283,6 +283,7 @@ export type IconName =
   | 'arrow-right'
   | 'arrow-left'
   | 'arrow-up-right'
+  | 'arrow-up'
   | 'chevron-left'
   | 'chevron-right'
   | 'compass'
@@ -338,6 +339,7 @@ export function Icon({ name, color, size: base = 24 }: { name: IconName; color: 
       {name === 'minus' && <Path {...p} d="M5 12h14" />}
       {name === 'arrow-right' && <Path {...p} d="M5 12h14M13 6l6 6-6 6" />}
       {name === 'arrow-left' && <Path {...p} d="M19 12H5M11 6l-6 6 6 6" />}
+      {name === 'arrow-up' && <Path {...p} d="M12 19V5M6 11l6-6 6 6" />}
       {name === 'arrow-up-right' && <Path {...p} d="M7 17L17 7M9 7h8v8" />}
       {name === 'chevron-left' && <Path {...p} d="M15 6l-6 6 6 6" />}
       {name === 'chevron-right' && <Path {...p} d="M9 6l6 6-6 6" />}
