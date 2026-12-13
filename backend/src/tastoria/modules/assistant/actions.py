@@ -296,7 +296,7 @@ def _rank(
 
 def suggest(t: Turn) -> dict[str, Any]:
     """Module A over the dishes the user may eat, then nutrition: an asked label filters, the diet's reorders."""
-    t.tool("goi_y_mon", "Xếp hạng món từ tủ lạnh (mô-đun A)")
+    t.tool("goi_y_mon", "Xếp hạng món từ tủ lạnh (mô-đun B)")
     c = t.u.dieu_kien
     page = _rank(t, min_covered=meal.QUICK_MIN_COVERED)
     near = not page.items
@@ -468,7 +468,7 @@ def _with_main(t: Turn, groups: set[str]) -> set[uuid.UUID]:
 
 def _alternatives(t: Turn, recipe_ids: set[uuid.UUID] | None) -> list[dict[str, Any]]:
     """Allowed dishes instead of one the user may not eat, ranked by module A on the fridge alone."""
-    t.tool("goi_y_mon", "Xếp hạng món từ tủ lạnh (mô-đun A)")
+    t.tool("goi_y_mon", "Xếp hạng món từ tủ lạnh (mô-đun B)")
     page = _rank(t, min_covered=0.0, recipe_ids=recipe_ids, limit=ALTERNATIVES, asked=False)
     views = t.published()
     alts = []
