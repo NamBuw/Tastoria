@@ -127,6 +127,13 @@ Khi người dùng thêm một món vào tủ, khóa truy vấn của danh sách
 Quy ước hiển thị: "Đủ đồ" nghĩa là mọi nguyên liệu bắt buộc (không phải gia vị nền, không tùy chọn) đều có hoặc thay được;
 tỉ lệ % có trọng số IDF, đồ thay tính theo điểm thay; món chưa đủ đồ bị chặn trên ở 99 % để con số không mâu thuẫn với nhãn.
 
+**Liệt kê món theo đồ đang có thì có cần ML không?** Không. So khớp nguyên liệu (lớp 1) là luật và đủ để liệt kê. ML chỉ
+quyết định **món nào lên trước**, vì phép đếm coi mọi nguyên liệu như nhau. Cùng tủ lạnh ở ví dụ trên, *Canh cà chua trứng*
+(thiếu hành tím) và *Bắp cải xào trứng cà chua* (thiếu chính bắp cải) đều được đếm 75 %; ứng dụng xếp món trước hạng 5, món
+sau hạng 8. Trên tập test, Recall@1 là 0,154 khi đếm, 0,191 khi dùng luật có trọng số IDF và đồ thay, 0,367 khi dùng Logistic
+Regression (mục 5.1). Nhóm **chưa** so với một luật tự đặt trọng số theo vai trò nguyên liệu, nên chưa khẳng định được mọi
+phần tăng thêm đều cần đến ML.
+
 ### 2.2 Module B — Trợ lý bếp
 
 **Đầu vào:** hội thoại (tối đa 40 tin, mỗi tin tối đa 4000 ký tự; ứng dụng gửi 20 lượt gần nhất) và sự đồng ý chia sẻ
