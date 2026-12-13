@@ -11,6 +11,7 @@ import {
 import {
   addQuickMealLog,
   isoWeekBounds,
+  isoWeekKey,
   listQuickMealLogs,
   removeQuickMealLog,
   syncPendingMealLogs,
@@ -124,6 +125,9 @@ describe('mealLog week validation and concurrency', () => {
   it('rejects invalid ISO week 2025-W53 while accepting valid 2026-W53', () => {
     expect(isoWeekBounds('2025-W53')).toBeNull();
     expect(isoWeekBounds('2026-W53')).toEqual({ start: '2026-12-28', end: '2027-01-03' });
+    // The week follows the local day: early Monday is already the new week, late Sunday still the old one.
+    expect(isoWeekKey(new Date(2026, 11, 14, 1, 0))).toBe('2026-W51');
+    expect(isoWeekKey(new Date(2026, 11, 13, 23, 30))).toBe('2026-W50');
   });
 
   it('serializes concurrent addQuickMealLog calls so no entry is lost', async () => {
