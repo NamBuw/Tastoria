@@ -17,6 +17,7 @@ import { QUICK_STAPLES } from '@/components/pantryForms';
 import { Button, Chip, Columns, ErrorBox, Screen, Skeleton, T } from '@/components/ui';
 import { useCatalog } from '@/lib/catalog';
 import { isoWeekKey, localDateString, useQuickMealLogs } from '@/lib/mealLog';
+import { PANTRY_HREF } from '@/lib/nav';
 import { getProgress } from '@/lib/onboarding';
 import { formatFriendlyQty, type GroupedPantryItem, groupLotsByIngredient } from '@/lib/pantryDisplay';
 import { currentMeal, MEAL_LABEL, qk, useLatestPlan, useLots, useProfile } from '@/lib/queries';
@@ -272,7 +273,7 @@ export default function Home() {
             </View>
           ) : null}
         </View>
-        <Pressable accessibilityRole="link" onPress={() => router.push('/kho')} hitSlop={8}>
+        <Pressable accessibilityRole="link" onPress={() => router.push(PANTRY_HREF)} hitSlop={8}>
           <Text style={{ ...FONT.semibold, fontSize: k(14), color: c.accent }}>Tủ lạnh →</Text>
         </Pressable>
       </View>
@@ -386,7 +387,7 @@ export default function Home() {
             label="Mở Tủ lạnh"
             onPress={() => {
               setLotOpen(null);
-              router.push('/kho');
+              router.push(PANTRY_HREF);
             }}
           />
         }>

@@ -536,6 +536,11 @@ def _summary(v: RecipeView, available_ids: set[uuid.UUID] | None = None) -> Reci
     )
 
 
+def recipe_summary(v: RecipeView, available_ids: set[uuid.UUID] | None = None) -> RecipeSummary:
+    """The list-card form of a recipe (GET /recipes items), for other modules that rank recipes themselves."""
+    return _summary(v, available_ids)
+
+
 def list_recipes(
     session: Session,
     *,

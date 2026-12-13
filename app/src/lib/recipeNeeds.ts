@@ -22,7 +22,12 @@ export type NeedRow<I extends Ingredient = Ingredient> = I & {
   low: boolean;
   /** What a shopping entry should ask for. */
   shortG: number;
+  /** Not in the fridge, but this fridge item stands in for it (substitution table, module A). */
+  substitute?: string;
 };
+
+/** Original ingredient id → the fridge item that replaces it (from GET /quick-cook `substituted`). */
+export type RecipeSubs = Readonly<Record<string, { id: string; name: string }>>;
 
 /**
  * Main ingredients carry the dish: the recipe marks them `main` (and they are neither staple nor
@@ -46,13 +51,19 @@ export function recipeNeeds<I extends Ingredient>(
   scale: number,
   fridge: ReadonlyMap<string, number> | null,
   ticks: Readonly<Record<string, boolean>>,
+  subs: RecipeSubs = {},
 ) {
   const rows: NeedRow<I>[] = ingredients.map((i) => {
     const scaledGrams = Math.round(i.grams * scale);
     const inFridge = fridge?.get(i.ingredient_id) ?? 0;
     const ticked = ticks[i.ingredient_id];
-    const has = ticked ?? (i.is_staple || inFridge > 0);
-    const low = has && ticked === undefined && !i.is_staple && inFridge > 0 && inFridge < scaledGrams;
+    // Untouched, missing, and the fridge holds its substitute: counts as had ("thịt băm" ← "thịt lợn xay tươi").
+    const sub = subs[i.ingredient_id];
+    const subInFridge = sub ? (fridge?.get(sub.id) ?? 0) : 0;
+    const usesSub = ticked === undefined && !i.is_staple && inFridge <= 0 && !!sub && (fridge === null || subInFridge > 0);
+    const has = ticked ?? (i.is_staple || inFridge > 0 || usesSub);
+    const stock = usesSub ? subInFridge : inFridge;
+    const low = has && ticked === undefined && !i.is_staple && stock > 0 && stock < scaledGrams;
     return {
       ...i,
       scaledGrams,
@@ -60,6 +71,7 @@ export function recipeNeeds<I extends Ingredient>(
       has,
       low,
       shortG: Math.max(1, Math.round(scaledGrams - (ticked === false ? 0 : inFridge))),
+      ...(usesSub ? { substitute: sub.name } : null),
     };
   });
   const missingMain = rows.filter((r) => r.need === 'main' && !r.has);
@@ -69,6 +81,17 @@ export function recipeNeeds<I extends Ingredient>(
 
 // What the cook ticked on a dish card, kept for the session so the recipe page shows the same thing.
 const ticksByRecipe = new Map<string, Record<string, boolean>>();
+
+// Substitutions Nấu nhanh found for a dish, kept for the session so the recipe page agrees with the card.
+const subsByRecipe = new Map<string, RecipeSubs>();
+
+export function rememberRecipeSubs(recipeId: string, subs: RecipeSubs): void {
+  subsByRecipe.set(recipeId, subs);
+}
+
+export function recipeSubs(recipeId: string): RecipeSubs {
+  return subsByRecipe.get(recipeId) ?? {};
+}
 
 /** Ticks for one recipe, shared between the dish card and the recipe page. */
 export function useRecipeTicks(recipeId: string) {

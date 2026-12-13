@@ -70,6 +70,7 @@ services:
       TASTORIA_DISH_CLASSIFIER_MODEL_DIR: /app/models/dish_classifier
       TASTORIA_KB_DIR: /app/data/kb
       TASTORIA_KB_PROCESSED_DIR: /app/data/processed/kb
+      TASTORIA_PANTRY_MATCH_SERVING_PATH: /app/data/processed/pantry_match/serving.json
       TASTORIA_PRELOAD_MEAL_CALORIE: "true"
     cpus: 2
     mem_limit: 4g

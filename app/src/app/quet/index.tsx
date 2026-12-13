@@ -48,7 +48,7 @@ import {
   removeQuickMealLog,
   useQuickMealLogs,
 } from '@/lib/mealLog';
-import { goTab } from '@/lib/nav';
+import { goTab, PANTRY_HREF } from '@/lib/nav';
 import { useHasConsent, useProfile } from '@/lib/queries';
 import { FONT, radius, space, useTheme } from '@/theme';
 
@@ -656,7 +656,7 @@ export default function Scan() {
           <T v="title">Quét ảnh chưa mở</T>
           <T>Máy chủ này chưa chạy phần nhận diện ảnh. Bạn vẫn thêm được đồ vào kho bằng tay; mâm cơm ghép từ kho như bình thường.</T>
         </Notice>
-        <Button label="Thêm đồ bằng tay trong Kho" onPress={() => goTab('/kho')} />
+        <Button label="Thêm đồ bằng tay trong Tủ lạnh" onPress={() => goTab(PANTRY_HREF)} />
         <Button label="Quay lại" kind="ghost" onPress={() => router.back()} />
       </Screen>
     );

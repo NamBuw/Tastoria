@@ -884,6 +884,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/assistant/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hỏi Trợ lý bếp
+         * @description Gửi cả cuộc trò chuyện (lưu trên máy người dùng, máy chủ không lưu); tin cuối là của người dùng. Agent LLM (NVIDIA NIM, tương thích OpenAI) được gọi công cụ đọc tủ lạnh, xếp hạng món (mô-đun A), lấy công thức và đối chiếu nguyên liệu món ngoài kho với tủ. Dữ liệu gửi ra ngoài chỉ gồm hội thoại, tên nguyên liệu và tên món; không gửi tên, email, dữ liệu sức khoẻ hay mã dị ứng. Cần share_with_external_ai = true (403 consent_required), máy chủ cần khoá TASTORIA_NIM_API_KEY (503 service_unavailable).
+         */
+        post: operations["assistant_reply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quick-cook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Nấu nhanh 1–2 món từ tủ lạnh
+         * @description Mọi món published người dùng được ăn (lọc dị ứng, chế độ ăn — BR-ALG-01, BR-DIET-01), xếp theo mức tủ lạnh đáp ứng (mô-đun học máy A, ml/src/tastoria_ml/pantry_match). Mỗi nguyên liệu bắt buộc (không phải gia vị nền, không tùy chọn) là có, thay được (bảng thay thế, cùng nhóm thực phẩm, hợp ngữ cảnh món) hoặc thiếu. Chỉ hiện món đủ đồ (kể cả nhờ đồ thay) hoặc tủ đáp ứng từ min_covered trở lên (mặc định 50%); món đủ đồ đứng trước, rồi theo điểm mô hình.
+         */
+        get: operations["meal_quick_cook"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/meal-plans": {
         parameters: {
             query?: never;
@@ -3042,6 +3082,73 @@ export interface components {
             items: components["schemas"]["RecipeSummary"][];
             /** @description Con trỏ keyset cho trang sau; null khi hết dữ liệu */
             next_cursor: string | null;
+        };
+        AssistantChatTurn: {
+            /** @enum {string} */
+            role: "user" | "assistant";
+            content: string;
+        };
+        AssistantMessageIn: {
+            messages: components["schemas"]["AssistantChatTurn"][];
+            /**
+             * @description Người dùng đã đồng ý gửi hội thoại và đồ trong tủ tới dịch vụ AI bên ngoài
+             * @default false
+             */
+            share_with_external_ai?: boolean;
+        };
+        AssistantToolUse: {
+            name: string;
+            summary_vi: string;
+        };
+        /** @description Món trong kho công thức mà câu trả lời nhắc tới */
+        AssistantRecipe: {
+            /** Format: uuid */
+            id: string;
+            name_vi: string;
+            covered_share?: number | null;
+            fully_covered?: boolean | null;
+        };
+        AssistantReplyOut: {
+            /** @description Markdown đơn giản */
+            reply: string;
+            tools_used: components["schemas"]["AssistantToolUse"][];
+            recipes: components["schemas"]["AssistantRecipe"][];
+            model: string;
+        };
+        QuickIngredient: {
+            /** Format: uuid */
+            ingredient_id: string;
+            name_vi: string;
+            /** @enum {string} */
+            role: "main" | "side" | "seasoning";
+        };
+        /** @description Nguyên liệu món cần, được thay bằng đồ đang có trong tủ */
+        QuickSubstitution: {
+            original: components["schemas"]["QuickIngredient"];
+            /** Format: uuid */
+            substitute_id: string;
+            substitute_name_vi: string;
+            /** @description Điểm của cặp thay thế (0..1) */
+            score: number;
+        };
+        QuickCookItem: {
+            recipe: components["schemas"]["RecipeSummary"];
+            /** @description Điểm mô hình xếp hạng (càng cao càng nên nấu) */
+            score: number;
+            /** @description Phần nguyên liệu tủ đáp ứng (0..1), nguyên liệu hiếm nặng hơn, đồ thay tính theo điểm thay */
+            covered_share: number;
+            fully_covered: boolean;
+            have: components["schemas"]["QuickIngredient"][];
+            substituted: components["schemas"]["QuickSubstitution"][];
+            /** @description Nguyên liệu còn thiếu, quan trọng trước (chính, phụ, gia vị; hiếm trước) */
+            missing: components["schemas"]["QuickIngredient"][];
+        };
+        QuickCookPage: {
+            items: components["schemas"]["QuickCookItem"][];
+            total: number;
+            next_offset: number | null;
+            /** @description Phiên bản mô hình; null khi chưa có mô hình (xếp theo covered_share) */
+            model_version: string | null;
         };
         /** @description Một trang MealPlanSummary theo phân trang keyset (created_at, id) */
         MealPlanSummaryPage: {
@@ -5459,6 +5566,77 @@ export interface operations {
                 };
             };
             412: components["responses"]["AppTooOld"];
+        };
+    };
+    assistant_reply: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Phiên bản app (semver). Thấp hơn bản tối thiểu server còn hỗ trợ → 412 app_too_old. Trình duyệt trang khảo sát không gửi thì bỏ qua kiểm tra. */
+                "X-App-Version"?: components["parameters"]["AppVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssistantMessageIn"];
+            };
+        };
+        responses: {
+            /** @description Câu trả lời của trợ lý */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantReplyOut"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            412: components["responses"]["AppTooOld"];
+            429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    meal_quick_cook: {
+        parameters: {
+            query?: {
+                slot?: "man" | "rau" | "canh";
+                /** @description Tổng thời gian nấu tối đa (phút) */
+                max_minutes?: number;
+                /** @description Chỉ món đủ đồ (kể cả nhờ đồ thay) */
+                only_enough?: boolean;
+                /** @description Ẩn món tủ đáp ứng dưới mức này (covered_share), trừ món đủ đồ */
+                min_covered?: number;
+                offset?: number;
+                /** @description Số phần tử mỗi trang */
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: {
+                /** @description Phiên bản app (semver). Thấp hơn bản tối thiểu server còn hỗ trợ → 412 app_too_old. Trình duyệt trang khảo sát không gửi thì bỏ qua kiểm tra. */
+                "X-App-Version"?: components["parameters"]["AppVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuickCookPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            412: components["responses"]["AppTooOld"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     meal_list_plans: {

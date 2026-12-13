@@ -84,3 +84,14 @@ class Candidate:
     ratio: float
     score: float
     origin: str  # lookup (curated table) | embedding (substitution model, not deployed yet)
+
+
+@dataclass(frozen=True)
+class PairView:
+    """One lookup-table pair as the quick-cook ranking reads it (meal.quick): ids and context, no source text."""
+
+    ingredient_id: uuid.UUID
+    substitute_id: uuid.UUID
+    context_slot: str | None
+    context_method_code: str | None
+    score: float

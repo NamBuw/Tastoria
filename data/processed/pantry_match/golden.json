@@ -1,0 +1,4741 @@
+{
+  "kind": "pantry_match.golden.v1",
+  "cases": [
+    {
+      "name": "demo",
+      "pantry": [
+        "cà chua",
+        "hành lá",
+        "rau muống",
+        "thịt lợn xay tươi",
+        "trứng gà"
+      ],
+      "recipes": [
+        {
+          "slug": "trung-duc-thit",
+          "features": {
+            "ti_le_co": 0.66666667,
+            "ti_le_co_idf": 0.63100409,
+            "ti_le_co_idf_thay": 0.9815502,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.95,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.36666667
+          },
+          "score": 1.171475,
+          "have": [
+            "trứng gà",
+            "hành lá"
+          ],
+          "substituted": [
+            [
+              "thịt băm",
+              "thịt lợn xay tươi"
+            ]
+          ],
+          "missing": []
+        },
+        {
+          "slug": "trung-sot-ca-chua",
+          "features": {
+            "ti_le_co": 0.75,
+            "ti_le_co_idf": 0.82792613,
+            "ti_le_co_idf_thay": 0.82792613,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.33333333
+          },
+          "score": 0.890711,
+          "have": [
+            "trứng gà",
+            "cà chua",
+            "hành lá"
+          ],
+          "substituted": [],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "canh-ca-chua-trung",
+          "features": {
+            "ti_le_co": 0.75,
+            "ti_le_co_idf": 0.82792613,
+            "ti_le_co_idf_thay": 0.82792613,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.18333333
+          },
+          "score": 0.890001,
+          "have": [
+            "cà chua",
+            "trứng gà",
+            "hành lá"
+          ],
+          "substituted": [],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "trung-chien-hanh",
+          "features": {
+            "ti_le_co": 1.0,
+            "ti_le_co_idf": 1.0,
+            "ti_le_co_idf_thay": 1.0,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 2.0,
+            "gio_nau": 0.16666667
+          },
+          "score": 0.770397,
+          "have": [
+            "trứng gà",
+            "hành lá"
+          ],
+          "substituted": [],
+          "missing": []
+        },
+        {
+          "slug": "trung-op-la-sot-tuong",
+          "features": {
+            "ti_le_co": 0.66666667,
+            "ti_le_co_idf": 0.78421125,
+            "ti_le_co_idf_thay": 0.78421125,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.3
+          },
+          "score": 0.341071,
+          "have": [
+            "trứng gà",
+            "hành lá"
+          ],
+          "substituted": [],
+          "missing": [
+            "tỏi"
+          ]
+        },
+        {
+          "slug": "trung-ga-hap-cua-thit",
+          "features": {
+            "ti_le_co": 0.4,
+            "ti_le_co_idf": 0.35033616,
+            "ti_le_co_idf_thay": 0.54496085,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 2.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.95,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.43333333
+          },
+          "score": 0.309968,
+          "have": [
+            "trứng gà",
+            "hành lá"
+          ],
+          "substituted": [
+            [
+              "thịt băm",
+              "thịt lợn xay tươi"
+            ]
+          ],
+          "missing": [
+            "mắm tép",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "bap-cai-xao-trung",
+          "features": {
+            "ti_le_co": 0.75,
+            "ti_le_co_idf": 0.64383845,
+            "ti_le_co_idf_thay": 0.64383845,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.25
+          },
+          "score": 0.308744,
+          "have": [
+            "trứng gà",
+            "cà chua",
+            "hành lá"
+          ],
+          "substituted": [],
+          "missing": [
+            "bắp cải"
+          ]
+        },
+        {
+          "slug": "trung-ga-luoc",
+          "features": {
+            "ti_le_co": 1.0,
+            "ti_le_co_idf": 1.0,
+            "ti_le_co_idf_thay": 1.0,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 1.0,
+            "gio_nau": 0.28333333
+          },
+          "score": 0.238114,
+          "have": [
+            "trứng gà"
+          ],
+          "substituted": [],
+          "missing": []
+        },
+        {
+          "slug": "trung-op-la",
+          "features": {
+            "ti_le_co": 1.0,
+            "ti_le_co_idf": 1.0,
+            "ti_le_co_idf_thay": 1.0,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 1.0,
+            "gio_nau": 0.11666667
+          },
+          "score": 0.237325,
+          "have": [
+            "trứng gà"
+          ],
+          "substituted": [],
+          "missing": []
+        },
+        {
+          "slug": "trung-cuon-thit-bam-hap",
+          "features": {
+            "ti_le_co": 0.4,
+            "ti_le_co_idf": 0.41163478,
+            "ti_le_co_idf_thay": 0.64031313,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 1.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.95,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.43333333
+          },
+          "score": 0.107734,
+          "have": [
+            "trứng gà",
+            "hành lá"
+          ],
+          "substituted": [
+            [
+              "thịt băm",
+              "thịt lợn xay tươi"
+            ]
+          ],
+          "missing": [
+            "cà rốt",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "ca-chua-nhoi-thit-sot",
+          "features": {
+            "ti_le_co": 0.4,
+            "ti_le_co_idf": 0.34263217,
+            "ti_le_co_idf_thay": 0.56018577,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 1.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.95,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.53333333
+          },
+          "score": 0.077696,
+          "have": [
+            "cà chua",
+            "hành lá"
+          ],
+          "substituted": [
+            [
+              "thịt băm",
+              "thịt lợn xay tươi"
+            ]
+          ],
+          "missing": [
+            "mộc nhĩ",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "trung-cuon-rau-cu",
+          "features": {
+            "ti_le_co": 0.66666667,
+            "ti_le_co_idf": 0.65440287,
+            "ti_le_co_idf_thay": 0.65440287,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 1.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.31666667
+          },
+          "score": 0.053177,
+          "have": [
+            "trứng gà",
+            "hành lá"
+          ],
+          "substituted": [],
+          "missing": [
+            "cà rốt"
+          ]
+        },
+        {
+          "slug": "canh-ca-chua-dau-phu-trung",
+          "features": {
+            "ti_le_co": 0.6,
+            "ti_le_co_idf": 0.62920457,
+            "ti_le_co_idf_thay": 0.62920457,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 0.66666667,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.33333333
+          },
+          "score": 0.030878,
+          "have": [
+            "cà chua",
+            "trứng gà",
+            "hành lá"
+          ],
+          "substituted": [],
+          "missing": [
+            "đậu phụ",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "trung-hap-nam-moc-nhi",
+          "features": {
+            "ti_le_co": 0.4,
+            "ti_le_co_idf": 0.37332507,
+            "ti_le_co_idf_thay": 0.58072096,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.95,
+            "ti_le_chinh_co": 0.66666667,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 3.43333333
+          },
+          "score": -0.098582,
+          "have": [
+            "trứng gà",
+            "hành lá"
+          ],
+          "substituted": [
+            [
+              "thịt băm",
+              "thịt lợn xay tươi"
+            ]
+          ],
+          "missing": [
+            "mộc nhĩ",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "dau-phu-nhoi-thit-sot-ca-chua",
+          "features": {
+            "ti_le_co": 0.4,
+            "ti_le_co_idf": 0.37120852,
+            "ti_le_co_idf_thay": 0.60690661,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.95,
+            "ti_le_chinh_co": 0.66666667,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.73333333
+          },
+          "score": -0.101397,
+          "have": [
+            "cà chua",
+            "hành lá"
+          ],
+          "substituted": [
+            [
+              "thịt băm",
+              "thịt lợn xay tươi"
+            ]
+          ],
+          "missing": [
+            "đậu phụ",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "rau-muong-xao-toi",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.75837268,
+            "ti_le_co_idf_thay": 0.75837268,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 2.0,
+            "gio_nau": 0.33333333
+          },
+          "score": -0.201445,
+          "have": [
+            "rau muống"
+          ],
+          "substituted": [],
+          "missing": [
+            "tỏi"
+          ]
+        },
+        {
+          "slug": "su-su-xao-trung",
+          "features": {
+            "ti_le_co": 0.66666667,
+            "ti_le_co_idf": 0.55353404,
+            "ti_le_co_idf_thay": 0.55353404,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.25
+          },
+          "score": -0.258479,
+          "have": [
+            "trứng gà",
+            "hành lá"
+          ],
+          "substituted": [],
+          "missing": [
+            "su su"
+          ]
+        },
+        {
+          "slug": "dua-cai-xao-trung",
+          "features": {
+            "ti_le_co": 0.66666667,
+            "ti_le_co_idf": 0.54841681,
+            "ti_le_co_idf_thay": 0.54841681,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.25
+          },
+          "score": -0.260427,
+          "have": [
+            "trứng gà",
+            "hành lá"
+          ],
+          "substituted": [],
+          "missing": [
+            "dưa cải chua"
+          ]
+        },
+        {
+          "slug": "rau-muong-luoc",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.59626504,
+            "ti_le_co_idf_thay": 0.59626504,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 2.0,
+            "gio_nau": 0.36666667
+          },
+          "score": -0.263017,
+          "have": [
+            "rau muống"
+          ],
+          "substituted": [],
+          "missing": [
+            "chanh"
+          ]
+        },
+        {
+          "slug": "bap-cai-xao-ca-chua",
+          "features": {
+            "ti_le_co": 0.66666667,
+            "ti_le_co_idf": 0.50950904,
+            "ti_le_co_idf_thay": 0.50950904,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.28333333
+          },
+          "score": -0.275085,
+          "have": [
+            "cà chua",
+            "hành lá"
+          ],
+          "substituted": [],
+          "missing": [
+            "bắp cải"
+          ]
+        },
+        {
+          "slug": "thit-bam-rang-la-chanh",
+          "features": {
+            "ti_le_co": 0.0,
+            "ti_le_co_idf": 0.0,
+            "ti_le_co_idf_thay": 0.61642273,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.95,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 2.0,
+            "gio_nau": 0.3
+          },
+          "score": -0.381335,
+          "have": [],
+          "substituted": [
+            [
+              "thịt băm",
+              "thịt lợn xay tươi"
+            ]
+          ],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "ruoi-duc-trung-ga",
+          "features": {
+            "ti_le_co": 0.33333333,
+            "ti_le_co_idf": 0.23788819,
+            "ti_le_co_idf_thay": 0.37004387,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 2.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.95,
+            "ti_le_chinh_co": 0.66666667,
+            "so_nguyen_lieu": 6.0,
+            "gio_nau": 0.3
+          },
+          "score": -0.541431,
+          "have": [
+            "trứng gà",
+            "hành lá"
+          ],
+          "substituted": [
+            [
+              "thịt băm",
+              "thịt lợn xay tươi"
+            ]
+          ],
+          "missing": [
+            "rươi",
+            "lá lốt",
+            "thì là"
+          ]
+        },
+        {
+          "slug": "bo-xao-ca-chua",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.49128631,
+            "ti_le_co_idf_thay": 0.49128631,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.31666667
+          },
+          "score": -0.629653,
+          "have": [
+            "cà chua",
+            "hành lá"
+          ],
+          "substituted": [],
+          "missing": [
+            "thịt bò",
+            "tỏi"
+          ]
+        },
+        {
+          "slug": "kho-qua-xao-trung",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.46731546,
+            "ti_le_co_idf_thay": 0.46731546,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.25
+          },
+          "score": -0.639097,
+          "have": [
+            "trứng gà",
+            "hành lá"
+          ],
+          "substituted": [],
+          "missing": [
+            "mướp đắng",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "rau-lang-xao-toi",
+          "features": {
+            "ti_le_co": 0.0,
+            "ti_le_co_idf": 0.0,
+            "ti_le_co_idf_thay": 0.6272608,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.8,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 2.0,
+            "gio_nau": 0.2
+          },
+          "score": -0.642254,
+          "have": [],
+          "substituted": [
+            [
+              "rau lang",
+              "rau muống"
+            ]
+          ],
+          "missing": [
+            "tỏi"
+          ]
+        },
+        {
+          "slug": "dau-phu-sot-ca-chua",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.4296083,
+            "ti_le_co_idf_thay": 0.4296083,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.43333333
+          },
+          "score": -0.652587,
+          "have": [
+            "cà chua",
+            "hành lá"
+          ],
+          "substituted": [],
+          "missing": [
+            "đậu phụ",
+            "hạt nêm chay"
+          ]
+        },
+        {
+          "slug": "canh-dau-phu-ca-chua",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.4296083,
+            "ti_le_co_idf_thay": 0.4296083,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.28333333
+          },
+          "score": -0.653297,
+          "have": [
+            "cà chua",
+            "hành lá"
+          ],
+          "substituted": [],
+          "missing": [
+            "đậu phụ",
+            "hạt nêm chay"
+          ]
+        },
+        {
+          "slug": "canh-bap-cai-cuon-thit",
+          "features": {
+            "ti_le_co": 0.25,
+            "ti_le_co_idf": 0.16811379,
+            "ti_le_co_idf_thay": 0.43317999,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.95,
+            "ti_le_chinh_co": 0.66666667,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.65
+          },
+          "score": -0.700781,
+          "have": [
+            "hành lá"
+          ],
+          "substituted": [
+            [
+              "thịt băm",
+              "thịt lợn xay tươi"
+            ]
+          ],
+          "missing": [
+            "bắp cải",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "thit-bam-kho-nam-huong",
+          "features": {
+            "ti_le_co": 0.25,
+            "ti_le_co_idf": 0.18218267,
+            "ti_le_co_idf_thay": 0.46943138,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.95,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.71666667
+          },
+          "score": -0.76176,
+          "have": [
+            "hành lá"
+          ],
+          "substituted": [
+            [
+              "thịt băm",
+              "thịt lợn xay tươi"
+            ]
+          ],
+          "missing": [
+            "nấm hương tươi",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "canh-bi-do-thit-bam",
+          "features": {
+            "ti_le_co": 0.25,
+            "ti_le_co_idf": 0.16811379,
+            "ti_le_co_idf_thay": 0.43317999,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.95,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.45
+          },
+          "score": -0.776827,
+          "have": [
+            "hành lá"
+          ],
+          "substituted": [
+            [
+              "thịt băm",
+              "thịt lợn xay tươi"
+            ]
+          ],
+          "missing": [
+            "bí đỏ",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "canh-nam-kim-cham-thit-bam",
+          "features": {
+            "ti_le_co": 0.25,
+            "ti_le_co_idf": 0.1622909,
+            "ti_le_co_idf_thay": 0.41817611,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.95,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.26666667
+          },
+          "score": -0.783409,
+          "have": [
+            "hành lá"
+          ],
+          "substituted": [
+            [
+              "thịt băm",
+              "thịt lợn xay tươi"
+            ]
+          ],
+          "missing": [
+            "nấm kim châm",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "canh-cai-thao-thit-vien",
+          "features": {
+            "ti_le_co": 0.25,
+            "ti_le_co_idf": 0.1596653,
+            "ti_le_co_idf_thay": 0.4114107,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.95,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.5
+          },
+          "score": -0.78488,
+          "have": [
+            "hành lá"
+          ],
+          "substituted": [
+            [
+              "thịt băm",
+              "thịt lợn xay tươi"
+            ]
+          ],
+          "missing": [
+            "cải thảo",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "canh-bap-cai-thit-bam",
+          "features": {
+            "ti_le_co": 0.25,
+            "ti_le_co_idf": 0.15730537,
+            "ti_le_co_idf_thay": 0.40532987,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.95,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.33333333
+          },
+          "score": -0.787985,
+          "have": [
+            "hành lá"
+          ],
+          "substituted": [
+            [
+              "thịt băm",
+              "thịt lợn xay tươi"
+            ]
+          ],
+          "missing": [
+            "bắp cải",
+            "gừng"
+          ]
+        },
+        {
+          "slug": "trung-ga-chien-ngai-cuu",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.40457659,
+            "ti_le_co_idf_thay": 0.40457659,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 2.0,
+            "gio_nau": 0.3
+          },
+          "score": -0.847799,
+          "have": [
+            "trứng gà"
+          ],
+          "substituted": [],
+          "missing": [
+            "ngải cứu"
+          ]
+        },
+        {
+          "slug": "cai-thao-luoc-cham-mam-trung",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.40457659,
+            "ti_le_co_idf_thay": 0.40457659,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 2.0,
+            "gio_nau": 0.3
+          },
+          "score": -0.847799,
+          "have": [
+            "trứng gà"
+          ],
+          "substituted": [],
+          "missing": [
+            "cải thảo"
+          ]
+        },
+        {
+          "slug": "canh-ca-chua-bo-bam",
+          "features": {
+            "ti_le_co": 0.4,
+            "ti_le_co_idf": 0.30634762,
+            "ti_le_co_idf_thay": 0.44118758,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.6,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.33333333
+          },
+          "score": -0.858829,
+          "have": [
+            "cà chua",
+            "hành lá"
+          ],
+          "substituted": [
+            [
+              "rau mùi",
+              "hành lá"
+            ]
+          ],
+          "missing": [
+            "thịt bò xay",
+            "tỏi"
+          ]
+        },
+        {
+          "slug": "cha-trung-hap",
+          "features": {
+            "ti_le_co": 0.33333333,
+            "ti_le_co_idf": 0.2753452,
+            "ti_le_co_idf_thay": 0.42830964,
+            "thieu_chinh": 2.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.95,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 6.0,
+            "gio_nau": 0.83333333
+          },
+          "score": -0.877994,
+          "have": [
+            "trứng gà",
+            "hành lá"
+          ],
+          "substituted": [
+            [
+              "thịt băm",
+              "thịt lợn xay tươi"
+            ]
+          ],
+          "missing": [
+            "mộc nhĩ",
+            "miến",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "canh-cu-cai-trang-thit-bam",
+          "features": {
+            "ti_le_co": 0.2,
+            "ti_le_co_idf": 0.12870004,
+            "ti_le_co_idf_thay": 0.47229042,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 2.0,
+            "diem_thay_thap_nhat": 0.6,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.33333333
+          },
+          "score": -0.884474,
+          "have": [
+            "hành lá"
+          ],
+          "substituted": [
+            [
+              "thịt băm",
+              "thịt lợn xay tươi"
+            ],
+            [
+              "rau mùi",
+              "hành lá"
+            ]
+          ],
+          "missing": [
+            "củ cải trắng",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "canh-su-hao-thit-bam",
+          "features": {
+            "ti_le_co": 0.2,
+            "ti_le_co_idf": 0.12770348,
+            "ti_le_co_idf_thay": 0.46863333,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 2.0,
+            "diem_thay_thap_nhat": 0.6,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.33333333
+          },
+          "score": -0.885866,
+          "have": [
+            "hành lá"
+          ],
+          "substituted": [
+            [
+              "thịt băm",
+              "thịt lợn xay tươi"
+            ],
+            [
+              "rau mùi",
+              "hành lá"
+            ]
+          ],
+          "missing": [
+            "su hào",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "cu-dau-xao-trung",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.40890042,
+            "ti_le_co_idf_thay": 0.40890042,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 1.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.25
+          },
+          "score": -0.899884,
+          "have": [
+            "trứng gà",
+            "hành lá"
+          ],
+          "substituted": [],
+          "missing": [
+            "củ đậu",
+            "cà rốt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "test_0",
+      "pantry": [
+        "cá mòi",
+        "giá đỗ",
+        "măng khô",
+        "mắm ruốc",
+        "ngò gai",
+        "nấm hương tươi",
+        "rau ngót",
+        "sả",
+        "thịt ba chỉ",
+        "thịt băm",
+        "thịt nạc vai",
+        "tỏi củ tươi",
+        "ớt"
+      ],
+      "recipes": [
+        {
+          "slug": "thit-kho-ruoc-sa",
+          "features": {
+            "ti_le_co": 0.8,
+            "ti_le_co_idf": 0.9058427,
+            "ti_le_co_idf_thay": 0.99623371,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.71666667
+          },
+          "score": 2.262033,
+          "have": [
+            "thịt nạc vai",
+            "mắm ruốc",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": []
+        },
+        {
+          "slug": "ba-chi-kho-mam-ruoc",
+          "features": {
+            "ti_le_co": 0.8,
+            "ti_le_co_idf": 0.89898701,
+            "ti_le_co_idf_thay": 0.99595948,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.71666667
+          },
+          "score": 2.261929,
+          "have": [
+            "thịt ba chỉ",
+            "mắm ruốc",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": []
+        },
+        {
+          "slug": "ba-chi-hap-mam-ruoc",
+          "features": {
+            "ti_le_co": 0.8,
+            "ti_le_co_idf": 0.89898701,
+            "ti_le_co_idf_thay": 0.99595948,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.43333333
+          },
+          "score": 2.260587,
+          "have": [
+            "thịt ba chỉ",
+            "mắm ruốc",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": []
+        },
+        {
+          "slug": "ba-chi-xao-mam-ruoc",
+          "features": {
+            "ti_le_co": 0.8,
+            "ti_le_co_idf": 0.89898701,
+            "ti_le_co_idf_thay": 0.99595948,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.25
+          },
+          "score": 2.259719,
+          "have": [
+            "thịt ba chỉ",
+            "mắm ruốc",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": []
+        },
+        {
+          "slug": "ba-chi-rang-sa-ot",
+          "features": {
+            "ti_le_co": 0.75,
+            "ti_le_co_idf": 0.84461743,
+            "ti_le_co_idf_thay": 0.9937847,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.3
+          },
+          "score": 1.726292,
+          "have": [
+            "thịt ba chỉ",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": []
+        },
+        {
+          "slug": "ba-chi-nuong-xa-ot",
+          "features": {
+            "ti_le_co": 0.6,
+            "ti_le_co_idf": 0.62546904,
+            "ti_le_co_idf_thay": 0.73593267,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.55
+          },
+          "score": 1.281502,
+          "have": [
+            "thịt ba chỉ",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "dầu hào"
+          ]
+        },
+        {
+          "slug": "mam-tep-chung-thit",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.49193209,
+            "ti_le_co_idf_thay": 0.76690596,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 2.0,
+            "diem_thay_thap_nhat": 0.6,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 6.0,
+            "gio_nau": 0.63333333
+          },
+          "score": 1.154066,
+          "have": [
+            "thịt ba chỉ",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "mắm tép",
+              "mắm ruốc"
+            ],
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "nac-vai-xao-sa-ot",
+          "features": {
+            "ti_le_co": 0.6,
+            "ti_le_co_idf": 0.63569513,
+            "ti_le_co_idf_thay": 0.73482024,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 1.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.25
+          },
+          "score": 1.041114,
+          "have": [
+            "thịt nạc vai",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "hành tây"
+          ]
+        },
+        {
+          "slug": "thit-nac-vai-luoc-cham-mam-tom",
+          "features": {
+            "ti_le_co": 0.4,
+            "ti_le_co_idf": 0.40232142,
+            "ti_le_co_idf_thay": 0.73558035,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 2.0,
+            "diem_thay_thap_nhat": 0.8,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.3
+          },
+          "score": 0.960485,
+          "have": [
+            "thịt nạc vai",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "mắm tôm",
+              "mắm ruốc"
+            ],
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "chanh"
+          ]
+        },
+        {
+          "slug": "ca-duong-tai-heo-xao-sa-ot",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.49193209,
+            "ti_le_co_idf_thay": 0.57881186,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 2.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 6.0,
+            "gio_nau": 0.25
+          },
+          "score": 0.872464,
+          "have": [
+            "thịt ba chỉ",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "mắm tép",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "thit-kho-mang",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.72908799,
+            "ti_le_co_idf_thay": 0.85005132,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 2.0
+          },
+          "score": 0.798988,
+          "have": [
+            "thịt ba chỉ",
+            "măng khô"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "thit-nac-vai-rim-me",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.53376997,
+            "ti_le_co_idf_thay": 0.65358558,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.41666667
+          },
+          "score": 0.716678,
+          "have": [
+            "thịt nạc vai",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "me chua"
+          ]
+        },
+        {
+          "slug": "ba-chi-chien-nuoc-mam",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.68304219,
+            "ti_le_co_idf_thay": 0.98732169,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 2.0,
+            "gio_nau": 0.46666667
+          },
+          "score": 0.658949,
+          "have": [
+            "thịt ba chỉ"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": []
+        },
+        {
+          "slug": "gia-do-xao-thit-bam",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.54717762,
+            "ti_le_co_idf_thay": 0.6522153,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 1.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.25
+          },
+          "score": 0.476823,
+          "have": [
+            "giá đỗ",
+            "thịt băm"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "hẹ"
+          ]
+        },
+        {
+          "slug": "ca-nuc-kho-mia",
+          "features": {
+            "ti_le_co": 0.25,
+            "ti_le_co_idf": 0.20346939,
+            "ti_le_co_idf_thay": 0.73030815,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 2.0,
+            "diem_thay_thap_nhat": 0.8,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.71666667
+          },
+          "score": 0.427615,
+          "have": [
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "cá nục",
+              "cá mòi"
+            ],
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "canh-rau-ngot-thit-bam",
+          "features": {
+            "ti_le_co": 0.66666667,
+            "ti_le_co_idf": 0.82316497,
+            "ti_le_co_idf_thay": 0.82316497,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.3
+          },
+          "score": 0.355905,
+          "have": [
+            "rau ngót",
+            "thịt băm"
+          ],
+          "substituted": [],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "thit-nuong-sa",
+          "features": {
+            "ti_le_co": 0.4,
+            "ti_le_co_idf": 0.48618654,
+            "ti_le_co_idf_thay": 0.58433155,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 2.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.88333333
+          },
+          "score": 0.34473,
+          "have": [
+            "thịt nạc vai",
+            "sả"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "mật ong",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "thit-kho-tieu",
+          "features": {
+            "ti_le_co": 0.33333333,
+            "ti_le_co_idf": 0.50057583,
+            "ti_le_co_idf_thay": 0.72357079,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 1.16666667
+          },
+          "score": 0.214044,
+          "have": [
+            "thịt ba chỉ"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "rau-ngot-xao-toi",
+          "features": {
+            "ti_le_co": 0.33333333,
+            "ti_le_co_idf": 0.5092618,
+            "ti_le_co_idf_thay": 0.66070412,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.25
+          },
+          "score": 0.185763,
+          "have": [
+            "rau ngót"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "hạt nêm chay"
+          ]
+        },
+        {
+          "slug": "ca-moi-chien-gion",
+          "features": {
+            "ti_le_co": 0.4,
+            "ti_le_co_idf": 0.45329881,
+            "ti_le_co_idf_thay": 0.53590541,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 1.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.3
+          },
+          "score": 0.084984,
+          "have": [
+            "cá mòi",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "xà lách",
+            "chanh"
+          ]
+        },
+        {
+          "slug": "dau-phu-chien-gion-chay",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.51329268,
+            "ti_le_co_idf_thay": 0.66349106,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.3
+          },
+          "score": -0.016874,
+          "have": [
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "đậu phụ"
+          ]
+        },
+        {
+          "slug": "tom-nuong-muoi-ot",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.50056142,
+            "ti_le_co_idf_thay": 0.64703442,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.55
+          },
+          "score": -0.021956,
+          "have": [
+            "ớt",
+            "sả"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "tôm"
+          ]
+        },
+        {
+          "slug": "thit-bam-kho-nam-huong",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.65419134,
+            "ti_le_co_idf_thay": 0.65419134,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 2.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.71666667
+          },
+          "score": -0.054252,
+          "have": [
+            "thịt băm",
+            "nấm hương tươi"
+          ],
+          "substituted": [],
+          "missing": [
+            "hành tím",
+            "hành lá"
+          ]
+        },
+        {
+          "slug": "ca-ngu-nuong-sa-ot",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.43082647,
+            "ti_le_co_idf_thay": 0.55689381,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.55
+          },
+          "score": -0.056281,
+          "have": [
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "cá ngừ"
+          ]
+        },
+        {
+          "slug": "nam-bao-ngu-xao-sa-ot",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.4146533,
+            "ti_le_co_idf_thay": 0.53598808,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.25
+          },
+          "score": -0.065663,
+          "have": [
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "nấm sò"
+          ]
+        },
+        {
+          "slug": "ca-phen-chien-sa-ot",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.38367694,
+            "ti_le_co_idf_thay": 0.4959475,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.3
+          },
+          "score": -0.080673,
+          "have": [
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "cá phèn"
+          ]
+        },
+        {
+          "slug": "suon-cot-let-chien-sa",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.38367694,
+            "ti_le_co_idf_thay": 0.4959475,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.3
+          },
+          "score": -0.080673,
+          "have": [
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "sườn cốt lết lợn"
+          ]
+        },
+        {
+          "slug": "canh-rau-tap-tang",
+          "features": {
+            "ti_le_co": 0.16666667,
+            "ti_le_co_idf": 0.18495976,
+            "ti_le_co_idf_thay": 0.573564,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 3.0,
+            "diem_thay_thap_nhat": 0.65,
+            "ti_le_chinh_co": 0.8,
+            "so_nguyen_lieu": 6.0,
+            "gio_nau": 0.55
+          },
+          "score": -0.126167,
+          "have": [
+            "rau ngót"
+          ],
+          "substituted": [
+            [
+              "rau dền",
+              "rau ngót"
+            ],
+            [
+              "mồng tơi",
+              "rau ngót"
+            ],
+            [
+              "rau đay",
+              "rau ngót"
+            ]
+          ],
+          "missing": [
+            "tôm khô",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "ba-chi-nuong-rieng-me",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.41589011,
+            "ti_le_co_idf_thay": 0.41589011,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 2.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 3.55
+          },
+          "score": -0.131577,
+          "have": [
+            "thịt ba chỉ",
+            "sả"
+          ],
+          "substituted": [],
+          "missing": [
+            "riềng",
+            "nghệ"
+          ]
+        },
+        {
+          "slug": "suon-non-kho-tieu",
+          "features": {
+            "ti_le_co": 0.0,
+            "ti_le_co_idf": 0.0,
+            "ti_le_co_idf_thay": 0.62967351,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 2.0,
+            "diem_thay_thap_nhat": 0.8,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.71666667
+          },
+          "score": -0.143541,
+          "have": [],
+          "substituted": [
+            [
+              "sườn non",
+              "thịt ba chỉ"
+            ],
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "tom-kho-quet",
+          "features": {
+            "ti_le_co": 0.4,
+            "ti_le_co_idf": 0.40204618,
+            "ti_le_co_idf_thay": 0.51058743,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 3.71666667
+          },
+          "score": -0.181407,
+          "have": [
+            "thịt ba chỉ",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "tôm khô",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "kho-quet",
+          "features": {
+            "ti_le_co": 0.4,
+            "ti_le_co_idf": 0.40204618,
+            "ti_le_co_idf_thay": 0.51058743,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.75
+          },
+          "score": -0.195457,
+          "have": [
+            "thịt ba chỉ",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "tôm khô",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "nac-vai-kho-tieu-xanh",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.71433623,
+            "ti_le_co_idf_thay": 0.71433623,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 2.0,
+            "gio_nau": 0.71666667
+          },
+          "score": -0.216399,
+          "have": [
+            "thịt nạc vai"
+          ],
+          "substituted": [],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "thit-luoc",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.65203461,
+            "ti_le_co_idf_thay": 0.65203461,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 2.0,
+            "gio_nau": 0.71666667
+          },
+          "score": -0.240123,
+          "have": [
+            "thịt ba chỉ"
+          ],
+          "substituted": [],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "thit-bam-rang-la-chanh",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.64886603,
+            "ti_le_co_idf_thay": 0.64886603,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 2.0,
+            "gio_nau": 0.3
+          },
+          "score": -0.243302,
+          "have": [
+            "thịt băm"
+          ],
+          "substituted": [],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "canh-rau-den-thit-bam",
+          "features": {
+            "ti_le_co": 0.33333333,
+            "ti_le_co_idf": 0.32153507,
+            "ti_le_co_idf_thay": 0.67466139,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.7,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.33333333
+          },
+          "score": -0.267118,
+          "have": [
+            "thịt băm"
+          ],
+          "substituted": [
+            [
+              "rau dền",
+              "rau ngót"
+            ]
+          ],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "mang-chua-ngam-ot-toi",
+          "features": {
+            "ti_le_co": 0.33333333,
+            "ti_le_co_idf": 0.2528966,
+            "ti_le_co_idf_thay": 0.42619636,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.0,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 72.38333333
+          },
+          "score": -0.298699,
+          "have": [
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "măng chua"
+          ]
+        },
+        {
+          "slug": "muop-xao-gia",
+          "features": {
+            "ti_le_co": 0.33333333,
+            "ti_le_co_idf": 0.40998505,
+            "ti_le_co_idf_thay": 0.54684623,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.21666667
+          },
+          "score": -0.369224,
+          "have": [
+            "giá đỗ"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "mướp"
+          ]
+        },
+        {
+          "slug": "dau-que-xao-thit",
+          "features": {
+            "ti_le_co": 0.33333333,
+            "ti_le_co_idf": 0.39886042,
+            "ti_le_co_idf_thay": 0.53200798,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.51666667
+          },
+          "score": -0.373454,
+          "have": [
+            "thịt nạc vai"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "đậu que"
+          ]
+        },
+        {
+          "slug": "canh-rau-ngot-nam",
+          "features": {
+            "ti_le_co": 0.33333333,
+            "ti_le_co_idf": 0.40179597,
+            "ti_le_co_idf_thay": 0.61986175,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.65,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.3
+          },
+          "score": -0.376334,
+          "have": [
+            "rau ngót"
+          ],
+          "substituted": [
+            [
+              "nấm rơm",
+              "nấm hương tươi"
+            ]
+          ],
+          "missing": [
+            "hạt nêm chay"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "test_1",
+      "pantry": [
+        "cá mòi",
+        "giá đỗ",
+        "măng khô",
+        "mắm ruốc",
+        "ngò gai",
+        "nấm hương tươi",
+        "rau ngót",
+        "sả",
+        "thịt ba chỉ",
+        "thịt băm",
+        "thịt nạc vai",
+        "tỏi củ tươi",
+        "ớt"
+      ],
+      "recipes": [
+        {
+          "slug": "thit-kho-ruoc-sa",
+          "features": {
+            "ti_le_co": 0.8,
+            "ti_le_co_idf": 0.9058427,
+            "ti_le_co_idf_thay": 0.99623371,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.71666667
+          },
+          "score": 2.262033,
+          "have": [
+            "thịt nạc vai",
+            "mắm ruốc",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": []
+        },
+        {
+          "slug": "ba-chi-kho-mam-ruoc",
+          "features": {
+            "ti_le_co": 0.8,
+            "ti_le_co_idf": 0.89898701,
+            "ti_le_co_idf_thay": 0.99595948,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.71666667
+          },
+          "score": 2.261929,
+          "have": [
+            "thịt ba chỉ",
+            "mắm ruốc",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": []
+        },
+        {
+          "slug": "ba-chi-hap-mam-ruoc",
+          "features": {
+            "ti_le_co": 0.8,
+            "ti_le_co_idf": 0.89898701,
+            "ti_le_co_idf_thay": 0.99595948,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.43333333
+          },
+          "score": 2.260587,
+          "have": [
+            "thịt ba chỉ",
+            "mắm ruốc",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": []
+        },
+        {
+          "slug": "ba-chi-xao-mam-ruoc",
+          "features": {
+            "ti_le_co": 0.8,
+            "ti_le_co_idf": 0.89898701,
+            "ti_le_co_idf_thay": 0.99595948,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.25
+          },
+          "score": 2.259719,
+          "have": [
+            "thịt ba chỉ",
+            "mắm ruốc",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": []
+        },
+        {
+          "slug": "ba-chi-rang-sa-ot",
+          "features": {
+            "ti_le_co": 0.75,
+            "ti_le_co_idf": 0.84461743,
+            "ti_le_co_idf_thay": 0.9937847,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.3
+          },
+          "score": 1.726292,
+          "have": [
+            "thịt ba chỉ",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": []
+        },
+        {
+          "slug": "ba-chi-nuong-xa-ot",
+          "features": {
+            "ti_le_co": 0.6,
+            "ti_le_co_idf": 0.62546904,
+            "ti_le_co_idf_thay": 0.73593267,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.55
+          },
+          "score": 1.281502,
+          "have": [
+            "thịt ba chỉ",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "dầu hào"
+          ]
+        },
+        {
+          "slug": "mam-tep-chung-thit",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.49193209,
+            "ti_le_co_idf_thay": 0.76690596,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 2.0,
+            "diem_thay_thap_nhat": 0.6,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 6.0,
+            "gio_nau": 0.63333333
+          },
+          "score": 1.154066,
+          "have": [
+            "thịt ba chỉ",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "mắm tép",
+              "mắm ruốc"
+            ],
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "nac-vai-xao-sa-ot",
+          "features": {
+            "ti_le_co": 0.6,
+            "ti_le_co_idf": 0.63569513,
+            "ti_le_co_idf_thay": 0.73482024,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 1.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.25
+          },
+          "score": 1.041114,
+          "have": [
+            "thịt nạc vai",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "hành tây"
+          ]
+        },
+        {
+          "slug": "thit-nac-vai-luoc-cham-mam-tom",
+          "features": {
+            "ti_le_co": 0.4,
+            "ti_le_co_idf": 0.40232142,
+            "ti_le_co_idf_thay": 0.73558035,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 2.0,
+            "diem_thay_thap_nhat": 0.8,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.3
+          },
+          "score": 0.960485,
+          "have": [
+            "thịt nạc vai",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "mắm tôm",
+              "mắm ruốc"
+            ],
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "chanh"
+          ]
+        },
+        {
+          "slug": "ca-duong-tai-heo-xao-sa-ot",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.49193209,
+            "ti_le_co_idf_thay": 0.57881186,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 2.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 6.0,
+            "gio_nau": 0.25
+          },
+          "score": 0.872464,
+          "have": [
+            "thịt ba chỉ",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "mắm tép",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "thit-kho-mang",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.72908799,
+            "ti_le_co_idf_thay": 0.85005132,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 2.0
+          },
+          "score": 0.798988,
+          "have": [
+            "thịt ba chỉ",
+            "măng khô"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "thit-nac-vai-rim-me",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.53376997,
+            "ti_le_co_idf_thay": 0.65358558,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.41666667
+          },
+          "score": 0.716678,
+          "have": [
+            "thịt nạc vai",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "me chua"
+          ]
+        },
+        {
+          "slug": "ba-chi-chien-nuoc-mam",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.68304219,
+            "ti_le_co_idf_thay": 0.98732169,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 2.0,
+            "gio_nau": 0.46666667
+          },
+          "score": 0.658949,
+          "have": [
+            "thịt ba chỉ"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": []
+        },
+        {
+          "slug": "gia-do-xao-thit-bam",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.54717762,
+            "ti_le_co_idf_thay": 0.6522153,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 1.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.25
+          },
+          "score": 0.476823,
+          "have": [
+            "giá đỗ",
+            "thịt băm"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "hẹ"
+          ]
+        },
+        {
+          "slug": "ca-nuc-kho-mia",
+          "features": {
+            "ti_le_co": 0.25,
+            "ti_le_co_idf": 0.20346939,
+            "ti_le_co_idf_thay": 0.73030815,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 2.0,
+            "diem_thay_thap_nhat": 0.8,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.71666667
+          },
+          "score": 0.427615,
+          "have": [
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "cá nục",
+              "cá mòi"
+            ],
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "canh-rau-ngot-thit-bam",
+          "features": {
+            "ti_le_co": 0.66666667,
+            "ti_le_co_idf": 0.82316497,
+            "ti_le_co_idf_thay": 0.82316497,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.3
+          },
+          "score": 0.355905,
+          "have": [
+            "rau ngót",
+            "thịt băm"
+          ],
+          "substituted": [],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "thit-nuong-sa",
+          "features": {
+            "ti_le_co": 0.4,
+            "ti_le_co_idf": 0.48618654,
+            "ti_le_co_idf_thay": 0.58433155,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 2.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.88333333
+          },
+          "score": 0.34473,
+          "have": [
+            "thịt nạc vai",
+            "sả"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "mật ong",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "thit-kho-tieu",
+          "features": {
+            "ti_le_co": 0.33333333,
+            "ti_le_co_idf": 0.50057583,
+            "ti_le_co_idf_thay": 0.72357079,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 1.16666667
+          },
+          "score": 0.214044,
+          "have": [
+            "thịt ba chỉ"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "rau-ngot-xao-toi",
+          "features": {
+            "ti_le_co": 0.33333333,
+            "ti_le_co_idf": 0.5092618,
+            "ti_le_co_idf_thay": 0.66070412,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.25
+          },
+          "score": 0.185763,
+          "have": [
+            "rau ngót"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "hạt nêm chay"
+          ]
+        },
+        {
+          "slug": "ca-moi-chien-gion",
+          "features": {
+            "ti_le_co": 0.4,
+            "ti_le_co_idf": 0.45329881,
+            "ti_le_co_idf_thay": 0.53590541,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 1.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.3
+          },
+          "score": 0.084984,
+          "have": [
+            "cá mòi",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "xà lách",
+            "chanh"
+          ]
+        },
+        {
+          "slug": "dau-phu-chien-gion-chay",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.51329268,
+            "ti_le_co_idf_thay": 0.66349106,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.3
+          },
+          "score": -0.016874,
+          "have": [
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "đậu phụ"
+          ]
+        },
+        {
+          "slug": "tom-nuong-muoi-ot",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.50056142,
+            "ti_le_co_idf_thay": 0.64703442,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.55
+          },
+          "score": -0.021956,
+          "have": [
+            "ớt",
+            "sả"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "tôm"
+          ]
+        },
+        {
+          "slug": "thit-bam-kho-nam-huong",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.65419134,
+            "ti_le_co_idf_thay": 0.65419134,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 2.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.71666667
+          },
+          "score": -0.054252,
+          "have": [
+            "thịt băm",
+            "nấm hương tươi"
+          ],
+          "substituted": [],
+          "missing": [
+            "hành tím",
+            "hành lá"
+          ]
+        },
+        {
+          "slug": "ca-ngu-nuong-sa-ot",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.43082647,
+            "ti_le_co_idf_thay": 0.55689381,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.55
+          },
+          "score": -0.056281,
+          "have": [
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "cá ngừ"
+          ]
+        },
+        {
+          "slug": "nam-bao-ngu-xao-sa-ot",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.4146533,
+            "ti_le_co_idf_thay": 0.53598808,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.25
+          },
+          "score": -0.065663,
+          "have": [
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "nấm sò"
+          ]
+        },
+        {
+          "slug": "ca-phen-chien-sa-ot",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.38367694,
+            "ti_le_co_idf_thay": 0.4959475,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.3
+          },
+          "score": -0.080673,
+          "have": [
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "cá phèn"
+          ]
+        },
+        {
+          "slug": "suon-cot-let-chien-sa",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.38367694,
+            "ti_le_co_idf_thay": 0.4959475,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.3
+          },
+          "score": -0.080673,
+          "have": [
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "sườn cốt lết lợn"
+          ]
+        },
+        {
+          "slug": "canh-rau-tap-tang",
+          "features": {
+            "ti_le_co": 0.16666667,
+            "ti_le_co_idf": 0.18495976,
+            "ti_le_co_idf_thay": 0.573564,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 3.0,
+            "diem_thay_thap_nhat": 0.65,
+            "ti_le_chinh_co": 0.8,
+            "so_nguyen_lieu": 6.0,
+            "gio_nau": 0.55
+          },
+          "score": -0.126167,
+          "have": [
+            "rau ngót"
+          ],
+          "substituted": [
+            [
+              "rau dền",
+              "rau ngót"
+            ],
+            [
+              "mồng tơi",
+              "rau ngót"
+            ],
+            [
+              "rau đay",
+              "rau ngót"
+            ]
+          ],
+          "missing": [
+            "tôm khô",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "ba-chi-nuong-rieng-me",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.41589011,
+            "ti_le_co_idf_thay": 0.41589011,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 2.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 3.55
+          },
+          "score": -0.131577,
+          "have": [
+            "thịt ba chỉ",
+            "sả"
+          ],
+          "substituted": [],
+          "missing": [
+            "riềng",
+            "nghệ"
+          ]
+        },
+        {
+          "slug": "suon-non-kho-tieu",
+          "features": {
+            "ti_le_co": 0.0,
+            "ti_le_co_idf": 0.0,
+            "ti_le_co_idf_thay": 0.62967351,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 2.0,
+            "diem_thay_thap_nhat": 0.8,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.71666667
+          },
+          "score": -0.143541,
+          "have": [],
+          "substituted": [
+            [
+              "sườn non",
+              "thịt ba chỉ"
+            ],
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "tom-kho-quet",
+          "features": {
+            "ti_le_co": 0.4,
+            "ti_le_co_idf": 0.40204618,
+            "ti_le_co_idf_thay": 0.51058743,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 3.71666667
+          },
+          "score": -0.181407,
+          "have": [
+            "thịt ba chỉ",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "tôm khô",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "kho-quet",
+          "features": {
+            "ti_le_co": 0.4,
+            "ti_le_co_idf": 0.40204618,
+            "ti_le_co_idf_thay": 0.51058743,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.75
+          },
+          "score": -0.195457,
+          "have": [
+            "thịt ba chỉ",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "tôm khô",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "nac-vai-kho-tieu-xanh",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.71433623,
+            "ti_le_co_idf_thay": 0.71433623,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 2.0,
+            "gio_nau": 0.71666667
+          },
+          "score": -0.216399,
+          "have": [
+            "thịt nạc vai"
+          ],
+          "substituted": [],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "thit-luoc",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.65203461,
+            "ti_le_co_idf_thay": 0.65203461,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 2.0,
+            "gio_nau": 0.71666667
+          },
+          "score": -0.240123,
+          "have": [
+            "thịt ba chỉ"
+          ],
+          "substituted": [],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "thit-bam-rang-la-chanh",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.64886603,
+            "ti_le_co_idf_thay": 0.64886603,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 2.0,
+            "gio_nau": 0.3
+          },
+          "score": -0.243302,
+          "have": [
+            "thịt băm"
+          ],
+          "substituted": [],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "canh-rau-den-thit-bam",
+          "features": {
+            "ti_le_co": 0.33333333,
+            "ti_le_co_idf": 0.32153507,
+            "ti_le_co_idf_thay": 0.67466139,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.7,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.33333333
+          },
+          "score": -0.267118,
+          "have": [
+            "thịt băm"
+          ],
+          "substituted": [
+            [
+              "rau dền",
+              "rau ngót"
+            ]
+          ],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "mang-chua-ngam-ot-toi",
+          "features": {
+            "ti_le_co": 0.33333333,
+            "ti_le_co_idf": 0.2528966,
+            "ti_le_co_idf_thay": 0.42619636,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.0,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 72.38333333
+          },
+          "score": -0.298699,
+          "have": [
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "măng chua"
+          ]
+        },
+        {
+          "slug": "muop-xao-gia",
+          "features": {
+            "ti_le_co": 0.33333333,
+            "ti_le_co_idf": 0.40998505,
+            "ti_le_co_idf_thay": 0.54684623,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.21666667
+          },
+          "score": -0.369224,
+          "have": [
+            "giá đỗ"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "mướp"
+          ]
+        },
+        {
+          "slug": "dau-que-xao-thit",
+          "features": {
+            "ti_le_co": 0.33333333,
+            "ti_le_co_idf": 0.39886042,
+            "ti_le_co_idf_thay": 0.53200798,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.51666667
+          },
+          "score": -0.373454,
+          "have": [
+            "thịt nạc vai"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "đậu que"
+          ]
+        },
+        {
+          "slug": "canh-rau-ngot-nam",
+          "features": {
+            "ti_le_co": 0.33333333,
+            "ti_le_co_idf": 0.40179597,
+            "ti_le_co_idf_thay": 0.61986175,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.65,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.3
+          },
+          "score": -0.376334,
+          "have": [
+            "rau ngót"
+          ],
+          "substituted": [
+            [
+              "nấm rơm",
+              "nấm hương tươi"
+            ]
+          ],
+          "missing": [
+            "hạt nêm chay"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "test_2",
+      "pantry": [
+        "cá mòi",
+        "giá đỗ",
+        "măng khô",
+        "mắm ruốc",
+        "ngò gai",
+        "nấm hương tươi",
+        "rau ngót",
+        "sả",
+        "thịt ba chỉ",
+        "thịt băm",
+        "thịt nạc vai",
+        "tỏi củ tươi",
+        "ớt"
+      ],
+      "recipes": [
+        {
+          "slug": "thit-kho-ruoc-sa",
+          "features": {
+            "ti_le_co": 0.8,
+            "ti_le_co_idf": 0.9058427,
+            "ti_le_co_idf_thay": 0.99623371,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.71666667
+          },
+          "score": 2.262033,
+          "have": [
+            "thịt nạc vai",
+            "mắm ruốc",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": []
+        },
+        {
+          "slug": "ba-chi-kho-mam-ruoc",
+          "features": {
+            "ti_le_co": 0.8,
+            "ti_le_co_idf": 0.89898701,
+            "ti_le_co_idf_thay": 0.99595948,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.71666667
+          },
+          "score": 2.261929,
+          "have": [
+            "thịt ba chỉ",
+            "mắm ruốc",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": []
+        },
+        {
+          "slug": "ba-chi-hap-mam-ruoc",
+          "features": {
+            "ti_le_co": 0.8,
+            "ti_le_co_idf": 0.89898701,
+            "ti_le_co_idf_thay": 0.99595948,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.43333333
+          },
+          "score": 2.260587,
+          "have": [
+            "thịt ba chỉ",
+            "mắm ruốc",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": []
+        },
+        {
+          "slug": "ba-chi-xao-mam-ruoc",
+          "features": {
+            "ti_le_co": 0.8,
+            "ti_le_co_idf": 0.89898701,
+            "ti_le_co_idf_thay": 0.99595948,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.25
+          },
+          "score": 2.259719,
+          "have": [
+            "thịt ba chỉ",
+            "mắm ruốc",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": []
+        },
+        {
+          "slug": "ba-chi-rang-sa-ot",
+          "features": {
+            "ti_le_co": 0.75,
+            "ti_le_co_idf": 0.84461743,
+            "ti_le_co_idf_thay": 0.9937847,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.3
+          },
+          "score": 1.726292,
+          "have": [
+            "thịt ba chỉ",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": []
+        },
+        {
+          "slug": "ba-chi-nuong-xa-ot",
+          "features": {
+            "ti_le_co": 0.6,
+            "ti_le_co_idf": 0.62546904,
+            "ti_le_co_idf_thay": 0.73593267,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.55
+          },
+          "score": 1.281502,
+          "have": [
+            "thịt ba chỉ",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "dầu hào"
+          ]
+        },
+        {
+          "slug": "mam-tep-chung-thit",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.49193209,
+            "ti_le_co_idf_thay": 0.76690596,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 2.0,
+            "diem_thay_thap_nhat": 0.6,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 6.0,
+            "gio_nau": 0.63333333
+          },
+          "score": 1.154066,
+          "have": [
+            "thịt ba chỉ",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "mắm tép",
+              "mắm ruốc"
+            ],
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "nac-vai-xao-sa-ot",
+          "features": {
+            "ti_le_co": 0.6,
+            "ti_le_co_idf": 0.63569513,
+            "ti_le_co_idf_thay": 0.73482024,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 1.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.25
+          },
+          "score": 1.041114,
+          "have": [
+            "thịt nạc vai",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "hành tây"
+          ]
+        },
+        {
+          "slug": "thit-nac-vai-luoc-cham-mam-tom",
+          "features": {
+            "ti_le_co": 0.4,
+            "ti_le_co_idf": 0.40232142,
+            "ti_le_co_idf_thay": 0.73558035,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 2.0,
+            "diem_thay_thap_nhat": 0.8,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.3
+          },
+          "score": 0.960485,
+          "have": [
+            "thịt nạc vai",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "mắm tôm",
+              "mắm ruốc"
+            ],
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "chanh"
+          ]
+        },
+        {
+          "slug": "ca-duong-tai-heo-xao-sa-ot",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.49193209,
+            "ti_le_co_idf_thay": 0.57881186,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 2.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 6.0,
+            "gio_nau": 0.25
+          },
+          "score": 0.872464,
+          "have": [
+            "thịt ba chỉ",
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "mắm tép",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "thit-kho-mang",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.72908799,
+            "ti_le_co_idf_thay": 0.85005132,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 2.0
+          },
+          "score": 0.798988,
+          "have": [
+            "thịt ba chỉ",
+            "măng khô"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "thit-nac-vai-rim-me",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.53376997,
+            "ti_le_co_idf_thay": 0.65358558,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.41666667
+          },
+          "score": 0.716678,
+          "have": [
+            "thịt nạc vai",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "me chua"
+          ]
+        },
+        {
+          "slug": "ba-chi-chien-nuoc-mam",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.68304219,
+            "ti_le_co_idf_thay": 0.98732169,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 2.0,
+            "gio_nau": 0.46666667
+          },
+          "score": 0.658949,
+          "have": [
+            "thịt ba chỉ"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": []
+        },
+        {
+          "slug": "gia-do-xao-thit-bam",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.54717762,
+            "ti_le_co_idf_thay": 0.6522153,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 1.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.25
+          },
+          "score": 0.476823,
+          "have": [
+            "giá đỗ",
+            "thịt băm"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "hẹ"
+          ]
+        },
+        {
+          "slug": "ca-nuc-kho-mia",
+          "features": {
+            "ti_le_co": 0.25,
+            "ti_le_co_idf": 0.20346939,
+            "ti_le_co_idf_thay": 0.73030815,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 2.0,
+            "diem_thay_thap_nhat": 0.8,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.71666667
+          },
+          "score": 0.427615,
+          "have": [
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "cá nục",
+              "cá mòi"
+            ],
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "canh-rau-ngot-thit-bam",
+          "features": {
+            "ti_le_co": 0.66666667,
+            "ti_le_co_idf": 0.82316497,
+            "ti_le_co_idf_thay": 0.82316497,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.3
+          },
+          "score": 0.355905,
+          "have": [
+            "rau ngót",
+            "thịt băm"
+          ],
+          "substituted": [],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "thit-nuong-sa",
+          "features": {
+            "ti_le_co": 0.4,
+            "ti_le_co_idf": 0.48618654,
+            "ti_le_co_idf_thay": 0.58433155,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 2.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.88333333
+          },
+          "score": 0.34473,
+          "have": [
+            "thịt nạc vai",
+            "sả"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "mật ong",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "thit-kho-tieu",
+          "features": {
+            "ti_le_co": 0.33333333,
+            "ti_le_co_idf": 0.50057583,
+            "ti_le_co_idf_thay": 0.72357079,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 1.16666667
+          },
+          "score": 0.214044,
+          "have": [
+            "thịt ba chỉ"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "rau-ngot-xao-toi",
+          "features": {
+            "ti_le_co": 0.33333333,
+            "ti_le_co_idf": 0.5092618,
+            "ti_le_co_idf_thay": 0.66070412,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.25
+          },
+          "score": 0.185763,
+          "have": [
+            "rau ngót"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "hạt nêm chay"
+          ]
+        },
+        {
+          "slug": "ca-moi-chien-gion",
+          "features": {
+            "ti_le_co": 0.4,
+            "ti_le_co_idf": 0.45329881,
+            "ti_le_co_idf_thay": 0.53590541,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 1.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.3
+          },
+          "score": 0.084984,
+          "have": [
+            "cá mòi",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "xà lách",
+            "chanh"
+          ]
+        },
+        {
+          "slug": "dau-phu-chien-gion-chay",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.51329268,
+            "ti_le_co_idf_thay": 0.66349106,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.3
+          },
+          "score": -0.016874,
+          "have": [
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "đậu phụ"
+          ]
+        },
+        {
+          "slug": "tom-nuong-muoi-ot",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.50056142,
+            "ti_le_co_idf_thay": 0.64703442,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.55
+          },
+          "score": -0.021956,
+          "have": [
+            "ớt",
+            "sả"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "tôm"
+          ]
+        },
+        {
+          "slug": "thit-bam-kho-nam-huong",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.65419134,
+            "ti_le_co_idf_thay": 0.65419134,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 2.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.71666667
+          },
+          "score": -0.054252,
+          "have": [
+            "thịt băm",
+            "nấm hương tươi"
+          ],
+          "substituted": [],
+          "missing": [
+            "hành tím",
+            "hành lá"
+          ]
+        },
+        {
+          "slug": "ca-ngu-nuong-sa-ot",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.43082647,
+            "ti_le_co_idf_thay": 0.55689381,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.55
+          },
+          "score": -0.056281,
+          "have": [
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "cá ngừ"
+          ]
+        },
+        {
+          "slug": "nam-bao-ngu-xao-sa-ot",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.4146533,
+            "ti_le_co_idf_thay": 0.53598808,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.25
+          },
+          "score": -0.065663,
+          "have": [
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "nấm sò"
+          ]
+        },
+        {
+          "slug": "ca-phen-chien-sa-ot",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.38367694,
+            "ti_le_co_idf_thay": 0.4959475,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.3
+          },
+          "score": -0.080673,
+          "have": [
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "cá phèn"
+          ]
+        },
+        {
+          "slug": "suon-cot-let-chien-sa",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.38367694,
+            "ti_le_co_idf_thay": 0.4959475,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 0.3
+          },
+          "score": -0.080673,
+          "have": [
+            "sả",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "sườn cốt lết lợn"
+          ]
+        },
+        {
+          "slug": "canh-rau-tap-tang",
+          "features": {
+            "ti_le_co": 0.16666667,
+            "ti_le_co_idf": 0.18495976,
+            "ti_le_co_idf_thay": 0.573564,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 3.0,
+            "diem_thay_thap_nhat": 0.65,
+            "ti_le_chinh_co": 0.8,
+            "so_nguyen_lieu": 6.0,
+            "gio_nau": 0.55
+          },
+          "score": -0.126167,
+          "have": [
+            "rau ngót"
+          ],
+          "substituted": [
+            [
+              "rau dền",
+              "rau ngót"
+            ],
+            [
+              "mồng tơi",
+              "rau ngót"
+            ],
+            [
+              "rau đay",
+              "rau ngót"
+            ]
+          ],
+          "missing": [
+            "tôm khô",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "ba-chi-nuong-rieng-me",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.41589011,
+            "ti_le_co_idf_thay": 0.41589011,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 2.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 4.0,
+            "gio_nau": 3.55
+          },
+          "score": -0.131577,
+          "have": [
+            "thịt ba chỉ",
+            "sả"
+          ],
+          "substituted": [],
+          "missing": [
+            "riềng",
+            "nghệ"
+          ]
+        },
+        {
+          "slug": "suon-non-kho-tieu",
+          "features": {
+            "ti_le_co": 0.0,
+            "ti_le_co_idf": 0.0,
+            "ti_le_co_idf_thay": 0.62967351,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 2.0,
+            "diem_thay_thap_nhat": 0.8,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.71666667
+          },
+          "score": -0.143541,
+          "have": [],
+          "substituted": [
+            [
+              "sườn non",
+              "thịt ba chỉ"
+            ],
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "tom-kho-quet",
+          "features": {
+            "ti_le_co": 0.4,
+            "ti_le_co_idf": 0.40204618,
+            "ti_le_co_idf_thay": 0.51058743,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 3.71666667
+          },
+          "score": -0.181407,
+          "have": [
+            "thịt ba chỉ",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "tôm khô",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "kho-quet",
+          "features": {
+            "ti_le_co": 0.4,
+            "ti_le_co_idf": 0.40204618,
+            "ti_le_co_idf_thay": 0.51058743,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 5.0,
+            "gio_nau": 0.75
+          },
+          "score": -0.195457,
+          "have": [
+            "thịt ba chỉ",
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "tôm khô",
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "nac-vai-kho-tieu-xanh",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.71433623,
+            "ti_le_co_idf_thay": 0.71433623,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 2.0,
+            "gio_nau": 0.71666667
+          },
+          "score": -0.216399,
+          "have": [
+            "thịt nạc vai"
+          ],
+          "substituted": [],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "thit-luoc",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.65203461,
+            "ti_le_co_idf_thay": 0.65203461,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 2.0,
+            "gio_nau": 0.71666667
+          },
+          "score": -0.240123,
+          "have": [
+            "thịt ba chỉ"
+          ],
+          "substituted": [],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "thit-bam-rang-la-chanh",
+          "features": {
+            "ti_le_co": 0.5,
+            "ti_le_co_idf": 0.64886603,
+            "ti_le_co_idf_thay": 0.64886603,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 0.0,
+            "diem_thay_thap_nhat": 1.0,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 2.0,
+            "gio_nau": 0.3
+          },
+          "score": -0.243302,
+          "have": [
+            "thịt băm"
+          ],
+          "substituted": [],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "canh-rau-den-thit-bam",
+          "features": {
+            "ti_le_co": 0.33333333,
+            "ti_le_co_idf": 0.32153507,
+            "ti_le_co_idf_thay": 0.67466139,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.7,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.33333333
+          },
+          "score": -0.267118,
+          "have": [
+            "thịt băm"
+          ],
+          "substituted": [
+            [
+              "rau dền",
+              "rau ngót"
+            ]
+          ],
+          "missing": [
+            "hành tím"
+          ]
+        },
+        {
+          "slug": "mang-chua-ngam-ot-toi",
+          "features": {
+            "ti_le_co": 0.33333333,
+            "ti_le_co_idf": 0.2528966,
+            "ti_le_co_idf_thay": 0.42619636,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.0,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 72.38333333
+          },
+          "score": -0.298699,
+          "have": [
+            "ớt"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "măng chua"
+          ]
+        },
+        {
+          "slug": "muop-xao-gia",
+          "features": {
+            "ti_le_co": 0.33333333,
+            "ti_le_co_idf": 0.40998505,
+            "ti_le_co_idf_thay": 0.54684623,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.21666667
+          },
+          "score": -0.369224,
+          "have": [
+            "giá đỗ"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "mướp"
+          ]
+        },
+        {
+          "slug": "dau-que-xao-thit",
+          "features": {
+            "ti_le_co": 0.33333333,
+            "ti_le_co_idf": 0.39886042,
+            "ti_le_co_idf_thay": 0.53200798,
+            "thieu_chinh": 1.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 0.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.96,
+            "ti_le_chinh_co": 0.5,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.51666667
+          },
+          "score": -0.373454,
+          "have": [
+            "thịt nạc vai"
+          ],
+          "substituted": [
+            [
+              "tỏi",
+              "tỏi củ tươi"
+            ]
+          ],
+          "missing": [
+            "đậu que"
+          ]
+        },
+        {
+          "slug": "canh-rau-ngot-nam",
+          "features": {
+            "ti_le_co": 0.33333333,
+            "ti_le_co_idf": 0.40179597,
+            "ti_le_co_idf_thay": 0.61986175,
+            "thieu_chinh": 0.0,
+            "thieu_phu": 0.0,
+            "thieu_gia_vi": 1.0,
+            "so_thay": 1.0,
+            "diem_thay_thap_nhat": 0.65,
+            "ti_le_chinh_co": 1.0,
+            "so_nguyen_lieu": 3.0,
+            "gio_nau": 0.3
+          },
+          "score": -0.376334,
+          "have": [
+            "rau ngót"
+          ],
+          "substituted": [
+            [
+              "nấm rơm",
+              "nấm hương tươi"
+            ]
+          ],
+          "missing": [
+            "hạt nêm chay"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -37,6 +37,8 @@ COPY data/kb /app/data/kb
 COPY data/processed/fct2007 /app/data/processed/fct2007
 COPY data/processed/kb /app/data/processed/kb
 COPY data/processed/usda /app/data/processed/usda
+# Quick-cook ranking model (ML module A, ml/src/tastoria_ml/pantry_match): serving.json + golden.json.
+COPY data/processed/pantry_match/serving.json data/processed/pantry_match/golden.json /app/data/processed/pantry_match/
 COPY deploy/scripts/scheduler.sh /app/scheduler.sh
 COPY deploy/scripts/models-bootstrap.sh /app/models-bootstrap.sh
 WORKDIR /app

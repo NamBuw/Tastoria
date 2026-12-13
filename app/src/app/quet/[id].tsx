@@ -10,7 +10,7 @@ import { FRESH_LABEL, FreshBadge, type Freshness } from '@/components/domain';
 import { IngredientSearch, LEVEL_LABEL } from '@/components/pantryForms';
 import { Button, Card, Chip, ErrorBox, Loading, Notice, Row, Screen, Section, Segmented, Sheet, Stepper, T } from '@/components/ui';
 import { useCatalog } from '@/lib/catalog';
-import { goTab } from '@/lib/nav';
+import { goTab, PANTRY_HREF } from '@/lib/nav';
 import { UNIT_LABEL } from '@/lib/pantryDisplay';
 import { useLots, useReference } from '@/lib/queries';
 import { FONT, radius, size, space, TOUCH, useLayout, useTheme } from '@/theme';
@@ -267,7 +267,7 @@ export default function ConfirmScan() {
           <T>{s.error_code ? codeText(s.error_code) : 'Ảnh chưa xử lý được.'}</T>
         </Notice>
         <Button label="Quét lại" onPress={() => router.replace({ pathname: '/quet', params: { mode: s.mode } })} />
-        <Button label="Nhập tay vào Tủ lạnh" kind="secondary" onPress={() => goTab('/kho')} />
+        <Button label="Nhập tay vào Tủ lạnh" kind="secondary" onPress={() => goTab(PANTRY_HREF)} />
       </Screen>
     );
   }
@@ -281,7 +281,7 @@ export default function ConfirmScan() {
           <T>Kết quả quét này đã được bỏ và không thêm vào tủ lạnh.</T>
         </Notice>
         <Button label="Quét lại" onPress={() => router.replace({ pathname: '/quet', params: { mode: s.mode } })} />
-        <Button label="Mở Tủ lạnh" kind="secondary" onPress={() => goTab('/kho')} />
+        <Button label="Mở Tủ lạnh" kind="secondary" onPress={() => goTab(PANTRY_HREF)} />
       </Screen>
     );
   }
@@ -301,7 +301,7 @@ export default function ConfirmScan() {
           ) : null}
         </Notice>
         <Button label="Xem gợi ý nấu ăn" onPress={() => goTab('/mam')} />
-        <Button label="Mở Tủ lạnh" kind="secondary" onPress={() => goTab('/kho')} />
+        <Button label="Mở Tủ lạnh" kind="secondary" onPress={() => goTab(PANTRY_HREF)} />
       </Screen>
     );
   }

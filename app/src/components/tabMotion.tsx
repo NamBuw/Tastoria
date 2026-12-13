@@ -3,10 +3,10 @@ import { createContext, type ReactNode, useCallback, useContext, useLayoutEffect
 import { Animated, Easing, Platform } from 'react-native';
 
 /** Tab routes in bar / rail order (top to bottom on the rail, left to right on the bar). */
-export const TAB_ORDER = ['bep', 'mam', 'quet-tab', 'kho', 'ho-so'] as const;
+export const TAB_ORDER = ['bep', 'mam', 'quet-tab', 'tro-ly', 'ho-so'] as const;
 
 /** Hidden routes belong to a visible tab: they light it up and move like it. */
-export const TAB_OWNER: Record<string, string> = { 'nhat-ky': 'ho-so', 'di-cho': 'kho' };
+export const TAB_OWNER: Record<string, string> = { 'nhat-ky': 'ho-so', 'di-cho': 'mam' };
 
 type TabMotion = { vertical: boolean; swap: (index: number) => number };
 

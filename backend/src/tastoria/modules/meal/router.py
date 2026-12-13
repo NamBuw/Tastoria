@@ -1,4 +1,4 @@
-"""HTTP layer of meal: /meal-plans (UC15), swap (UC16), substitutes and substitutions (UC17)."""
+"""HTTP layer of meal: /meal-plans (UC15), swap (UC16), substitutes and substitutions (UC17), /quick-cook (ML A)."""
 
 from __future__ import annotations
 
@@ -23,6 +23,7 @@ from tastoria.modules.meal.schemas import (
     MealPlanOut,
     MealPlanSummaryPage,
     PlanStatus,
+    QuickCookPage,
     SubstituteListOut,
     SubstitutionCreate,
     SwapRequest,
@@ -30,6 +31,7 @@ from tastoria.modules.meal.schemas import (
 from tastoria.modules.meal.service import MealDeps, meal_deps
 
 router = APIRouter(prefix="/meal-plans", tags=["meal"])
+quick_router = APIRouter(prefix="/quick-cook", tags=["meal"])
 Deps = Annotated[MealDeps, Depends(meal_deps)]
 
 
@@ -126,3 +128,31 @@ def apply_substitution(
     deps: Deps,
 ) -> MealPlanItemOut:
     return service.apply_substitution(uow.session, deps, user, id, itemId, body)
+
+
+@quick_router.get("", operation_id="meal_quick_cook", response_model=QuickCookPage)
+def quick_cook(
+    request: Request,
+    user: CurrentUser,
+    uow: Uow,
+    deps: Deps,
+    slot: Literal["man", "rau", "canh"] | None = None,
+    max_minutes: Annotated[int | None, Query(ge=1, le=600)] = None,
+    only_enough: bool = False,
+    min_covered: Annotated[float, Query(ge=0, le=1)] = service.QUICK_MIN_COVERED,
+    offset: Annotated[int, Query(ge=0, le=10_000)] = 0,
+    limit: Annotated[int, Query(ge=1, le=MAX_LIMIT)] = DEFAULT_LIMIT,
+) -> QuickCookPage:
+    """Nấu nhanh 1–2 món: every recipe the user may eat, ranked by how well the pantry covers it (ML module A)."""
+    enforce_rate_limit(request, bucket="quick_cook", subject=str(user.id), limit=120, window_s=60)
+    return service.quick_cook(
+        uow.session,
+        deps,
+        user,
+        slot=slot,
+        max_minutes=max_minutes,
+        only_enough=only_enough,
+        min_covered=min_covered,
+        offset=offset,
+        limit=limit,
+    )

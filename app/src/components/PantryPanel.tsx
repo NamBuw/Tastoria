@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { memo, useCallback, useMemo, useState } from 'react';
+import { memo, type ReactNode, useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { api, call, type Schemas } from '@/api/client';
@@ -8,7 +8,7 @@ import { errorText } from '@/api/errors';
 import { DetailModal, DetailRow } from '@/components/DetailModal';
 import { BADGE_LABEL, FreshBadge, Icon } from '@/components/domain';
 import { AddLotSheet, daysAgoIso, PurchaseDate, QuantityEditor } from '@/components/pantryForms';
-import { Button, Chip, Empty, ErrorBox, Loading, Notice, Row, Screen, Section, Sheet, T } from '@/components/ui';
+import { Button, Chip, Empty, ErrorBox, Loading, Notice, Row, Section, Sheet, T } from '@/components/ui';
 import { useCatalog } from '@/lib/catalog';
 import { formatFriendlyQty, groupLotsByIngredient, type GroupedPantryItem, type Ingredient, type Lot } from '@/lib/pantryDisplay';
 import { useLots, useShoppingItems } from '@/lib/queries';
@@ -88,8 +88,12 @@ const GroupCard = memo(function GroupCard({
   );
 });
 
-/** Tủ lạnh & Đi chợ (UC14 + UC18): nguyên liệu gộp gọn theo tên, đơn vị đời thường, và danh sách đi chợ cùng chỗ. */
-export default function Pantry() {
+/**
+ * Tủ lạnh & Đi chợ (UC14 + UC18): nguyên liệu gộp gọn theo tên, đơn vị đời thường, và danh sách đi chợ cùng chỗ.
+ * Shown as the "Tủ lạnh" tab of Nấu ăn; `top` (page title and tabs) scrolls with the list. Fill a screen that does
+ * not scroll itself (the list scrolls).
+ */
+export function PantryPanel({ top }: { top?: ReactNode }) {
   const router = useRouter();
   const catalog = useCatalog();
   const { columnWidth } = useLayout();
@@ -136,10 +140,11 @@ export default function Pantry() {
 
   const header = (
     <View style={{ gap: k(space.md), marginBottom: k(space.md) }}>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: k(10) }}>
-        <T v="huge" accessibilityRole="header">
-          Tủ lạnh
-        </T>
+      {top}
+      <View testID="screen-pantry" style={{ flexDirection: 'row', alignItems: 'baseline', gap: k(10) }}>
+        <Text accessibilityRole="header" style={{ ...FONT.display, fontSize: k(20), color: c.text }}>
+          Trong tủ
+        </Text>
         {lots.data ? (
           <Text style={{ ...FONT.semibold, fontSize: k(15), color: c.muted }}>{grouped.length} món</Text>
         ) : null}
@@ -253,7 +258,7 @@ export default function Pantry() {
   ) : null;
 
   return (
-    <Screen testID="screen-pantry" scroll={false}>
+    <View style={{ flex: 1 }}>
       <FlatList
         key={cols}
         data={gridData}
@@ -332,7 +337,7 @@ export default function Pantry() {
         </View>
       </DetailModal>
       {editing ? <EditGroupSheet group={editing} onClose={() => setEditing(null)} /> : null}
-    </Screen>
+    </View>
   );
 }
 

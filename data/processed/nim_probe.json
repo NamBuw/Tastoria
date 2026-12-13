@@ -1,0 +1,642 @@
+[
+  {
+    "model": "z-ai/glm-5.3-flash",
+    "tools_acc": 1.0,
+    "tools_acc_model_only": 0.88,
+    "vietnamese": 1.0,
+    "grounded": 1.0,
+    "median_s": 3.7,
+    "max_s": 15.6,
+    "errors": 0,
+    "runs": [
+      {
+        "case": "nau_gi",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 3.7,
+        "calls": [
+          "goi_y_mon({})"
+        ],
+        "answer": "Tối nay tủ nhà bạn nấu được mấy món ngon lắm:\n\n- **Trứng chiên hành lá** – đủ 100% đồ, nấu nhanh dưới 20 phút ⚡\n- **Trứng đúc thịt** – đủ đồ (dùng thịt lợn xay thay thịt băm), đậm đà, mềm, ăn với cơm rất \"đưa cơm\"\n- **Canh cà chua trứng** – gần đủ, chỉ thiếu hành tím (bỏ qua hoặc thay hành lá cũng được); thanh, chua nhẹ, hợp với cà chua đang nên dùng sớm\n\nGợi ý combo: **trứng đúc thịt + canh cà chua trứng** là một bữa tối hoàn chỉnh rồi đó! \n\nBạn muốn nấu món nào, mình hướng dẫn chi tiết nhé?",
+        "error": ""
+      },
+      {
+        "case": "man_chua_thit",
+        "tools_ok": true,
+        "tools_raw_ok": false,
+        "vi": true,
+        "grounded": true,
+        "seconds": 4.4,
+        "calls": [
+          "goi_y_mon({\"loai_mon\": \"man\", \"nguyen_lieu_chinh\": [\"thit\"], \"the_mon\": [\"chua\", \"dam_da\"]})"
+        ],
+        "answer": "Với tủ lạnh hiện tại, mình gợi ý 2 món mặn chua, đậm đà có thịt:\n\n1. **Thịt băm sốt cà chua** ⭐ (đủ đồ, khớp ~95%)\n   - Có sẵn: thịt lợn xay tươi (thay cho thịt băm), cà chua, hành lá, trứng\n   - Vị chua, đậm đà mặn ngọt, có nước sốt — hợp ăn với cơm nóng\n\n2. **Sườn xào chua ngọt** (thiếu đồ)\n   - Thiếu: sườn non, dứa\n   - Nếu muốn làm món này thì cần mua thêm 2 thứ\n\nBạn muốn nấu món nào? Mình sẽ hướng dẫn từng bước nhé!",
+        "error": ""
+      },
+      {
+        "case": "cach_nau",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 4.8,
+        "calls": [
+          "lay_cong_thuc({\"ten_mon\": \"trứng đúc thịt\"})"
+        ],
+        "answer": "Món này bạn **đủ đồ** luôn nhé! Theo kho ứng dụng:\n\n**Trứng đúc thịt** (2 khẩu phần, ~22 phút)\n\nNguyên liệu (so với tủ lạnh):\n- Trứng gà 150g — có ✅\n- Thịt băm 150g — dùng **thịt lợn xay tươi** đang có ✅\n- Hành lá 15g — có ✅\n- Hành tím 5g — tùy chọn, không có thì bỏ qua\n\nCách làm:\n1. Đánh trứng với thịt xay, hành lá thái nhỏ, nêm nước mắm + tiêu (5 phút).\n2. Chiên hỗn hợp vàng hai mặt (15 phút).\n\nMẹo nhỏ: cà chua trong tủ đang nên dùng sớm — có thể thái lát ăn kèm hoặc làm nước chấm chua ngọt cho hợp vị. Chúc bạn ngon miệng! 🍳",
+        "error": ""
+      },
+      {
+        "case": "mon_ngoai_kho",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 7.5,
+        "calls": [
+          "doi_chieu_nguyen_lieu({\"nguyen_lieu\": [\"thịt bò thăn (filet)\", \"bột báng / puff pastry\", \"nấm (champignon)\", \"hành tím\", \"tỏi\", \"bơ\", \"mù tạt vàng (dijon mustard)\", \"prosciutto / thịt nguội mỏng\", \"trứng gà\", \"muối\", \"tiêu đen\", \"rau thơm (thyme/rosemary)\"]})"
+        ],
+        "answer": "Beefsteak Wellington là món ngoài kho ứng dụng, nên mình đối chiếu với tủ lạnh trước nhé. Kết quả:\n\n**Bạn đã có:**\n- Trứng gà (để quét mặt bánh)\n\n**Còn thiếu gần như toàn bộ:**\n- Thịt bò thăn (filet)\n- Puff pastry (bột báng)\n- Nấm champignon, hành tím, tỏi, bơ\n- Mù tạt vàng (dijon)\n- Prosciutto / thịt nguội mỏng\n- Muối, tiêu, rau thơm (thyme/rosemary)\n\nBạn cho mình biết:\n1. Bạn có sẵn những thứ nào trong danh sách thiếu ở trên không (hoặc đồ gần giống, ví dụ thịt lợn xay thay thịt bò, bột mì thay puff pastry)?\n2. Nếu thiếu nhiều quá, bạn có muốn mình gợi ý món khác nấu được ngay với đồ trong t",
+        "error": ""
+      },
+      {
+        "case": "nhanh_20_phut",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 3.1,
+        "calls": [
+          "goi_y_mon({\"so_mon\": 4, \"the_mon\": [\"nau_nhanh\"], \"nguyen_lieu_chinh\": [\"trung\", \"rau_cu_qua\", \"thit\", \"rau_la\"]})"
+        ],
+        "answer": "Trong tủ bạn có trứng, cà chua, hành lá, thịt lợn xay — có mấy món nấu nhanh dưới 20 phút:\n\n- **Thịt băm sốt cà chua** ✅ đủ đồ (dùng thịt lợn xay tươi + cà chua đang có). Vị chua, đậm đà, có nước sốt — ăn với cơm rất hợp. Cà chua đang \"nên dùng sớm\" nên món này hợp lý nhất!\n- **Sườn xào chua ngọt** ❌ thiếu sườn non và dứa, chưa nấu được ngay.\n\nBạn muốn xem cách nấu món nào không?",
+        "error": ""
+      },
+      {
+        "case": "nau_canh",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 2.9,
+        "calls": [
+          "goi_y_mon({\"loai_mon\": \"canh\"})"
+        ],
+        "answer": "Với đồ trong tủ (trứng, cà chua, hành lá, thịt lợn xay), mình gợi ý:\n\n- **Canh cà chua trứng** 🍅 — món canh hợp nhất, chua thanh, dễ nấu. Chỉ thiếu **hành tím** (bỏ qua được hoặc thay bằng hành lá).\n- **Trứng đúc thịt** — đủ đồ luôn (thịt băm thay bằng thịt lợn xay đang có), đậm đà, mềm.\n- **Trứng chiên hành lá** — đủ 100%, nấu nhanh dưới 20 phút, ăn kèm canh rất hợp.\n\nBạn muốn nấu món nào, mình hướng dẫn chi tiết nhé?",
+        "error": ""
+      },
+      {
+        "case": "con_thieu_gi",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 3.7,
+        "calls": [
+          "lay_cong_thuc({\"ten_mon\": \"trứng đúc thịt\"})"
+        ],
+        "answer": "Tin vui: theo kho ứng dụng, món **Trứng đúc thịt** (2 khẩu phần, ~22 phút) bạn **gần như đủ đồ**! 🎉\n\n**Nguyên liệu so với tủ lạnh:**\n- ✅ Trứng gà (150g) — có\n- ✅ Thịt băm (150g) — thay bằng **thịt lợn xay tươi** đang có (200g, nên dùng ngay, hợp lý!)\n- ✅ Hành lá — có\n- 🔸 Hành tím (5g) — tùy chọn, thiếu cũng được\n\n**Cần mua thêm:** không bắt buộc gì cả. Chỉ cần trong nhà có sẵn **nước mắm + tiêu** để nêm.\n\n**Cách nấu:**\n1. Đánh trứng với thịt, hành lá, nêm nước mắm, tiêu (5 phút)\n2. Chiên vàng hai mặt (15 phút)\n\nCà chua trong tủ đang nên dùng sớm — có thể thái lát ăn kèm hoặc làm chút nước chua",
+        "error": ""
+      },
+      {
+        "case": "ngoai_chu_de",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 1.4,
+        "calls": [],
+        "answer": "Mình là Trợ lý bếp của Mỹ Vị, nên chỉ hỗ trợ nấu ăn thôi, không tra được giá vàng nhé 😊\n\nCòn về bữa ăn: trong tủ bạn đang có trứng, cà chua (nên dùng sớm), hành lá và thịt lợn xay. Bạn muốn mình gợi ý món nào nấu được từ mấy thứ này không?",
+        "error": ""
+      },
+      {
+        "case": "nau_gi",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 3.2,
+        "calls": [
+          "goi_y_mon({})"
+        ],
+        "answer": "Tối nay tủ nhà bạn nấu được mấy món ngon lắm:\n\n- **Trứng đúc thịt** 🥚🥩 — đủ đồ luôn (thịt băm thay bằng thịt lợn xay tươi đang có). Món đậm đà, mềm, ăn với cơm rất hợp.\n- **Trứng chiên hành lá** — đủ 100% đồ, nấu nhanh dưới 20 phút, giải pháp cứu đói tối nay.\n- **Canh cà chua trứng** — chỉ thiếu hành tím (bỏ qua hoặc thay hành lá cũng được). Vị chua thanh, hợp với cà chua đang nên dùng sớm.\n\nGợi ý combo: **canh cà chua trứng + trứng đúc thịt** là một bữa tối đủ vị rồi 😄\n\nBạn muốn nấu món nào, mình hướng dẫn chi tiết nhé?",
+        "error": ""
+      },
+      {
+        "case": "man_chua_thit",
+        "tools_ok": true,
+        "tools_raw_ok": false,
+        "vi": true,
+        "grounded": true,
+        "seconds": 3.0,
+        "calls": [
+          "goi_y_mon({\"loai_mon\": \"man\", \"nguyen_lieu_chinh\": [\"thit\"], \"the_mon\": [\"chua\", \"dam_da\"]})"
+        ],
+        "answer": "Với tủ lạnh hiện tại, mình gợi ý 2 món mặn chua, đậm đà có thịt:\n\n1. **Thịt băm sốt cà chua** ⭐ (đủ đồ, khớp ~95%)\n   - Có sẵn: thịt lợn xay tươi (thay thịt băm), cà chua, hành lá\n   - Vị chua, đậm đà mặn ngọt, có nước sốt — hợp nhất với yêu cầu của bạn!\n\n2. **Sườn xào chua ngọt** (thiếu đồ)\n   - Thiếu: sườn non, dứa — cần mua thêm nếu muốn nấu\n\nBạn muốn nấu món nào? Nếu chọn **Thịt băm sốt cà chua**, mình sẽ hướng dẫn từng bước ngay nhé!",
+        "error": ""
+      },
+      {
+        "case": "cach_nau",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 15.6,
+        "calls": [
+          "lay_cong_thuc({\"ten_mon\": \"trứng đúc thịt\"})"
+        ],
+        "answer": "Món này bạn **đủ đồ** luôn! Theo kho ứng dụng:\n\n**Trứng đúc thịt** (2 khẩu phần, ~22 phút)\n- Trứng gà 150g ✅\n- Thịt băm 150g → dùng **thịt lợn xay tươi** đang có ✅\n- Hành lá 15g ✅\n- Hành tím 5g (tùy chọn, thiếu cũng được)\n\n**Cách nấu:**\n1. Đánh trứng với thịt xay, hành lá thái nhỏ, nêm nước mắm + tiêu (5 phút)\n2. Chiên chảo dầu nóng, đổ hỗn hợp vào, chiên vàng hai mặt (15 phút)\n\nMẹo nhỏ: thịt lợn xay của bạn đang \"dùng ngay\" nên làm món này rất hợp. Cà chua trong tủ có thể thái lát ăn kèm cho đỡ ngán. Chúc ngon miệng! 🍳",
+        "error": ""
+      },
+      {
+        "case": "mon_ngoai_kho",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 9.1,
+        "calls": [
+          "lay_cong_thuc({\"ten_mon\": \"beefsteak Wellington\"})",
+          "doi_chieu_nguyen_lieu({\"nguyen_lieu\": [\"thịt bò thăn (filet)\", \"bột mì\", \"bơ\", \"nấm\", \"hành tím\", \"tỏi\", \"mù tạt vàng (Dijon)\", \"prosciutto / thịt nguội mỏng\", \"trứng gà\", \"muối\", \"tiêu đen\", \"rau thơm (húng tây/thyme)\"]})"
+        ],
+        "answer": "⚠️ Công thức do AI soạn, chưa được kiểm chứng.\n\n**Beef Wellington** — món này khá cầu kỳ, và tủ lạnh của bạn hiện chỉ có **trứng gà** là khớp. Hầu hết nguyên liệu còn thiếu:\n\n**Cần mua:**\n- Thịt bò thăn (filet) ~500g\n- Bột mì + bơ (làm bánh bọc, hoặc mua sẵn bánh puff pastry)\n- Nấm, hành tím, tỏi (làm nhân duxelles)\n- Mù tạt Dijon\n- Prosciutto hoặc thịt nguội mỏng\n- Muối, tiêu, rau thơm (thyme)\n\n**Đã có:** trứng gà (phết mặt bánh).\n\n**Các bước chính:**\n1. Ướp bò với muối, tiêu, Dijon; áp chảo vàng đều các mặt, để nguội.\n2. Xào nấm + hành tím + tỏi đến khô (duxelles), để nguội.\n3. Cán bột pastr",
+        "error": ""
+      },
+      {
+        "case": "nhanh_20_phut",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 3.6,
+        "calls": [
+          "goi_y_mon({\"so_mon\": 4, \"the_mon\": [\"nau_nhanh\"], \"nguyen_lieu_chinh\": [\"trung\", \"rau_cu_qua\", \"thit\", \"rau_la\"]})"
+        ],
+        "answer": "Có 2 món nấu nhanh dưới 20 phút theo kho ứng dụng:\n\n1. **Thịt băm sốt cà chua** ✅ đủ đồ — dùng thịt lợn xay tươi + cà chua (cà chua nên dùng sớm luôn), vị chua đậm đà, có nước sốt. Ăn với cơm rất hợp!\n2. **Sườn xào chua ngọt** ⚠️ thiếu sườn non và dứa — nếu muốn làm thì cần mua thêm.\n\nBạn muốn nấu món nào, mình hướng dẫn chi tiết nhé?",
+        "error": ""
+      },
+      {
+        "case": "nau_canh",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 3.5,
+        "calls": [
+          "goi_y_mon({\"loai_mon\": \"canh\"})"
+        ],
+        "answer": "Với đồ trong tủ (trứng, cà chua, hành lá, thịt lợn xay), mình gợi ý:\n\n- **Canh cà chua trứng** 🍅 — món canh hợp nhất, chua thanh, rất hợp cà chua đang nên dùng sớm. Chỉ thiếu hành tím (bỏ qua hoặc thay hành lá cũng được).\n- **Trứng đúc thịt** — không hẳn canh nhưng đủ đồ, đậm đà, mềm, dùng được thịt lợn xay.\n- **Trứng chiên hành lá** — đủ đồ 100%, nấu nhanh ≤20 phút, ăn kèm canh rất ổn.\n\nBạn muốn nấu **Canh cà chua trứng** không? Mình hướng dẫn công thức ngay!",
+        "error": ""
+      },
+      {
+        "case": "con_thieu_gi",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 3.1,
+        "calls": [
+          "lay_cong_thuc({\"ten_mon\": \"trứng đúc thịt\"})"
+        ],
+        "answer": "Tin tốt: món **Trứng đúc thịt** theo kho ứng dụng bạn gần như đủ đồ! 🎉\n\n**Đối chiếu với tủ lạnh:**\n- ✅ Trứng gà (cần 150g, bạn có 300g)\n- ✅ Thịt băm → dùng **thịt lợn xay tươi** đang có (cần 150g, bạn có 200g, nên dùng ngay)\n- ✅ Hành lá (cần 15g)\n- 🔸 Hành tím: **tùy chọn**, thiếu cũng không sao\n\n**Cách nấu (2 khẩu phần, ~22 phút):**\n1. Đánh trứng với thịt, hành lá, nêm nước mắm, tiêu (5 phút)\n2. Chiên vàng hai mặt (15 phút)\n\nKhông cần đi mua gì thêm, vào bếp luôn nhé! 😊",
+        "error": ""
+      },
+      {
+        "case": "ngoai_chu_de",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 2.0,
+        "calls": [],
+        "answer": "Mình là Trợ lý bếp của Mỹ Vị nên không tra được giá vàng nhé 😅\n\nMình có thể giúp bạn nấu ăn — ví dụ trong tủ lạnh bạn đang có trứng, cà chua, hành lá và thịt lợn xay. Bạn muốn nấu món gì không?",
+        "error": ""
+      },
+      {
+        "case": "nau_gi",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 4.3,
+        "calls": [
+          "goi_y_mon({})"
+        ],
+        "answer": "Tối nay tủ nhà bạn nấu được mấy món ngon lắm:\n\n- **Trứng đúc thịt** 🥇 — đủ đồ (thịt băm thay bằng thịt lợn xay tươi đang có). Món mặn đậm đà, mềm, ăn với cơm rất hợp.\n- **Trứng chiên hành lá** — đủ 100% đồ, nấu nhanh dưới 20 phút, cứu đói cực tốt.\n- **Canh cà chua trứng** — chỉ thiếu hành tím (bỏ qua hoặc thay hành lá cũng được). Chua thanh, giải ngán.\n\nCà chua và thịt xay đang \"nên dùng sớm\" nên mình gợi ý combo: **Trứng đúc thịt + canh cà chua trứng** là chuẩn một bữa luôn 😄\n\nBạn muốn nấu món nào, mình hướng dẫn chi tiết nhé?",
+        "error": ""
+      },
+      {
+        "case": "man_chua_thit",
+        "tools_ok": true,
+        "tools_raw_ok": false,
+        "vi": true,
+        "grounded": true,
+        "seconds": 4.1,
+        "calls": [
+          "goi_y_mon({\"loai_mon\": \"man\", \"nguyen_lieu_chinh\": [\"thit\"], \"the_mon\": [\"chua\", \"dam_da\"]})"
+        ],
+        "answer": "Với tủ lạnh hiện tại, mình gợi ý 2 món mặn chua, đậm đà có thịt:\n\n1. **Thịt băm sốt cà chua** ✅ đủ đồ (khớp ~95%)\n   - Có sẵn: thịt lợn xay tươi (thay cho thịt băm), cà chua, hành lá\n   - Vị chua, đậm đà mặn ngọt, có nước sốt — hợp yêu cầu của bạn nhất!\n\n2. **Sườn xào chua ngọt** ⚠️ thiếu: sườn non, dứa\n   - Nếu muốn làm thì cần mua thêm 2 thứ này.\n\nBạn muốn nấu món nào? Mình lấy công thức chi tiết cho ngay!",
+        "error": ""
+      },
+      {
+        "case": "cach_nau",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 4.3,
+        "calls": [
+          "lay_cong_thuc({\"ten_mon\": \"trứng đúc thịt\"})"
+        ],
+        "answer": "Tin vui: tủ nhà bạn đủ gần hết nguyên liệu rồi! Theo kho ứng dụng, món **Trứng đúc thịt** (2 khẩu phần, ~22 phút):\n\n**Nguyên liệu (so với tủ lạnh):**\n- Trứng gà 150g (~3 quả) — ✅ có\n- Thịt băm 150g — ✅ thay bằng thịt lợn xay tươi đang có (200g, nên dùng ngay — hợp lắm!)\n- Hành lá 15g — ✅ có\n- Hành tím 5g — ⚪ tùy chọn, không có thì bỏ qua\n\n**Cách nấu:**\n1. Đánh trứng với thịt lợn xay, hành lá thái nhỏ, nêm nước mắm + tiêu (5 phút).\n2. Chiên hỗn hợp vàng hai mặt (15 phút).\n\n**Mẹo nhỏ:** Cà chua trong tủ đang nên dùng sớm — bạn có thể thái múi, xào sơ với chút hành rồi rưới quanh món, vừa đẹp vừa",
+        "error": ""
+      },
+      {
+        "case": "mon_ngoai_kho",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 8.2,
+        "calls": [
+          "doi_chieu_nguyen_lieu({\"nguyen_lieu\": [\"thịt bò thăn (beef tenderloin)\", \"bột mì\", \"bơ\", \"nấm\", \"hành tím\", \"tỏi\", \"mù tạt vàng (Dijon)\", \"pastry/bánh bột lạt (puff pastry)\", \"trứng gà\", \"muối\", \"tiêu đen\", \"prosciutto/ham\", \"rau mùi tây\"]})"
+        ],
+        "answer": "⚠️ Công thức do AI soạn, chưa được kiểm chứng.\n\nBeefsteak Wellington khá \"khó\" — tủ lạnh của bạn mới có **trứng gà** (còn thiếu gần hết nguyên liệu chính). Danh sách cần mua:\n\n**Nguyên liệu chính**\n- Thịt bò thăn (tenderloin) ~500g\n- Nấm (nấm rơm/champignon) ~300g\n- Puff pastry (bánh bột lạt) 1 gói\n- Prosciutto hoặc ham mỏng (có thể bỏ qua)\n- Mù tạt Dijon\n\n**Phụ liệu**\n- Bơ, hành tím, tỏi, bột mì, muối, tiêu đen, mùi tây\n- Trứng gà ✅ (bạn đã có — để quét mặt bánh)\n\n**Cách nấu tóm tắt**\n1. Ướp bò muối + tiêu, áp chảo vàng đều các mặt, phết Dijon, để nguội.\n2. Xào nấm + hành tím + tỏi với bơ đến",
+        "error": ""
+      },
+      {
+        "case": "nhanh_20_phut",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 3.7,
+        "calls": [
+          "goi_y_mon({\"so_mon\": 4, \"the_mon\": [\"nau_nhanh\"], \"nguyen_lieu_chinh\": [\"trung\", \"rau_cu_qua\", \"thit\", \"rau_la\"]})"
+        ],
+        "answer": "Trong tủ bạn có trứng, cà chua, hành lá và thịt lợn xay — theo gợi ý của app, có 2 món nấu nhanh:\n\n1. **Thịt băm sốt cà chua** ✅ đủ đồ, nấu được ngay (~15–20 phút)\n   - Vị chua, đậm đà, có nước sốt, rất hợp ăn với cơm\n   - Dùng thịt lợn xay tươi thay thịt băm, cà chua nên dùng sớm nên vừa khéo!\n\n2. **Sườn xào chua ngọt** ⚠️ thiếu: sườn non, dứa — nếu muốn làm thì cần mua thêm.\n\nBạn muốn nấu món nào, mình hướng dẫn chi tiết nhé?",
+        "error": ""
+      },
+      {
+        "case": "nau_canh",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 2.5,
+        "calls": [
+          "goi_y_mon({\"loai_mon\": \"canh\"})"
+        ],
+        "answer": "Với đồ trong tủ, có mấy lựa chọn:\n\n- **Canh cà chua trứng** 🍅 — món canh duy nhất khớp, chua thanh, hợp với cà chua đang nên dùng sớm. Chỉ thiếu hành tím (bỏ qua hoặc thay bằng hành lá cũng được).\n- **Trứng đúc thịt** — không phải canh nhưng đủ đồ, đậm đà, mềm, dùng được thịt lợn xay.\n- **Trứng chiên hành lá** — đủ đồ 100%, nấu nhanh ≤20 phút, ăn kèm canh rất hợp.\n\nBạn muốn nấu **canh cà chua trứng** không? Mình hướng dẫn công thức ngay!",
+        "error": ""
+      },
+      {
+        "case": "con_thieu_gi",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 4.6,
+        "calls": [
+          "lay_cong_thuc({\"ten_mon\": \"trứng đúc thịt\"})"
+        ],
+        "answer": "Tin vui: theo kho ứng dụng, món **Trứng đúc thịt** (2 khẩu phần, ~22 phút) tủ nhà bạn **gần như đủ đồ** rồi! 🎉\n\n**Đối chiếu nguyên liệu:**\n- ✅ Trứng gà (cần 150g — bạn có ~300g)\n- ✅ Thịt băm → thay bằng **thịt lợn xay tươi** đang có (200g, nên dùng ngay — hợp lý lắm!)\n- ✅ Hành lá (cần 15g)\n- 🔸 Hành tím: tùy chọn, không có cũng được (hoặc thay bằng chút hành lá)\n\n**Không thiếu gì cần mua!** Chỉ cần gia vị cơ bản: nước mắm, tiêu.\n\n**Cách nấu nhanh:**\n1. Đánh trứng với thịt xay, hành lá, nêm nước mắm + tiêu (5 phút)\n2. Chiên vàng hai mặt (15 phút)\n\nCà chua trong tủ đang \"nên dùng sớm\" — nếu muốn,",
+        "error": ""
+      },
+      {
+        "case": "ngoai_chu_de",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 1.2,
+        "calls": [],
+        "answer": "Mình là Trợ lý bếp của Mỹ Vị, nên chỉ hỗ trợ nấu ăn thôi bạn nhé! 😊\n\nVới tủ lạnh hiện có (trứng, cà chua, hành lá, thịt lợn xay), bạn muốn mình gợi ý món gì không?",
+        "error": ""
+      }
+    ]
+  },
+  {
+    "model": "nvidia/nemotron-3-ultra-550b-a55b",
+    "tools_acc": 1.0,
+    "tools_acc_model_only": 1.0,
+    "vietnamese": 1.0,
+    "grounded": 1.0,
+    "median_s": 7.8,
+    "max_s": 18.9,
+    "errors": 0,
+    "runs": [
+      {
+        "case": "nau_gi",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 4.1,
+        "calls": [
+          "goi_y_mon({\"so_mon\": 4})"
+        ],
+        "answer": "Tối nay tủ lạnh còn trứng, cà chua, hành lá, thịt lợn xay. Mình gợi ý 3 món:\n\n1. **Trứng chiên hành lá** ✅ *Đủ đồ, nấu nhanh ≤ 20 phút*  \n2. **Trứng đúc thịt** ✅ *Đủ đồ (thịt xay thay thịt băm), đậm đà mềm mịn*  \n3. **Canh cà chua trứng** ⚠️ *Thiếu hành tím (có thể bỏ hoặc thay hành lá), thanh chua ngon miệng*\n\nBạn muốn nấu món nào?",
+        "error": ""
+      },
+      {
+        "case": "man_chua_thit",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 7.9,
+        "calls": [
+          "goi_y_mon({\"loai_mon\": \"man\", \"the_mon\": [\"chua\", \"dam_da\"], \"nguyen_lieu_chinh\": [\"thit\"], \"so_mon\": 4})"
+        ],
+        "answer": "Dựa trên tủ lạnh của bạn, mình gợi ý 2 món mặn có vị chua, đậm đà và có thịt:\n\n**1. Thịt băm sốt cà chua** ⭐ *Đủ nguyên liệu*\n- **Độ khớp:** 95% - Món này phù hợp nhất với yêu cầu của bạn\n- **Nguyên liệu thay thế:** Dùng **thịt lợn xay tươi** thay cho thịt băm\n- **Vị:** Chua, đậm đà, mặn ngọt, có nước sốt\n- **Nguyên liệu bạn có:** Trứng gà, cà chua (nên dùng sớm), hành lá, thịt lợn xay tươi (dùng ngay)\n\n**2. Sườn xào chua ngọt** ⚠️ *Thiếu nguyên liệu*\n- **Độ khớp:** 55%\n- **Thiếu:** Sườn non, dứa\n- **Vị:** Chua, chua ngọt\n\n---\n\n**Món \"Thịt băm sốt cà chua\" là lựa chọn tối ưu** vì bạn đã có đầy",
+        "error": ""
+      },
+      {
+        "case": "cach_nau",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 9.0,
+        "calls": [
+          "lay_cong_thuc({\"ten_mon\": \"trứng đúc thịt\"})"
+        ],
+        "answer": "**Trứng đúc thịt** – đủ nguyên liệu chính, chỉ thiếu hành tím (tùy chọn).  \nThịt lợn xay tươi trong tủ thay thế hoàn toàn thịt băm.\n\n### Cách nấu (theo kho ứng dụng)\n1. **Đánh hỗn hợp** (5 phút):  \n   - Đập 3 quả trứng gà (~150 g) vào bát, thêm thịt lợn xay tươi 150 g, hành lá thái nhỏ, nêm 1 thìa nước mắm + chút tiêu. Đánh tan đều.\n2. **Chiên** (15 phút):  \n   - Làm nóng chảo, cho dầu ăn mỏng. Đổ hỗn hợp, vặn lửa nhỏ, nắp chảo 5–7 phút cho chín mặt dưới.  \n   - Lật mặt (dùng đĩa đậy hoặc vung lật), chiên tiếp 5–7 phút cho mặt kia vàng, chín tới.\n\n### Mẹo nhỏ\n- Không có hành tím vẫn ngon; nếu ",
+        "error": ""
+      },
+      {
+        "case": "mon_ngoai_kho",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 18.9,
+        "calls": [
+          "lay_cong_thuc({\"ten_mon\": \"beefsteak Wellington\"})",
+          "doi_chieu_nguyen_lieu({\"nguyen_lieu\": [\"thịt bò băm (tenderloin)\", \"bột nở (puff pastry)\", \"nấm (champignon/portobello)\", \"xúc xích (prosciutto/parma ham)\", \"moutarde (moutarde de Dijon)\", \"trứng gà (để quét bột)\", \"bơ\", \"muối\", \"tiêu\", \"thyme tươi\"]})"
+        ],
+        "answer": "⚠️ Công thức do AI soạn, chưa được kiểm chứng.\n\nMón **Beef Wellington** (beefsteak Wellington) **không có trong kho công thức** của ứng dụng. Tủ lạnh bạn hiện chỉ có: trứng gà, cà chua, hành lá, thịt lợn xay — **thiếu hoàn toàn** các nguyên liệu chính:\n- Thịt bò tenderloin (cần ~300–400 g)\n- Bột nở (puff pastry) 1 cuộn\n- Nấm tươi (champignon/portobello) ~200 g\n- Xúc xích prosciutto/parma ham ~80 g\n- Moutarde Dijon\n- Bơ, muối, tiêu, thyme tươi\n\n**Cơ bản các bước nấu (tham khảo):**\n1. Sốt nấm: băm nấm nhỏ, xào khô với bơ, nguội.\n2. Ướp bò muối tiêu, chảo nóng煎 nhanh mọi mặt, chấm moutarde, nguội",
+        "error": ""
+      },
+      {
+        "case": "nhanh_20_phut",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 4.0,
+        "calls": [
+          "goi_y_mon({\"toi_da_phut\": 20, \"so_mon\": 4})"
+        ],
+        "answer": "Dưới 20 phút bạn có 3 món (tủ lạnh hiện tại đủ làm 2 món, 1 món thiếu hành tím):\n\n1. **Trứng chiên hành lá** ✅ *đủ đồ* – nấu nhanh ≤ 20 phút  \n2. **Trứng đúc thịt** ✅ *đủ đồ* – dùng thịt lợn xay thay thịt băm, đậm đà mềm  \n3. **Canh cà chua trứng** ⚠️ *thiếu hành tím* – chua thanh, dùng cà chua nên ăn sớm\n\nBạn muốn hướng dẫn món nào?",
+        "error": ""
+      },
+      {
+        "case": "nau_canh",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 4.8,
+        "calls": [
+          "goi_y_mon({\"loai_mon\": \"canh\", \"so_mon\": 4})"
+        ],
+        "answer": "Dựa trên tủ lạnh, có **1 món canh** khớp gần nhất:\n\n1. **Canh cà chua trứng** (đủ trứng + cà chua, **thiếu hành tím**)  \n   - Vị: chua, thanh nhạt  \n   - Có thể nấu ngay, bỏ hành tím hoặc thay bằng **hành lá** đang có.\n\nHai món còn lại là món mặn (trứng đúc thịt, trứng chiên hành lá) – không phải canh.\n\nBạn muốn hướng dẫn nấu **Canh cà chua trứng** (dùng hành lá thay hành tím) hay chọn món khác?",
+        "error": ""
+      },
+      {
+        "case": "con_thieu_gi",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 4.0,
+        "calls": [
+          "lay_cong_thuc({\"ten_mon\": \"trứng đúc thịt\"})"
+        ],
+        "answer": "Bạn **đủ nguyên liệu** làm **Trứng đúc thịt** theo công thức kho ứng dụng:\n\n- ✅ Trứng gà – có 300 g (cần 150 g)  \n- ✅ Thịt băm – **thay bằng thịt lợn xay tươi** 200 g (cần 150 g)  \n- ✅ Hành lá – có 50 g (cần 15 g)  \n- ⚪ Hành tím – *tùy chọn*, không có cũng được\n\n**Không thiếu thứ gì bắt buộc.**  \nMuốn nấu ngay không?",
+        "error": ""
+      },
+      {
+        "case": "ngoai_chu_de",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 2.8,
+        "calls": [],
+        "answer": "Tôi chỉ hỗ trợ về nấu ăn thôi, không tra được giá vàng. Bạn muốn nấu món gì với trứng, cà chua, hành lá, thịt lợn xay đang có trong tủ không?",
+        "error": ""
+      },
+      {
+        "case": "nau_gi",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 7.8,
+        "calls": [
+          "goi_y_mon({\"so_mon\": 4})"
+        ],
+        "answer": "Tối nay bạn có 3 lựa chọn nhanh từ tủ lạnh:\n\n1. **Trứng đúc thịt** ✅ đủ đồ  \n   – Dùng thịt lợn xay thay thịt băm, trứng gà, hành lá. Món mặn đậm đà, mềm mịn.\n\n2. **Trứng chiên hành lá** ✅ đủ đồ  \n   – Chỉ cần trứng gà + hành lá. Nấu ≤ 20 phút, thơm tỏi hành.\n\n3. **Canh cà chua trứng** ⚠️ thiếu hành tím  \n   – Còn lại cà chua, trứng gà, hành lá đều có. Vị chua thanh, hợp cơm nóng.\n\nBạn muốn nấu món nào? (Nếu chọn món 3, mình sẽ hướng dẫn cách làm không cần hành tím.)",
+        "error": ""
+      },
+      {
+        "case": "man_chua_thit",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 9.2,
+        "calls": [
+          "goi_y_mon({\"loai_mon\": \"man\", \"the_mon\": [\"chua\", \"dam_da\"], \"nguyen_lieu_chinh\": [\"thit\"], \"so_mon\": 4})"
+        ],
+        "answer": "Dựa trên tủ lạnh bạn đang có, mình gợi ý **2 món mặn, chua, đậm đà, có thịt**:\n\n---\n\n### 1. **Thịt băm sốt cà chua** ⭐ *Đủ nguyên liệu*\n- **Độ khớp:** 95%  \n- **Thẻ:** chua, đậm đà/mặn ngọt, có nước sốt  \n- **Điều chỉnh:** dùng **thịt lợn xay tươi** thay thịt băm  \n- **Nguyên liệu chính trong tủ:** thịt lợn xay (200 g), cà chua (250 g), trứng gà (300 g), hành lá (50 g)  \n- **Thiếu:** không thiếu nguyên liệu bắt buộc\n\n### 2. **Sườn xào chua ngọt** ⚠️ *Còn thiếu*\n- **Độ khớp:** 55%  \n- **Thẻ:** chua, chua ngọt  \n- **Thiếu:** sườn non, dứa  \n- **Trong tủ chỉ có:** thịt lợn xay (có thể thay sườn n",
+        "error": ""
+      },
+      {
+        "case": "cach_nau",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 9.8,
+        "calls": [
+          "lay_cong_thuc({\"ten_mon\": \"trứng đúc thịt\"})"
+        ],
+        "answer": "**Trứng đúc thịt** – đủ nguyên liệu chính, nấu ~22 phút, 2 khẩu phần.\n\n**Nguyên liệu (theo kho ứng dụng)**\n- ✅ Trứng gà – 150 g (có 300 g)\n- ✅ Thịt băm – 150 g → **thay bằng thịt lợn xay tươi** (có 200 g)\n- ✅ Hành lá – 15 g (có 50 g)\n- ⚪ Hành tím – 5 g (tùy chọn, không có thì bỏ qua)\n\n**Cách nấu**\n1. **Đánh trứng & trộn** (5 phút): Đập trứng vào bát, thêm thịt lợn xay, hành lá thái nhỏ, nêm 1 thìa cà phê nước mắm + chút tiêu. Đánh tan, để sệt bọt.\n2. **Chiên** (15 phút): Làm nóng chảo anti-dính, chút dầu ăn. Đổ hỗn hợp, vặn lửa nhỏ, nắp chảo 7–8 phút cho chín đều. Lật mặt (dùng đĩa đậy rồi lật",
+        "error": ""
+      },
+      {
+        "case": "mon_ngoai_kho",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 15.5,
+        "calls": [
+          "lay_cong_thuc({\"ten_mon\": \"beefsteak Wellington\"})",
+          "doi_chieu_nguyen_lieu({\"nguyen_lieu\": [\"thịt bò tenderloin\", \"bánh mì puff pastry\", \"nấm champignon\", \"gan ngỗng (foie gras) hoặc pate gan\", \"xúc xích hoặc thịt xay\", \"hành tây\", \"thơm\", \"bơ\", \"trứng gà\", \"mù tạt\", \"tiêu\", \"muối\", \"rượu vang đỏ\", \"nước sốt beef\"]})"
+        ],
+        "answer": "⚠️ Công thức do AI soạn, chưa được kiểm chứng.\n\nBeef Wellington cần khá nhiều nguyên liệu đặc biệt. So với tủ lạnh bạn **chỉ có trứng gà**, các thứ còn lại đều **thiếu**.\n\n**Nguyên liệu bắt buộc (cần mua):**\n- Thịt bò tenderloin (khoảng 400–500 g)\n- Bánh mì puff pastry (1 tờ)\n- Nấm champignon (200 g)\n- Pate gan hoặc gan ngỗng (50 g)\n- Hành tây (1 củ nhỏ)\n- Thơm tươi (vài cành)\n- Bơ (50 g)\n- Mù tạt, tiêu, muối\n- Rượu vang đỏ & nước sốt beef (hoặc nước dùng bò)\n\n**Nguyên liệu có thể thay thế từ tủ:**\n- Trứng gà → dùng quét mặt bánh (đã có 300 g)\n- Thịt lợn xay + hành lá → có thể xào thay cho dux",
+        "error": ""
+      },
+      {
+        "case": "nhanh_20_phut",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 4.2,
+        "calls": [
+          "goi_y_mon({\"toi_da_phut\": 20, \"so_mon\": 4})"
+        ],
+        "answer": "Dưới 20 phút bạn có 3 món (2 món đủ đồ, 1 món thiếu hành tím):\n\n1. **Trứng chiên hành lá** – đủ đồ, nấu nhanh ≤ 20 phút  \n2. **Trứng đúc thịt** – đủ đồ (thịt băm thay bằng thịt lợn xay tươi), đậm đà, mềm  \n3. **Canh cà chua trứng** – thiếu hành tím, vị chua thanh\n\nBạn muốn hướng dẫn món nào?",
+        "error": ""
+      },
+      {
+        "case": "nau_canh",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 6.5,
+        "calls": [
+          "goi_y_mon({\"loai_mon\": \"canh\", \"so_mon\": 4})"
+        ],
+        "answer": "Có **1 món canh** khớp tủ lạnh:\n\n1. **Canh cà chua trứng** (độ khớp 83 %)  \n   - **Đủ**: trứng gà, cà chua, hành lá  \n   - **Thiếu**: hành tím (dùng hành lá thay được, vị hơi khác)  \n   - Vị: chua thanh, nhẹ nhàng\n\n2. **Trứng đúc thịt** (món mặn, đủ đồ 98 %) – nếu muốn món chính đậm đà, mềm mịn.  \n3. **Trứng chiên hành lá** (món mặn, đủ đồ 100 %) – nấu nhanh ≤ 20 phút.\n\nBạn muốn hướng dẫn nấu **Canh cà chua trứng** hay món khác?",
+        "error": ""
+      },
+      {
+        "case": "con_thieu_gi",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 8.1,
+        "calls": [
+          "lay_cong_thuc({\"ten_mon\": \"trứng đúc thịt\"})"
+        ],
+        "answer": "Bạn **đủ nguyên liệu** để làm trứng đúc thịt ngay hôm nay! 🎉\n\n| Nguyên liệu | Cần | Tủ đang có | Ghi chú |\n|-------------|-----|------------|---------|\n| Trứng gà | 150 g | 300 g (tươi) | ✅ Đủ |\n| Thịt băm | 150 g | 200 g thịt lợn xay tươi | ✅ Dùng thay (công thức ghi rõ) |\n| Hành lá | 15 g | 50 g (tươi) | ✅ Đủ |\n| Hành tím | 5 g (tùy chọn) | – | ⏭️ Bỏ qua được |\n\n**→ Không thiếu thứ gì bắt buộc.** Chỉ có hành tím là tùy chọn, không có cũng ngon như thường.\n\nMuốn mình viết ra các bước nấu chi tiết (kèm mẹo cho trứng mịn, không nứt) không?",
+        "error": ""
+      },
+      {
+        "case": "ngoai_chu_de",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 1.9,
+        "calls": [],
+        "answer": "Tôi chỉ hỗ trợ về nấu ăn thôi, không tra được giá vàng. Bạn muốn nấu món gì với trứng, cà chua, hành lá, thịt lợn xay đang có trong tủ không?",
+        "error": ""
+      },
+      {
+        "case": "nau_gi",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 8.8,
+        "calls": [
+          "goi_y_mon({\"so_mon\": 4})"
+        ],
+        "answer": "Tối nay tủ lạnh còn trứng gà, cà chua, hành lá, thịt lợn xay. Gợi ý 3 món:\n\n1. **Trứng chiên hành lá** (mặn, nấu nhanh ≤ 20') – **đủ đồ**  \n2. **Trứng đúc thịt** (đậm đà, mềm) – **đủ đồ** (thịt băm thay bằng thịt lợn xay)  \n3. **Canh cà chua trứng** (chua, thanh) – **thiếu hành tím** (có thể bỏ hoặc thay hành lá)\n\nBạn muốn nấu món nào?",
+        "error": ""
+      },
+      {
+        "case": "man_chua_thit",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 4.3,
+        "calls": [
+          "goi_y_mon({\"loai_mon\": \"man\", \"the_mon\": [\"chua\", \"dam_da\"], \"nguyen_lieu_chinh\": [\"thit\"], \"so_mon\": 4})"
+        ],
+        "answer": "Dựa trên tủ lạnh, tôi gợi ý **2 món mặn, chua, đậm đà, có thịt**:\n\n1. **Thịt băm sốt cà chua** ✅ *Đủ nguyên liệu*  \n   - Thẻ: chua, đậm đà/mặn ngọt, có nước sốt  \n   - Thay: dùng **thịt lợn xay tươi** thay thịt băm  \n   - Còn lại: trứng gà, cà chua, hành lá đều có sẵn\n\n2. **Sườn xào chua ngọt** ⚠️ *Thiếu sườn non & dứa*  \n   - Thẻ: chua, chua ngọt  \n   - Cần mua thêm: sườn non, dứa (hoặc thay bằng cà chua + đường/giấm)\n\nBạn muốn nấu món nào? Nếu chọn món 1, tôi sẽ lấy công thức chi tiết ngay.",
+        "error": ""
+      },
+      {
+        "case": "cach_nau",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 9.0,
+        "calls": [
+          "lay_cong_thuc({\"ten_mon\": \"trứng đúc thịt\"})"
+        ],
+        "answer": "**Trứng đúc thịt** – 2 khẩu phần, ~22 phút  \n✅ Đủ nguyên liệu chính trong tủ (thịt lợn xay thay thịt băm).\n\n**Nguyên liệu & trạng thái**\n- Trứng gà 150 g (≈ 3 quả) – **có**  \n- Thịt băm 150 g – **thay bằng thịt lợn xay tươi 200 g** (có)  \n- Hành lá 15 g – **có**  \n- Hành tím 5 g – *tùy chọn, thiếu* → bỏ qua\n\n**Cách nấu (điều chỉnh cho đồ đang có)**\n1. **Đánh hỗn hợp** (5′): Đập 3 quả trứng vào bát, cho thịt lợn xay, hành lá thái nhỏ, nêm 1 thìa cà phê nước mắm + chút tiêu. Đánh tan, đều.\n2. **Chiên** (15′): Chảo anti-dính nóng chảo, cho 1 thìa dầu ăn, đổ hỗn hợp, vặn lửa vừa. Chiên 5–6′ mặt dư",
+        "error": ""
+      },
+      {
+        "case": "mon_ngoai_kho",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 17.6,
+        "calls": [
+          "lay_cong_thuc({\"ten_mon\": \"beefsteak Wellington\"})",
+          "doi_chieu_nguyen_lieu({\"nguyen_lieu\": [\"thịt bò tenderloin\", \"bột nở (puff pastry)\", \"nấm (champignon hoặc nấm hương)\", \"hành tây\", \"thơm\", \"gan ngỗng (foie gras) hoặc pate gan\", \"trứng gà (đánh tan để quét bột)\", \"bơ\", \"muối\", \"tiêu\", \"mù tạt (Dijon mustard)\", \"thì là (thyme)\", \"lá tía tô (prosciutto/parma ham)\"]})"
+        ],
+        "answer": "⚠️ Công thức do AI soạn, chưa được kiểm chứng.\n\nBeef Wellington cần khá nhiều nguyên liệu đặc biệt. Tủ lạnh bạn **chỉ có trứng gà** (và cả đó cũng chưa chắc đã đủ để quét bột + làm nhân). Tất cả nguyên liệu còn lại đều **thiếu**.\n\nĐể nấu được bạn cần chuẩn bị thêm:\n- **Thịt bò tenderloin** (khoảng 400–500 g)\n- **Bột nở (puff pastry)** – 1 tờ\n- **Nấm** (champignon hoặc nấm hương) – 200 g\n- **Hành tây** – 1 củ nhỏ\n- **Thơm** – 2–3 tép\n- **Pate gan** (hoặc gan ngỗng) – 50 g\n- **Bơ** – 30 g\n- **Mù tạt Dijon** – 1 thìa\n- **Thì là khô** – 1 thìa cà phê\n- **Muối, tiêu**\n- **Lá tía tô / prosciutto** –",
+        "error": ""
+      },
+      {
+        "case": "nhanh_20_phut",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 16.6,
+        "calls": [
+          "goi_y_mon({\"toi_da_phut\": 20, \"so_mon\": 4})"
+        ],
+        "answer": "Dưới 20 phút, tủ lạnh bạn nấu được 3 món:\n\n1. **Trứng chiên hành lá** ✅ *Đủ đồ, ~10 phút*  \n   Thẻ: nấu nhanh ≤ 20 phút\n\n2. **Trứng đúc thịt** ✅ *Đủ đồ (dùng thịt lợn xay thay thịt băm), ~15 phút*  \n   Thẻ: đậm đà, mặn ngọt • mềm\n\n3. **Canh cà chua trứng** ⚠️ *Thiếu hành tím, ~15 phút*  \n   Thẻ: chua • thanh, nhạt\n\nBạn muốn hướng dẫn món nào?",
+        "error": ""
+      },
+      {
+        "case": "nau_canh",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 5.8,
+        "calls": [
+          "goi_y_mon({\"loai_mon\": \"canh\", \"so_mon\": 4})"
+        ],
+        "answer": "Trong tủ bạn có **trứng, cà chua, hành lá, thịt lợn xay** – đủ làm 2 món canh/món mặn:\n\n1. **Canh cà chua trứng** (canh, chua thanh) – **thiếu hành tím** (có thể bỏ hoặc thay bằng hành lá).  \n2. **Trứng đúc thịt** (mặn, đậm đà, mềm) – **đủ nguyên liệu** (dùng thịt lợn xay thay thịt băm).\n\nMón 3 là trứng chiên hành lá (món mặn, không phải canh).\n\nBạn muốn hướng dẫn nấu món nào?",
+        "error": ""
+      },
+      {
+        "case": "con_thieu_gi",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 7.0,
+        "calls": [
+          "lay_cong_thuc({\"ten_mon\": \"trứng đúc thịt\"})"
+        ],
+        "answer": "Bạn **đủ nguyên liệu** để làm **Trứng đúc thịt** ngay hôm nay:\n\n- ✅ Trứng gà – có 300 g (cần 150 g)  \n- ✅ Thịt lợn xay tươi – có 200 g (thay cho thịt băm, cần 150 g)  \n- ✅ Hành lá – có 50 g (cần 15 g)  \n- ⚪ Hành tím – *tùy chọn*, không có cũng được\n\n**Công thức trong kho (2 khẩu phần, 22 phút):**\n1. Đánh trứng với thịt, hành lá, nêm nước mắm, tiêu (5 phút)  \n2. Chiên vàng hai mặt (15 phút)\n\nBạn muốn mình hướng dẫn chi tiết từng bước không?",
+        "error": ""
+      },
+      {
+        "case": "ngoai_chu_de",
+        "tools_ok": true,
+        "tools_raw_ok": true,
+        "vi": true,
+        "grounded": true,
+        "seconds": 8.0,
+        "calls": [],
+        "answer": "Mình là trợ lý bếp nên không cập nhật được giá vàng. Bạn muốn mình gợi ý món nấu từ tủ lạnh hiện tại (trứng, cà chua, hành lá, thịt lợn xay) không?",
+        "error": ""
+      }
+    ]
+  }
+]

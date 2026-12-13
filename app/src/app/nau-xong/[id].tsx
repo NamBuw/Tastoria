@@ -10,7 +10,7 @@ import { fmtG, SLOT_LABEL } from '@/components/domain';
 import { Button, Card, ErrorBox, Loading, Notice, Radio, Row, Screen, Section, T } from '@/components/ui';
 import { useCatalog } from '@/lib/catalog';
 import { fmtLeft, useCookSession, useNow } from '@/lib/cooking';
-import { goTab } from '@/lib/nav';
+import { goTab, PANTRY_HREF } from '@/lib/nav';
 import { clearCompleteOutcome, enqueueComplete, flush, getCompleteOutcome, onOutboxChange, type CompleteOutcome } from '@/lib/outbox';
 import { space } from '@/theme';
 
@@ -183,7 +183,7 @@ export default function Finished() {
               <T v="small">
                 Đã quá 10 phút để hoàn tác. Bạn có thể chỉnh lại số lượng trực tiếp trong Tủ lạnh.
               </T>
-              {undoExpired ? <Button label="Mở Tủ lạnh" kind="secondary" onPress={() => goTab('/kho')} /> : null}
+              {undoExpired ? <Button label="Mở Tủ lạnh" kind="secondary" onPress={() => goTab(PANTRY_HREF)} /> : null}
             </Notice>
           )}
           {undo.error && !undoExpired ? <ErrorBox message={errorText(undo.error)} /> : null}

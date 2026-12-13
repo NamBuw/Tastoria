@@ -35,6 +35,8 @@ from tastoria.core.middleware import RequestContextMiddleware
 from tastoria.core.ratelimit import MemoryRateLimiter, ValkeyRateLimiter
 from tastoria.modules.admin.router import router as admin_router
 from tastoria.modules.admin.surveys_router import router as admin_surveys_router
+from tastoria.modules.assistant.router import router as assistant_router
+from tastoria.modules.assistant.service import AssistantDeps, load_client
 from tastoria.modules.catalog.router import router as catalog_router
 from tastoria.modules.catalog.service import CatalogDeps
 from tastoria.modules.cooking.router import router as cooking_router
@@ -47,8 +49,9 @@ from tastoria.modules.identity.router import router as identity_router
 from tastoria.modules.identity.service import BearerAuthenticator
 from tastoria.modules.identity.throttle import MemoryLoginThrottle, ValkeyLoginThrottle
 from tastoria.modules.journal.router import router as journal_router
+from tastoria.modules.meal.router import quick_router as meal_quick_router
 from tastoria.modules.meal.router import router as meal_router
-from tastoria.modules.meal.service import MealDeps, MealSubjectData, item_owned, load_composer_params
+from tastoria.modules.meal.service import MealDeps, MealSubjectData, item_owned, load_composer_params, load_quick_model
 from tastoria.modules.meal_calorie.router import router as meal_calorie_router
 from tastoria.modules.meal_calorie.service import DeployedOnnxRef, MealCalorieDeps
 from tastoria.modules.meal_logs.router import router as meal_logs_router
@@ -231,7 +234,9 @@ def create_app(settings: Settings | None = None, *, configure_logs: bool = True)
         has_live_cook_session=has_live_cook_session,
         params=load_composer_params(settings.composer_serving_path),
         storage_dir=Path(settings.storage_dir),
+        quick_model=load_quick_model(settings.pantry_match_serving_path),
     )
+    app.state.assistant = AssistantDeps(client=load_client(settings), meal=app.state.meal)
     app.state.substitute = SubstituteDeps(item_owned=item_owned)
     app.state.scan = ScanDeps(settings, app.state.sessionmaker, ScanQueue(settings.valkey_url))
 
@@ -330,6 +335,8 @@ def create_app(settings: Settings | None = None, *, configure_logs: bool = True)
     app.include_router(catalog_router, prefix=API_PREFIX)
     app.include_router(pantry_router, prefix=API_PREFIX)
     app.include_router(meal_router, prefix=API_PREFIX)
+    app.include_router(meal_quick_router, prefix=API_PREFIX)
+    app.include_router(assistant_router, prefix=API_PREFIX)
     app.include_router(meal_calorie_router, prefix=API_PREFIX)
     app.include_router(shopping_router, prefix=API_PREFIX)
     app.include_router(cooking_router, prefix=API_PREFIX)

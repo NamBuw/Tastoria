@@ -10,10 +10,11 @@ import base64
 import binascii
 import json
 from functools import lru_cache
-from typing import Literal
+from pathlib import Path
+from typing import Any, Literal
 from urllib.parse import urlparse
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 
@@ -34,8 +35,15 @@ def _dev_dsn() -> str:
     return "postgresql+psycopg://" + "tastoria:tastoria" + "@127.0.0.1:5432/tastoria"
 
 
+# Local secrets for development (gitignored): e.g. TASTORIA_NIM_API_KEY for the kitchen assistant. Real environment
+# variables win over the file; in the container the file does not exist.
+LOCAL_ENV_FILE = Path(__file__).resolve().parents[4] / ".env.local"
+
+
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="TASTORIA_", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_prefix="TASTORIA_", extra="ignore", env_file=LOCAL_ENV_FILE, env_file_encoding="utf-8"
+    )
 
     env: Literal["development", "test", "production"] = "development"
     database_url: str = Field(default_factory=_dev_dsn)
@@ -98,6 +106,14 @@ class Settings(BaseSettings):
     training_export_hmac_key_id: str = "export-1"
     storage_dir: str = "./var/storage"
     composer_serving_path: str | None = None
+    pantry_match_serving_path: str | None = None  # quick-cook model; default data/processed/pantry_match/serving.json
+    # Kitchen assistant (ML module B): an OpenAI-compatible NVIDIA NIM endpoint. No key → /assistant answers 503.
+    nim_api_key: SecretStr | None = None
+    nim_base_url: str = "https://integrate.api.nvidia.com/v1"
+    nim_model: str = "z-ai/glm-5.3-flash"  # picked with backend/scripts/nim_probe.py (data/processed/nim_probe.json)
+    nim_fallback_model: str | None = "nvidia/nemotron-3-ultra-550b-a55b"  # tried on timeout / 429 / 5xx
+    nim_timeout_s: float = 25.0  # per model call; a slower primary falls back to nim_fallback_model
+    nim_extra_body: dict[str, Any] | None = None  # JSON; default per model in assistant/nim.py (thinking off)
     meal_calorie_model_dir: str | None = None
     dish_classifier_model_dir: str | None = None
     kb_dir: str | None = None
@@ -185,8 +201,7 @@ class Settings(BaseSettings):
         if (
             not self.survey_jwt_keys
             or any(
-                v in _DEV_SURVEY_JWT_KEYS.values() or v in _DEV_JWT_KEYS.values()
-                for v in self.survey_jwt_keys.values()
+                v in _DEV_SURVEY_JWT_KEYS.values() or v in _DEV_JWT_KEYS.values() for v in self.survey_jwt_keys.values()
             )
             or any(len(v.encode("utf-8")) < 32 for v in self.survey_jwt_keys.values())
             or not set(self.survey_jwt_keys.values()).isdisjoint(self.jwt_keys.values())

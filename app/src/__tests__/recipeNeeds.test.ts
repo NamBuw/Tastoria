@@ -38,3 +38,23 @@ describe('recipeNeeds', () => {
     expect(ingredientNeed(plain[1], plain)).toBe('extra');
   });
 });
+
+describe('recipeNeeds with module A substitutions', () => {
+  const egg = { ingredient_id: 'egg', name_vi: 'trứng gà', grams: 150, is_staple: false, is_optional: false, role: 'main' as const };
+  const mince = { ingredient_id: 'mince', name_vi: 'thịt băm', grams: 150, is_staple: false, is_optional: false, role: 'main' as const };
+  const subs = { mince: { id: 'pork', name: 'thịt lợn xay tươi' } };
+
+  it('counts a missing ingredient as had when its substitute is in the fridge', () => {
+    const fridge = new Map([['egg', 300], ['pork', 200]]);
+    const r = recipeNeeds([egg, mince], 1, fridge, {}, subs);
+    expect(r.canCook).toBe(true);
+    expect(r.rows.find((x) => x.ingredient_id === 'mince')).toMatchObject({ has: true, substitute: 'thịt lợn xay tươi', low: false });
+  });
+
+  it('does not use the substitute when it is gone or the cook unticked the ingredient', () => {
+    expect(recipeNeeds([egg, mince], 1, new Map([['egg', 300]]), {}, subs).canCook).toBe(false);
+    const unticked = recipeNeeds([egg, mince], 1, new Map([['egg', 300], ['pork', 200]]), { mince: false }, subs);
+    expect(unticked.canCook).toBe(false);
+    expect(unticked.rows.find((x) => x.ingredient_id === 'mince')?.substitute).toBeUndefined();
+  });
+});
