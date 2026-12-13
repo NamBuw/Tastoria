@@ -712,7 +712,7 @@ allowed_importers =
     tastoria.models_registry
 
 [importlinter:contract:M19-assistant-deps]
-name = M19 assistant may import only catalog, core, meal, pantry, profile, substitute (model.yaml)
+name = M19 assistant may import only catalog, core, journal, meal, pantry, profile, substitute (model.yaml)
 type = forbidden
 source_modules = tastoria.modules.assistant
 forbidden_modules =
@@ -722,7 +722,6 @@ forbidden_modules =
     tastoria.modules.scan
     tastoria.modules.events
     tastoria.modules.cooking
-    tastoria.modules.journal
     tastoria.modules.survey
     tastoria.modules.admin
     tastoria.jobs
@@ -738,10 +737,16 @@ allow_indirect_imports = True
 name = M19 assistant: internals are private (all but service, schemas)
 type = protected
 protected_modules =
+    tastoria.modules.assistant.actions
+    tastoria.modules.assistant.checks
+    tastoria.modules.assistant.memory
     tastoria.modules.assistant.nim
+    tastoria.modules.assistant.nutrition
+    tastoria.modules.assistant.prompts
     tastoria.modules.assistant.router
     tastoria.modules.assistant.smalltalk
     tastoria.modules.assistant.tools
+    tastoria.modules.assistant.understand
 allowed_importers =
     tastoria.modules.assistant
     tastoria.app

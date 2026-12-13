@@ -1,4 +1,4 @@
-import { chatGroup, chatTitle, type Chat, type ChatMessage, searchChats, turnsForRequest } from '@/lib/assistantChats';
+import { chatGroup, chatTitle, CONTEXT_TURNS, type Chat, type ChatMessage, searchChats, turnsForRequest } from '@/lib/assistantChats';
 import { quickBadge, quickHint } from '@/lib/quickCook';
 
 const ing = (name_vi: string, role: 'main' | 'side' | 'seasoning' = 'main') => ({ ingredient_id: name_vi, name_vi, role });
@@ -53,10 +53,10 @@ describe('assistant chats (module B, stored on the device)', () => {
   });
 
   it('sends recent successful turns, starting with the user', () => {
-    const many = Array.from({ length: 30 }, (_, i) => msg(i % 2 ? 'assistant' : 'user', `m${i}`));
+    const many = Array.from({ length: 50 }, (_, i) => msg(i % 2 ? 'assistant' : 'user', `m${i}`));
     const turns = turnsForRequest([...many, msg('assistant', 'lỗi mạng', { error: true }), msg('user', 'hỏi lại')]);
     expect(turns[0].role).toBe('user');
-    expect(turns.length).toBeLessThanOrEqual(20);
+    expect(turns.length).toBeLessThanOrEqual(CONTEXT_TURNS);
     expect(turns.some((t) => t.content === 'lỗi mạng')).toBe(false);
     expect(turns[turns.length - 1]).toEqual({ role: 'user', content: 'hỏi lại' });
   });

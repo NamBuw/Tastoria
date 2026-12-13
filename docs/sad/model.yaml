@@ -85,7 +85,7 @@ modules:
   - {id: M16, name: jobs, desc: "Tác vụ định kỳ: xoá ảnh, sao lưu, sweeper, dọn hết hạn", deps: [core, scan, identity, privacy]}
   - {id: M17, name: meal_calorie, desc: "Ước lượng calo và dinh dưỡng món ăn tách biệt (tra cứu KB + ONNX Nutrition5k)", deps: [core]}
   - {id: M18, name: meal_logs, desc: "Nhật ký bữa ăn đồng bộ server (meal_logs, meal_log_items)", deps: [core, profile, catalog]}
-  - {id: M19, name: assistant, desc: "Trợ lý bếp (mô-đun học máy B): agent LLM (NVIDIA NIM) đọc tủ lạnh, xếp hạng món (mô-đun A), đọc công thức, đối chiếu nguyên liệu món ngoài kho; không lưu hội thoại", deps: [core, catalog, pantry, profile, substitute, meal]}
+  - {id: M19, name: assistant, desc: "Trợ lý bếp (mô-đun học máy B): agent LLM (NVIDIA NIM) đọc tủ lạnh, xếp hạng món (mô-đun A), đọc công thức, đối chiếu nguyên liệu món ngoài kho; không lưu hội thoại", deps: [core, catalog, pantry, profile, substitute, meal, journal]}
 
 # Kiểu: uuid, text, citext, int, smallint, bigint, numeric, real, bool, date, timestamptz, bytea, jsonb, vector(n), enum(...)
 # Ký hiệu: PK, FK->bảng(cột), UQ, NN (not null), CK(...) check, D=default. Bảng không có user_id thì truy chủ sở hữu qua FK.
@@ -268,7 +268,7 @@ tables:
     notes: "tối đa 5 món (kiểm ở service)"
   - name: user_settings
     module: profile
-    columns: ["user_id uuid PK FK->users(id) ON DELETE CASCADE", "burners smallint NN D 2 CK(1..4)", "default_persons smallint NN D 2 CK(1..6)", "timezone text NN D 'Asia/Ho_Chi_Minh'", "updated_at timestamptz NN"]
+    columns: ["user_id uuid PK FK->users(id) ON DELETE CASCADE", "burners smallint NN D 2 CK(1..4)", "default_persons smallint NN D 2 CK(1..6)", "timezone text NN D 'Asia/Ho_Chi_Minh'", "updated_at timestamptz NN", "avoid_fried bool NN D false"]
     pk: [user_id]
   # ---------- pantry
   - name: pantry_lots

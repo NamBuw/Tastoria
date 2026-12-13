@@ -895,7 +895,7 @@ export interface paths {
         put?: never;
         /**
          * Hỏi Trợ lý bếp
-         * @description Gửi cả cuộc trò chuyện (lưu trên máy người dùng, máy chủ không lưu); tin cuối là của người dùng. Agent LLM (NVIDIA NIM, tương thích OpenAI) được gọi công cụ đọc tủ lạnh, xếp hạng món (mô-đun A), lấy công thức và đối chiếu nguyên liệu món ngoài kho với tủ. Dữ liệu gửi ra ngoài chỉ gồm hội thoại, tên nguyên liệu và tên món; không gửi tên, email, dữ liệu sức khoẻ hay mã dị ứng. Cần share_with_external_ai = true (403 consent_required), máy chủ cần khoá TASTORIA_NIM_API_KEY (503 service_unavailable).
+         * @description Gửi cả cuộc trò chuyện (lưu trên máy người dùng, máy chủ không lưu) và `memory` của câu trả lời trước; tin cuối là của người dùng. Bước 1, LLM (NVIDIA NIM) đọc hiểu cả câu thành JSON ý định; câu chào được trả lời ngay ở bước này. Bước 2, máy chủ làm việc không qua LLM — lọc theo hồ sơ (dị ứng, chế độ ăn, cách nấu cần tránh, giới hạn nói trong chat), xếp hạng món bằng mô-đun A, đối chiếu tủ lạnh, gắn nhãn dinh dưỡng. Bước 3, LLM viết câu trả lời chỉ từ dữ liệu đó; máy chủ kiểm tra lại món, nguyên liệu và con số trước khi trả. Gửi ra ngoài chỉ gồm hội thoại, tên món, tên nguyên liệu, cách nấu cần tránh và nhãn năng lượng; không gửi tên, email, mã dị ứng, số đo cơ thể hay số calo mục tiêu (số calo cá nhân nằm trong `nutrition` cho app). Cần share_with_external_ai = true (403 consent_required), máy chủ cần khoá TASTORIA_NIM_API_KEY (503 service_unavailable).
          */
         post: operations["assistant_reply"];
         delete?: never;
@@ -2134,6 +2134,11 @@ export interface components {
              * @default Asia/Ho_Chi_Minh
              */
             timezone: string;
+            /**
+             * @description Hạn chế đồ chiên rán — món chiên không được gợi ý (Nấu nhanh, Mâm cơm, Trợ lý bếp)
+             * @default false
+             */
+            avoid_fried?: boolean;
             /** Format: date-time */
             readonly updated_at?: string;
         };
@@ -3095,6 +3100,8 @@ export interface components {
              * @default false
              */
             share_with_external_ai?: boolean;
+            /** @description Bộ nhớ cuộc chat (món đã tra, giới hạn đã nói) do máy chủ ký, lấy từ `memory` của câu trả lời trước; thiếu hoặc bị sửa thì bắt đầu lại */
+            memory?: string | null;
         };
         AssistantToolUse: {
             name: string;
@@ -3114,6 +3121,32 @@ export interface components {
             tools_used: components["schemas"]["AssistantToolUse"][];
             recipes: components["schemas"]["AssistantRecipe"][];
             model: string;
+            /** @description Bộ nhớ cuộc chat đã ký, app gửi lại cùng tin nhắn sau */
+            memory?: string | null;
+            /** @description Ý định bước hiểu câu hỏi đọc được (chao_hoi, goi_y_mon, mon_cu_the, hoi_tiep, cach_nau, dinh_duong, suc_khoe, liet_ke_tu, khai_bao, khac; agent khi quay về vòng lặp cũ) */
+            intent?: string | null;
+            nutrition?: components["schemas"]["AssistantNutrition"] | null;
+            profile_suggestion?: components["schemas"]["AssistantProfileSuggestion"] | null;
+        };
+        /** @description Năng lượng hôm nay của người dùng, app hiện dưới câu trả lời; không gửi tới dịch vụ AI bên ngoài */
+        AssistantNutrition: {
+            /** @enum {string} */
+            bua: "trua" | "toi";
+            da_an_kcal: number;
+            /** @description Chỉ khi có đồng ý dữ liệu sức khoẻ */
+            muc_tieu_ngay_kcal?: number | null;
+            con_lai_ngay_kcal?: number | null;
+            bua_nay_kcal?: number | null;
+            /** @description dam_g, beo_g, bot_g, xo_g */
+            da_an_macros?: {
+                [key: string]: number;
+            };
+        };
+        /** @description Giới hạn người dùng nói trong chat; app hiện nút "Lưu vào hồ sơ", không tự lưu */
+        AssistantProfileSuggestion: {
+            allergen_codes: string[];
+            avoid_fried: boolean;
+            text_vi: string;
         };
         QuickIngredient: {
             /** Format: uuid */

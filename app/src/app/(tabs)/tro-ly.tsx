@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { type ComponentRef, Fragment, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -21,7 +21,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { api, ApiError, call, isCode } from '@/api/client';
+import { api, ApiError, call, isCode, type Schemas } from '@/api/client';
 import { errorText } from '@/api/errors';
 import { useSession } from '@/auth/session';
 import { ChatComposer } from '@/components/ChatComposer';
@@ -33,7 +33,7 @@ import { uuid } from '@/lib/ids';
 import { PANTRY_HREF } from '@/lib/nav';
 import { groupLotsByIngredient } from '@/lib/pantryDisplay';
 import { usePhonePortrait } from '@/lib/usePhonePortrait';
-import { useLots } from '@/lib/queries';
+import { qk, useLots } from '@/lib/queries';
 import { useReveal } from '@/lib/useReveal';
 import { FONT, isCompactRail, RAIL, space, TABLET_MIN, useContentColumn, useScaled, useTheme } from '@/theme';
 
@@ -545,7 +545,8 @@ function ChatPane({
   const ask = useMutation({
     mutationFn: async (id: string) => {
       const turns = turnsForRequest(getChat(id)?.messages ?? []);
-      return call(api.POST('/assistant/messages', { body: { messages: turns, share_with_external_ai: true } }));
+      const memory = getChat(id)?.memory ?? null;
+      return call(api.POST('/assistant/messages', { body: { messages: turns, share_with_external_ai: true, memory } }));
     },
     onSuccess: (r, id) => {
       const m: ChatMessage = {
@@ -555,9 +556,11 @@ function ChatPane({
         at: Date.now(),
         recipes: r.recipes,
         tools: r.tools_used.map((t) => t.summary_vi),
+        nutrition: r.nutrition ?? null,
+        suggestion: r.profile_suggestion ?? null,
       };
       setRevealId(m.id);
-      onUpdate(id, (ch) => ({ ...ch, updatedAt: m.at, messages: [...ch.messages, m] }));
+      onUpdate(id, (ch) => ({ ...ch, updatedAt: m.at, memory: r.memory ?? ch.memory ?? null, messages: [...ch.messages, m] }));
     },
     onError: (e, id) => {
       const text = isCode(e, 'service_unavailable')
@@ -646,7 +649,18 @@ function ChatPane({
               keyboardShouldPersistTaps="handled"
               ListFooterComponent={ask.isPending ? <Typing /> : undefined}
               renderItem={({ item, index }) => (
-                <Bubble msg={item} reveal={item.id === revealId} onRetry={item.error && index === messages.length - 1 && !ask.isPending ? retry : undefined} />
+                <Bubble
+                  msg={item}
+                  reveal={item.id === revealId}
+                  onRetry={item.error && index === messages.length - 1 && !ask.isPending ? retry : undefined}
+                  onSaved={() =>
+                    chatId.current &&
+                    onUpdate(chatId.current, (ch) => ({
+                      ...ch,
+                      messages: ch.messages.map((x) => (x.id === item.id && x.suggestion ? { ...x, suggestion: { ...x.suggestion, saved: true } } : x)),
+                    }))
+                  }
+                />
               )}
             />
           )}
@@ -743,9 +757,10 @@ function Welcome({ consent, onConsent, low }: { consent: boolean | null; onConse
         <Card style={{ gap: space.sm, maxWidth: k(520) }} testID="assistant-consent">
           <T v="title">Trước khi bắt đầu</T>
           <T v="small">
-            Trợ lý bếp dùng dịch vụ AI bên ngoài (NVIDIA NIM). Để trả lời, nội dung trò chuyện và tên nguyên liệu trong tủ lạnh
-            được gửi tới dịch vụ đó; tên, email và dữ liệu sức khoẻ của bạn không được gửi. Lịch sử trò chuyện chỉ lưu trên máy
-            này.
+            Trợ lý bếp dùng dịch vụ AI bên ngoài (NVIDIA NIM). Để trả lời, những thứ sau được gửi tới dịch vụ đó: nội dung trò
+            chuyện, tên món và tên nguyên liệu trong tủ lạnh, các giới hạn ăn uống ở dạng việc cần làm (ví dụ “tránh đồ chiên”),
+            và năng lượng bữa ăn ở dạng lời (ví dụ “bữa này còn vừa”). Không gửi: tên, email, nhóm dị ứng, cân nặng, chiều cao
+            hay số calo mục tiêu của bạn; số calo chỉ hiện trên máy này. Lịch sử trò chuyện chỉ lưu trên máy này.
           </T>
           <Button label="Đồng ý và bắt đầu" testID="assistant-consent-accept" onPress={() => onConsent(true)} />
         </Card>
@@ -804,7 +819,7 @@ function Typing() {
   );
 }
 
-function Bubble({ msg, reveal, onRetry }: { msg: ChatMessage; reveal: boolean; onRetry?: () => void }) {
+function Bubble({ msg, reveal, onRetry, onSaved }: { msg: ChatMessage; reveal: boolean; onRetry?: () => void; onSaved: () => void }) {
   const { shown, done } = useReveal(msg.content, reveal);
   const { c } = useTheme();
   const k = useScaled();
@@ -846,7 +861,69 @@ function Bubble({ msg, reveal, onRetry }: { msg: ChatMessage; reveal: boolean; o
           ))}
         </View>
       ) : null}
+      {done && msg.nutrition ? <NutritionCard n={msg.nutrition} /> : null}
+      {done && msg.suggestion ? <SaveLimits s={msg.suggestion} onSaved={onSaved} /> : null}
       {onRetry ? <Button label="Thử lại" kind="secondary" onPress={onRetry} testID="assistant-retry" /> : null}
+    </View>
+  );
+}
+
+const MEAL_VI = { trua: 'bữa trưa', toi: 'bữa tối' } as const;
+const MACRO_VI: Record<string, string> = { dam_g: 'đạm', beo_g: 'béo', bot_g: 'bột', xo_g: 'xơ' };
+
+/** The user's own numbers for today, from the server; the external AI only ever saw words like "còn vừa". */
+function NutritionCard({ n }: { n: Schemas['AssistantNutrition'] }) {
+  const { c } = useTheme();
+  const k = useScaled();
+  const fmt = (v: number) => v.toLocaleString('vi-VN');
+  const macros = Object.entries(n.da_an_macros ?? {})
+    .filter(([key]) => key in MACRO_VI)
+    .map(([key, v]) => `${MACRO_VI[key]} ${fmt(v)} g`);
+  return (
+    <View testID="assistant-nutrition" style={[styles.nutrition, { borderRadius: k(14), padding: k(12), gap: k(4), borderColor: c.hairline, backgroundColor: c.surfaceCard }]}>
+      <Text style={{ ...FONT.semibold, fontSize: k(13), color: c.muted }}>Năng lượng hôm nay</Text>
+      <Text style={{ ...FONT.semibold, fontSize: k(16), color: c.text }}>
+        Đã ăn {fmt(n.da_an_kcal)} kcal{n.muc_tieu_ngay_kcal ? ` / ${fmt(n.muc_tieu_ngay_kcal)} kcal` : ''}
+      </Text>
+      {n.bua_nay_kcal != null ? (
+        <Text style={{ ...FONT.regular, fontSize: k(14), color: c.text }}>
+          {MEAL_VI[n.bua]} nên khoảng {fmt(n.bua_nay_kcal)} kcal mỗi người
+          {n.con_lai_ngay_kcal != null ? ` · còn ${fmt(Math.max(n.con_lai_ngay_kcal, 0))} kcal cho cả ngày` : ''}
+        </Text>
+      ) : (
+        <Text style={{ ...FONT.regular, fontSize: k(13), color: c.muted }}>Bật dữ liệu sức khoẻ trong Cài đặt để có mục tiêu calo.</Text>
+      )}
+      {macros.length ? <Text style={{ ...FONT.regular, fontSize: k(13), color: c.muted }}>{macros.join(' · ')}</Text> : null}
+    </View>
+  );
+}
+
+/** "Lưu vào hồ sơ": adds the allergies / fried-food limit said in the chat to the profile, only on the user's tap. */
+function SaveLimits({ s, onSaved }: { s: NonNullable<ChatMessage['suggestion']>; onSaved: () => void }) {
+  const qc = useQueryClient();
+  const save = useMutation({
+    mutationFn: async () => {
+      if (s.allergen_codes.length) {
+        const p = await call(api.GET('/me/profile'));
+        const codes = [...new Set([...p.allergen_codes, ...s.allergen_codes])];
+        await call(api.PUT('/me/allergens', { body: { allergen_codes: codes } }));
+      }
+      if (s.avoid_fried) {
+        const st = await call(api.GET('/me/settings'));
+        await call(api.PUT('/me/settings', { body: { burners: st.burners, default_persons: st.default_persons, timezone: st.timezone, avoid_fried: true } }));
+      }
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: qk.profile });
+      void qc.invalidateQueries({ queryKey: qk.settings });
+      onSaved();
+    },
+  });
+  if (s.saved) return <T v="small" tone="muted">✓ Đã lưu vào hồ sơ.</T>;
+  return (
+    <View style={{ gap: space.xs, alignItems: 'flex-start' }}>
+      <Button label={s.text_vi} kind="secondary" onPress={() => save.mutate()} loading={save.isPending} testID="assistant-save-limits" />
+      {save.error ? <T v="small" tone="muted">{errorText(save.error)}</T> : null}
     </View>
   );
 }
@@ -914,4 +991,5 @@ const styles = StyleSheet.create({
   iconBtn: { alignItems: 'center', justifyContent: 'center' },
   starter: { borderWidth: 1 },
   recipe: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1 },
+  nutrition: { borderWidth: 1, alignSelf: 'stretch', maxWidth: 420 },
 });

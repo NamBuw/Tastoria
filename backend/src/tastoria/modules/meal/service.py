@@ -190,6 +190,12 @@ class _Plan:
     lots: list[LotView]
     rice_kcal: float | None
     favorites: list[uuid.UUID]
+    avoided_methods: frozenset[str] = frozenset()  # diet / "hạn chế đồ chiên rán" (PLAN-ML v3 §2.2)
+
+    def allows(self, r: RecipeView) -> bool:
+        return catalog.recipe_allowed(r, self.banned, self.excluded_groups) and catalog.method_allowed(
+            r, self.avoided_methods
+        )
 
 
 def _context(
@@ -210,6 +216,7 @@ def _context(
         lots=pantry.lot_views(session, user_id),
         rice_kcal=catalog.rice_bowl_kcal(session),
         favorites=list(c.favorite_recipe_ids),
+        avoided_methods=catalog.avoided_methods(c.diet_code, c.avoid_fried),
     )
 
 
@@ -597,9 +604,7 @@ def create_plan(session: Session, deps: MealDeps, user: AuthUser, body: MealPlan
         )
     ctx = _context(session, user.id, body.meal, body.persons, body.max_minutes, body.coeater_allergen_codes)
 
-    allowed = [
-        r for r in catalog.published_recipes(session) if catalog.recipe_allowed(r, ctx.banned, ctx.excluded_groups)
-    ]
+    allowed = [r for r in catalog.published_recipes(session) if ctx.allows(r)]
     s_prime, ranker_vid = _scores(session, deps, ctx, allowed)
     options: dict[str, list[cmp.Option]] = defaultdict(list)
     for r in allowed:
@@ -870,9 +875,7 @@ def swap_item(
     active_ids_before = [i.id for i in active]
     excluded = {i.recipe_id for i in all_items if i.status == "swapped_out"} | {item.recipe_id}  # BR-SWAP-01
     recipes = catalog.recipes_by_ids(session, [i.recipe_id for i in active])
-    allowed = [
-        r for r in catalog.published_recipes(session) if catalog.recipe_allowed(r, ctx.banned, ctx.excluded_groups)
-    ]
+    allowed = [r for r in catalog.published_recipes(session) if ctx.allows(r)]
     s_prime, _ = _scores(session, deps, ctx, allowed)
     subs = _plan_subs(session, active)
     fixed = [
@@ -1382,6 +1385,55 @@ QUICK_MIN_COVERED = 0.5
 
 
 @dataclass(frozen=True)
+class ExtraLimits:
+    """What the user said in the kitchen assistant's chat, for that conversation only (PLAN-ML v3 §4.3, `khai_bao`):
+    limits added to the profile's ("tôi dị ứng lạc", "không ăn đồ chiên") and food just bought but not yet in the
+    pantry ("mẹ vừa mua bắp cải"), counted as available."""
+
+    allergens: frozenset[str] = frozenset()
+    methods: frozenset[str] = frozenset()
+    ingredient_ids: frozenset[uuid.UUID] = frozenset()
+    also_have: frozenset[uuid.UUID] = frozenset()
+
+
+@dataclass(frozen=True)
+class Limits:
+    """Everything that keeps a dish off the user's table: profile allergens and diet (BR-ALG-01, BR-DIET-01), cooking
+    methods the diet or the user avoids, and the chat's ExtraLimits."""
+
+    banned: frozenset[str]
+    excluded_groups: frozenset[str]
+    methods: frozenset[str]
+    ingredient_ids: frozenset[uuid.UUID]
+
+    def ingredient_ok(self, ing: IngredientView) -> bool:
+        return catalog.ingredient_allowed(ing, self.banned, self.excluded_groups) and ing.id not in self.ingredient_ids
+
+    def why_not(self, r: RecipeView) -> str | None:
+        """None when the user may eat it, else "cach_nau" (an avoided cooking method, said first: "fried" is the
+        plainer reason) or "nguyen_lieu" (allergen, diet group or an ingredient said in chat). Never which allergen:
+        the reason goes to the external LLM."""
+        if not catalog.method_allowed(r, self.methods):
+            return "cach_nau"
+        if not catalog.recipe_allowed(r, self.banned, self.excluded_groups) or any(
+            ln.ingredient.id in self.ingredient_ids for ln in r.lines
+        ):
+            return "nguyen_lieu"
+        return None
+
+
+def user_limits(session: Session, user_id: uuid.UUID, extra: ExtraLimits | None = None) -> Limits:
+    c = profile.get_meal_constraints(session, user_id)
+    x = extra or ExtraLimits()
+    return Limits(
+        banned=frozenset(c.allergen_codes) | x.allergens,
+        excluded_groups=catalog.excluded_food_groups(session, c.diet_code),
+        methods=catalog.avoided_methods(c.diet_code, c.avoid_fried) | x.methods,
+        ingredient_ids=x.ingredient_ids,
+    )
+
+
+@dataclass(frozen=True)
 class _QuickContext:
     recipes: list[RecipeView]  # published and allowed for the user (BR-ALG-01, BR-DIET-01)
     idf: dict[str, float]
@@ -1390,24 +1442,23 @@ class _QuickContext:
     match: Callable[[RecipeView], quick.Match]
 
 
-def _quick_context(session: Session, deps: MealDeps, user: AuthUser) -> _QuickContext:
-    c = profile.get_meal_constraints(session, user.id)
-    banned = frozenset(c.allergen_codes)
-    excluded = catalog.excluded_food_groups(session, c.diet_code)
+def _quick_context(
+    session: Session, deps: MealDeps, user: AuthUser, extra: ExtraLimits | None = None
+) -> _QuickContext:
+    lim = user_limits(session, user.id, extra)
     published = catalog.published_recipes(session)
     model = deps.quick_model
     idf, unseen = (dict(model.idf), model.idf_unseen) if model is not None else quick.idf_from_recipes(published)
-    available = pantry.available_ingredient_ids(session, user.id)
+    available = pantry.available_ingredient_ids(session, user.id) | (extra.also_have if extra else frozenset())
     pairs = substitute.lookup_pairs(session)
     subs = catalog.ingredients_by_ids(session, {p.substitute_id for ps in pairs.values() for p in ps})
 
-    def allowed(ing: IngredientView) -> bool:
-        return catalog.ingredient_allowed(ing, banned, excluded)
-
     def match(v: RecipeView) -> quick.Match:
-        return quick.match(v, available, pairs, subs.get, allowed, substitute.context_rank, idf, unseen, model)
+        return quick.match(
+            v, available, pairs, subs.get, lim.ingredient_ok, substitute.context_rank, idf, unseen, model
+        )
 
-    recipes = [v for v in published if catalog.recipe_allowed(v, banned, excluded)]
+    recipes = [v for v in published if lim.why_not(v) is None]
     return _QuickContext(recipes, idf, unseen, available, match)
 
 
@@ -1444,18 +1495,23 @@ def quick_cook(
     min_covered: float = QUICK_MIN_COVERED,
     tags: Iterable[str] = (),
     main_groups: Iterable[str] = (),
+    extra: ExtraLimits | None = None,
+    recipe_ids: Iterable[uuid.UUID] | None = None,
 ) -> QuickCookPage:
     """Every published recipe the user may eat (BR-ALG-01, BR-DIET-01), ranked by how well the pantry covers it.
 
     `tags`: the dish has every one (vị/kết cấu/dịp, e.g. chua, dam_da). `main_groups`: one of its main ingredients
-    is in one of these food groups (e.g. thit, gia_cam) — used by the kitchen assistant.
+    is in one of these food groups (e.g. thit, gia_cam) — used by the kitchen assistant, with `extra` (limits said in
+    the chat) and `recipe_ids` (rank only these, e.g. dishes with the ingredient the user asked for).
     """
-    ctx = _quick_context(session, deps, user)
+    ctx = _quick_context(session, deps, user, extra)
     want_tags, want_groups = frozenset(tags), frozenset(main_groups)
+    only = None if recipe_ids is None else frozenset(recipe_ids)
     recipes = [
         v
         for v in ctx.recipes
-        if (slot is None or v.slot == slot)
+        if (only is None or v.id in only)
+        and (slot is None or v.slot == slot)
         and (max_minutes is None or sum(st.minutes for st in v.steps) <= max_minutes)
         and want_tags <= v.tag_codes
         and (
@@ -1479,17 +1535,19 @@ def quick_cook(
 
 
 def quick_match_recipes(
-    session: Session, deps: MealDeps, user: AuthUser, recipe_ids: Iterable[uuid.UUID]
+    session: Session,
+    deps: MealDeps,
+    user: AuthUser,
+    recipe_ids: Iterable[uuid.UUID],
+    extra: ExtraLimits | None = None,
 ) -> dict[uuid.UUID, QuickCookItem]:
     """Have / substituted / missing for given recipes, the user may eat only (for the kitchen assistant)."""
     wanted = set(recipe_ids)
-    ctx = _quick_context(session, deps, user)
+    ctx = _quick_context(session, deps, user, extra)
     return {v.id: _quick_item(ctx, ctx.match(v)) for v in ctx.recipes if v.id in wanted}
 
 
-def allowed_recipes(session: Session, user: AuthUser) -> list[RecipeView]:
-    """Published recipes the user may eat (BR-ALG-01, BR-DIET-01)."""
-    c = profile.get_meal_constraints(session, user.id)
-    excluded = catalog.excluded_food_groups(session, c.diet_code)
-    banned = frozenset(c.allergen_codes)
-    return [v for v in catalog.published_recipes(session) if catalog.recipe_allowed(v, banned, excluded)]
+def allowed_recipes(session: Session, user: AuthUser, extra: ExtraLimits | None = None) -> list[RecipeView]:
+    """Published recipes the user may eat (BR-ALG-01, BR-DIET-01, avoided cooking methods, limits said in chat)."""
+    lim = user_limits(session, user.id, extra)
+    return [v for v in catalog.published_recipes(session) if lim.why_not(v) is None]

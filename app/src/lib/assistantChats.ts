@@ -17,17 +17,31 @@ export type ChatMessage = {
   at: number;
   recipes?: Schemas['AssistantRecipe'][];
   tools?: string[];
+  /** The user's own energy today (server numbers, never sent to the external AI). */
+  nutrition?: Schemas['AssistantNutrition'] | null;
+  /** Limits said in the chat, offered for the profile ("Lưu vào hồ sơ"); `saved` once done. */
+  suggestion?: (Schemas['AssistantProfileSuggestion'] & { saved?: boolean }) | null;
   /** The request failed; `content` is the error text and the user's message can be sent again. */
   error?: boolean;
 };
 
-export type Chat = { id: string; title: string; createdAt: number; updatedAt: number; messages: ChatMessage[] };
+export type Chat = {
+  id: string;
+  title: string;
+  createdAt: number;
+  updatedAt: number;
+  messages: ChatMessage[];
+  /** What the assistant remembers of this chat, signed by the server; sent back with the next question. */
+  memory?: string | null;
+};
 
 const CHATS = 'assistant.chats.v1';
-const CONSENT = 'assistant.consent.v1';
+// v2: the consent text now lists what is sent (dish and ingredient names, limits as actions, energy as words).
+const CONSENT = 'assistant.consent.v2';
 export const MAX_CHATS = 100;
-/** Turns sent with each question (server limit 40): the recent past is enough context for cooking. */
-export const CONTEXT_TURNS = 20;
+/** Turns sent with each question, the server's limit: it re-reads them up to its own size budget, and what must last
+ * longer (dishes, limits, notes such as "nấu cho 4 người") travels in the signed `memory`. */
+export const CONTEXT_TURNS = 40;
 
 export function chatTitle(text: string): string {
   const t = text.replace(/\s+/g, ' ').trim();

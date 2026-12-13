@@ -6,7 +6,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from sqlalchemy import ForeignKey, Integer, LargeBinary, SmallInteger, Text, func, text
+from sqlalchemy import Boolean, ForeignKey, Integer, LargeBinary, SmallInteger, Text, func, text
 from sqlalchemy.dialects.postgresql import ENUM, TIMESTAMP, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -66,3 +66,4 @@ class UserSettings(Base):
     default_persons: Mapped[int] = mapped_column(SmallInteger, nullable=False, server_default="2")
     timezone: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'Asia/Ho_Chi_Minh'"))
     updated_at: Mapped[datetime] = mapped_column(TZ, nullable=False, server_default=func.now())
+    avoid_fried: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))

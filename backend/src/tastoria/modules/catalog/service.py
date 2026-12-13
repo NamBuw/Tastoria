@@ -168,6 +168,28 @@ def excluded_food_groups(session: Session, diet_code: str | None) -> frozenset[s
     )
 
 
+# Per diet, beyond the excluded food groups (PLAN-ML v3 §2.2): cooking methods it never allows (hard filter, like the
+# excluded groups: "giảm cân" may eat chicken but not fried chicken) and nutrition it prefers (soft: the kitchen
+# assistant labels and reorders dishes, nothing is removed). Nutrition labels: assistant/nutrition.py.
+FRIED_METHODS: frozenset[str] = frozenset({"chien"})
+DIET_AVOID_METHODS: dict[str, frozenset[str]] = {"giam_can": FRIED_METHODS}
+DIET_PRIORITIES: dict[str, tuple[str, ...]] = {
+    "giam_can": ("it_beo", "vua_bua", "nhieu_xo"),
+    "than_thien_duong_huyet": ("it_tinh_bot", "nhieu_xo"),
+    "tang_co": ("nhieu_dam",),
+    "it_tinh_bot": ("it_tinh_bot",),
+}
+
+
+def avoided_methods(diet_code: str | None, avoid_fried: bool = False) -> frozenset[str]:
+    """Cooking methods the user's dishes may not use: the diet's plus fried food when the user limits it."""
+    return DIET_AVOID_METHODS.get(diet_code or "", frozenset()) | (FRIED_METHODS if avoid_fried else frozenset())
+
+
+def diet_priorities(diet_code: str | None) -> tuple[str, ...]:
+    return DIET_PRIORITIES.get(diet_code or "", ())
+
+
 def qty_level_grams(session: Session, food_group_code: str, level: str) -> tuple[float, float] | None:
     """[g_min, g_max] of ít/vừa/nhiều for a food group (BR-QTY-02)."""
     row = session.get(QtyLevel, (food_group_code, level))
@@ -179,6 +201,11 @@ def recipe_allowed(recipe: RecipeView, allergens: Iterable[str], excluded_groups
     is in one of `allergens`, in one of `excluded_groups` or in a non-meal group (NON_MEAL_FOOD_GROUPS)."""
     groups = NON_MEAL_FOOD_GROUPS | set(excluded_groups)
     return not (recipe.allergen_codes & set(allergens)) and not (recipe.food_group_codes & groups)
+
+
+def method_allowed(recipe: RecipeView, avoided: Iterable[str]) -> bool:
+    """Hard filter by cooking method (diet or the user's "hạn chế đồ chiên rán", see avoided_methods)."""
+    return recipe.method_code not in set(avoided)
 
 
 def ingredient_allowed(ing: IngredientView, allergens: Iterable[str], excluded_groups: Iterable[str]) -> bool:
@@ -255,7 +282,9 @@ def _recipe_views(session: Session, recipes: list[Recipe]) -> list[RecipeView]:
     for rid, ncode, val in session.execute(
         select(RecipeNutrition.recipe_id, RecipeNutrition.nutrient_code, RecipeNutrition.per_serving).where(
             RecipeNutrition.recipe_id.in_(ids),
-            RecipeNutrition.nutrient_code.in_(("energy_kcal", "protein_g", "lipid_g", "glucid_g", "fiber_g")),
+            RecipeNutrition.nutrient_code.in_(
+                ("energy_kcal", "protein_g", "lipid_g", "glucid_g", "fiber_g", "sodium_mg")
+            ),
         )
     ):
         macros[rid][ncode] = float(val)
@@ -287,6 +316,7 @@ def _recipe_views(session: Session, recipes: list[Recipe]) -> list[RecipeView]:
                 carbs_g=nut_map.get("glucid_g"),
                 fat_g=nut_map.get("lipid_g"),
                 fiber_g=nut_map.get("fiber_g"),
+                sodium_mg=nut_map.get("sodium_mg"),
             )
         )
     return out

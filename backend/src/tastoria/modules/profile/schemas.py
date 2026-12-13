@@ -102,10 +102,12 @@ class UserSettingsIn(_Req):
     burners: int = Field(default=2, ge=1, le=4)
     default_persons: int = Field(default=2, ge=1, le=6)
     timezone: str = Field(default="Asia/Ho_Chi_Minh", max_length=64)
+    avoid_fried: bool = False  # "Hạn chế đồ chiên rán": fried dishes are never suggested
 
 
 class UserSettingsOut(BaseModel):
     burners: int
     default_persons: int
     timezone: str
+    avoid_fried: bool = False
     updated_at: datetime | None

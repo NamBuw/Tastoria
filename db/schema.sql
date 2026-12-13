@@ -530,6 +530,7 @@ CREATE TABLE user_settings (
     default_persons smallint NOT NULL DEFAULT 2,
     timezone text NOT NULL DEFAULT 'Asia/Ho_Chi_Minh',
     updated_at timestamptz NOT NULL DEFAULT now(),
+    avoid_fried boolean NOT NULL DEFAULT false,
     CONSTRAINT pk_user_settings PRIMARY KEY (user_id),
     CONSTRAINT ck_user_settings_burners CHECK (burners BETWEEN 1 AND 4),
     CONSTRAINT ck_user_settings_default_persons CHECK (default_persons BETWEEN 1 AND 6),

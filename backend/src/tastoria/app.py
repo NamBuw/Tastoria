@@ -36,7 +36,7 @@ from tastoria.core.ratelimit import MemoryRateLimiter, ValkeyRateLimiter
 from tastoria.modules.admin.router import router as admin_router
 from tastoria.modules.admin.surveys_router import router as admin_surveys_router
 from tastoria.modules.assistant.router import router as assistant_router
-from tastoria.modules.assistant.service import AssistantDeps, load_client
+from tastoria.modules.assistant.service import AssistantDeps, load_client, memory_key
 from tastoria.modules.catalog.router import router as catalog_router
 from tastoria.modules.catalog.service import CatalogDeps
 from tastoria.modules.cooking.router import router as cooking_router
@@ -236,7 +236,9 @@ def create_app(settings: Settings | None = None, *, configure_logs: bool = True)
         storage_dir=Path(settings.storage_dir),
         quick_model=load_quick_model(settings.pantry_match_serving_path),
     )
-    app.state.assistant = AssistantDeps(client=load_client(settings), meal=app.state.meal)
+    app.state.assistant = AssistantDeps(
+        client=load_client(settings), meal=app.state.meal, memory_key=memory_key(settings)
+    )
     app.state.substitute = SubstituteDeps(item_owned=item_owned)
     app.state.scan = ScanDeps(settings, app.state.sessionmaker, ScanQueue(settings.valkey_url))
 
