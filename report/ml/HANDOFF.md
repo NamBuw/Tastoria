@@ -20,5 +20,5 @@ Số của bảng luật tự đặt (Module B) lấy thẳng từ `data/process
 - Tên giảng viên: đã được Duy Anh xác nhận.
 
 ## Slide thuyết trình
-`report/Tastoria-ML-Slides-Group1.pptx` (và `.pdf`), 11 slide tiếng Việt, có lời thoại trong phần ghi chú. Sửa thẳng trong PowerPoint được.
+`report/Tastoria-ML-Slides-Group1.pptx` (và `.pdf`), 19 slide tiếng Việt (mỗi cụm 3 slide: bài toán + dữ liệu, phương pháp, kết quả), có lời thoại trong phần ghi chú. Sửa thẳng trong PowerPoint được.
 Dựng lại từ mã: `python report/ml/slides/prepare_images.py`, rồi `node report/ml/slides/build_slides.js` (cần `pptxgenjs`); dựng lại sẽ ghi đè bản sửa tay.
