@@ -495,7 +495,7 @@ export default function RecipeDetail() {
   );
 
   const methodName = ref.data?.cooking_methods?.find((m) => m.code === r.method_code)?.name_vi ?? r.method_code;
-  const heroPhoto = recipePhotoFor(r.name_vi, r.slot);
+  const heroPhoto = recipePhotoFor(r.name_vi, r.slot, r.method_code);
   const slotEmblem = r.slot === 'rau' ? 'leaf' : r.slot === 'canh' ? 'flame' : 'pot';
 
   return (

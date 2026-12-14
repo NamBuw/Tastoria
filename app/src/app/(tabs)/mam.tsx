@@ -378,7 +378,7 @@ function QuickCookPanel({
         {sortedRecipes.map((r) => {
           const ratio = r.pantry_match_ratio;
           const full = ratio != null && ratio >= 1;
-          const photo = recipePhotoFor(r.name_vi, r.slot);
+          const photo = recipePhotoFor(r.name_vi, r.slot, r.method_code);
           const sv = slotVisual(r.slot);
           return (
             <Pressable
@@ -492,7 +492,7 @@ function QuickCookPanel({
       <DetailModal
         visible={open !== null}
         onClose={() => setOpen(null)}
-        photo={open ? recipePhotoFor(open.name_vi, open.slot) : null}
+        photo={open ? recipePhotoFor(open.name_vi, open.slot, open.method_code) : null}
         kicker={open ? `Món ${SLOT_LABEL[open.slot].toLowerCase()}, ${open.total_minutes} phút` : undefined}
         title={open?.name_vi ?? ''}
         testID="recipe-detail"

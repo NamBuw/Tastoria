@@ -41,7 +41,7 @@ const RecipeCard = memo(function RecipeCard({
   const k = useScaled();
   const ratio = recipe.pantry_match_ratio;
   const fullMatch = ratio != null && ratio >= 1;
-  const photo = recipePhotoFor(recipe.name_vi, recipe.slot);
+  const photo = recipePhotoFor(recipe.name_vi, recipe.slot, recipe.method_code);
   const slotIcon = recipe.slot === 'rau' ? 'leaf' : recipe.slot === 'canh' ? 'pot' : 'meat';
 
   const matchPill =

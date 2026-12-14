@@ -133,14 +133,22 @@ describe('analyzeMacroNutrition & MacroPieLedger', () => {
 });
 
 describe('Brand recipePhotoFor honest Vietnamese dish matching', () => {
-  it('matches genuine dish photos and returns null rather than showing misleading unrelated photos', () => {
-    expect(recipePhotoFor('Cá nục kho thơm', 'man')).toBe(FOOD_PHOTOS.caramelTrout);
-    expect(recipePhotoFor('Canh chua cá lóc', 'canh')).toBe(FOOD_PHOTOS.freshBowl);
-    expect(recipePhotoFor('Rau muống xào tỏi', 'rau')).toBe(FOOD_PHOTOS.morningGlory);
-    expect(recipePhotoFor('Cà ri gà', 'man')).toBe(FOOD_PHOTOS.caramelPork);
-    expect(recipePhotoFor('Bí đỏ xào tỏi', 'rau')).toBeNull();
-    expect(recipePhotoFor('Cà tím nướng mỡ hành', 'rau')).toBeNull();
-    expect(recipePhotoFor('Món đặc biệt mới', 'rau')).toBeNull();
+  it('matches genuine dish photos by accented Vietnamese, slot, and cooking method', () => {
+    expect(recipePhotoFor('Cá nục kho thơm', 'man', 'kho')).toBe(FOOD_PHOTOS.caramelTrout);
+    expect(recipePhotoFor('Canh chua cá lóc', 'canh', 'nau_canh')).toBe(FOOD_PHOTOS.canhChua);
+    expect(recipePhotoFor('Canh cà chua trứng', 'canh', 'nau_canh')).toBe(FOOD_PHOTOS.canhTrungCaChua);
+    expect(recipePhotoFor('Canh bí đỏ đậu phộng', 'canh', 'nau_canh')).toBe(FOOD_PHOTOS.canhBiDo);
+    expect(recipePhotoFor('Rau muống xào tỏi', 'rau', 'xao')).toBe(FOOD_PHOTOS.morningGlory);
+    expect(recipePhotoFor('Cải bó xôi xào nấm hương chay', 'rau', 'xao')).toBe(FOOD_PHOTOS.rauXanhXao);
+    expect(recipePhotoFor('Bí đỏ xào tỏi', 'rau', 'xao')).toBe(FOOD_PHOTOS.cuQuaXao);
+    expect(recipePhotoFor('Cà tím nướng mỡ hành', 'rau', 'nuong')).toBe(FOOD_PHOTOS.caTimOm);
+    expect(recipePhotoFor('Cà bung', 'rau', 'om')).toBe(FOOD_PHOTOS.caTimOm);
+    expect(recipePhotoFor('Bò xào súp lơ', 'rau', 'xao')).toBe(FOOD_PHOTOS.supLoXao);
+    expect(recipePhotoFor('Súp lơ xanh luộc chấm xì dầu trứng', 'rau', 'luoc')).toBe(FOOD_PHOTOS.rauLuoc);
+    expect(recipePhotoFor('Cà ri gà', 'man', 'kho')).toBe(FOOD_PHOTOS.gaKhoGung);
+    expect(recipePhotoFor('Cá hồi áp chảo bơ tỏi', 'man', 'chien')).toBe(FOOD_PHOTOS.seabassGinger);
+    expect(recipePhotoFor('Nấm đùi gà kho tiêu chay', 'man', 'kho')).toBe(FOOD_PHOTOS.namXaoKho);
+    expect(recipePhotoFor('Món đặc biệt mới', 'rau')).toBe(FOOD_PHOTOS.rauXanhXao);
     expect(recipePhotoFor('', 'trang_mieng')).toBeNull();
   });
 });

@@ -22,127 +22,244 @@ export type IngredientArtKind =
   | 'grain'
   | 'seasoning';
 
-function foldVi(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D')
+function tokenizeVi(value: string): string {
+  const cleaned = value
+    .normalize('NFC')
     .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
+  return cleaned ? ` ${cleaned} ` : '';
 }
 
 export function resolveIngredientKind(name: string, foodGroupCode?: string | null): IngredientArtKind {
-  const rawLower = name.toLowerCase().trim();
-  const hay = ` ${foldVi(name).replace(/[^a-z0-9]+/g, ' ').trim()} `;
+  const hay = tokenizeVi(name);
   const has = (...terms: string[]) => terms.some((term) => hay.includes(` ${term} `));
   const grp = (foodGroupCode ?? '').trim().toLowerCase();
+  const isProcessedSpice = has('bột', 'dầu', 'tương', 'xốt', 'sốt', 'mắm', 'giấm', 'rượu', 'nước cốt', 'hạt nêm');
 
-  if (has('ca chua', 'ca chua bi')) return 'tomato';
-  if (has('dau phu', 'dau hu', 'tau hu', 'dau non', 'dau trang', 'dau chien')) return 'tofu';
-  if (grp === 'nam' || has('nam', 'nam huong', 'nam kim cham', 'nam dui ga', 'nam rom', 'nam bao ngu', 'moc nhi')) {
-    return 'mushroom';
+  // 1. Honor catalog food_group_code first so ambiguous Vietnamese names never cross categories.
+  if (grp === 'trai_cay') return 'fruit';
+  if (grp === 'sua') return 'dairy';
+  if (grp === 'thit') return 'pork';
+  if (grp === 'gia_cam') return 'poultry';
+  if (grp === 'ca') return 'fish';
+  if (grp === 'hai_san') return 'seafood';
+  if (grp === 'nam') return 'mushroom';
+  if (grp === 'trung') return 'egg';
+  if (grp === 'ngu_coc' || grp === 'hat') return 'grain';
+  if (grp === 'dau_do') {
+    if (has('đậu phụ', 'đậu hũ', 'tàu hũ', 'tào phớ')) return 'tofu';
+    if (has('sữa đậu nành', 'sữa bột đậu nành')) return 'dairy';
+    return 'grain';
   }
-  if (grp === 'trung' || has('trung', 'trung ga', 'trung vit', 'trung cut', 'trung muoi', 'trung bac thao')) {
+  if (grp === 'gia_vi' || grp === 'dau_mo' || grp === 'gia_vi_dong_vat' || grp === 'do_an_vat') {
+    if (!isProcessedSpice && has('tỏi', 'hành tím', 'hành khô', 'củ hành', 'hành tây', 'gừng', 'riềng', 'củ nghệ', 'nghệ')) {
+      return 'garlic';
+    }
+    if (!isProcessedSpice && has('sả', 'lá chanh', 'hành lá', 'hành hoa', 'hẹ')) {
+      return 'scallion';
+    }
+    return 'seasoning';
+  }
+  if (grp === 'rau_la' || grp === 'rau_thom') {
+    if (has('bắp cải', 'cải thảo', 'cải tím', 'cải xoăn', 'cải bắp')) return 'cabbage';
+    if (
+      has(
+        'hành lá',
+        'hành hoa',
+        'hành tươi',
+        'lá hẹ',
+        'hẹ',
+        'hành ngò',
+        'ngò rí',
+        'rau mùi',
+        'rau răm',
+        'tía tô',
+        'kinh giới',
+        'húng quế',
+        'húng lủi',
+        'thì là',
+        'sả',
+        'xà lách',
+      )
+    ) {
+      return 'scallion';
+    }
+    return 'leafy';
+  }
+  if (grp === 'rau_cu_qua' || grp === 'cu_khoai') {
+    if (has('cà chua', 'cà chua bi')) return 'tomato';
+    if (has('bắp cải', 'cải thảo', 'cải tím', 'cải xoăn', 'súp lơ', 'bông cải', 'su hào')) return 'cabbage';
+    if (has('tỏi', 'hành tím', 'hành khô', 'củ hành', 'hành tây', 'gừng', 'riềng', 'củ nghệ', 'nghệ')) return 'garlic';
+    return 'carrot';
+  }
+
+  // 2. Fallback when foodGroupCode is absent: accented Vietnamese word-boundary rules only.
+  if (!hay) return 'seasoning';
+  const isFlour = has('bột mì', 'bột gạo', 'bột nếp', 'bột năng', 'bột ngô', 'bột bắp', 'bột sắn', 'bột yến mạch', 'bột đậu', 'bột chiên');
+  if (isProcessedSpice && !isFlour && !has('sữa', 'dưa', 'cà chua')) return 'seasoning';
+  if (has('tỏi gà')) return 'poultry';
+  if (has('sữa đậu nành', 'sữa', 'sữa tươi', 'sữa chua', 'phô mai', 'phomai', 'kem', 'whipping', 'bơ')) return 'dairy';
+  if (has('đậu phụ', 'đậu hũ', 'tàu hũ', 'tào phớ')) return 'tofu';
+  if (has('nấm', 'mộc nhĩ')) return 'mushroom';
+  if (has('trứng', 'trứng gà', 'trứng vịt', 'trứng cút', 'trứng muối', 'trứng bắc thảo') && !has('mì trứng', 'đậu trứng', 'trứng cá')) {
     return 'egg';
   }
-  if (has('bap cai', 'cai thao', 'cai tim', 'cai xoan', 'sup lo', 'bong cai', 'su hao')) {
-    return 'cabbage';
-  }
+  if (has('cà chua', 'cà chua bi') && !has('tương cà', 'xốt cà')) return 'tomato';
+  if (has('bắp cải', 'cải thảo', 'cải tím', 'cải xoăn', 'cải bắp', 'súp lơ', 'bông cải', 'su hào')) return 'cabbage';
   if (
     has(
-      'hanh la',
-      'hanh hoa',
-      'hanh tuoi',
-      'la he',
-      'he',
-      'hanh ngo',
-      'ngo ri',
-      'rau mui',
-      'rau ram',
-      'tia to',
-      'kinh gioi',
-      'hung que',
-      'hung lui',
-      'thi la',
-      'sa',
-      'xa lach',
+      'hành lá',
+      'hành hoa',
+      'hành tươi',
+      'lá hẹ',
+      'hẹ',
+      'hành ngò',
+      'ngò rí',
+      'rau mùi',
+      'rau răm',
+      'tía tô',
+      'kinh giới',
+      'húng quế',
+      'húng lủi',
+      'thì là',
+      'sả',
+      'xà lách',
     )
   ) {
     return 'scallion';
   }
-  if (has('toi', 'hanh tim', 'hanh kho', 'cu hanh', 'hanh tay', 'gung', 'rieng', 'cu nghe', 'nghe')) {
-    return 'garlic';
+  if (has('tỏi', 'hành tím', 'hành khô', 'củ hành', 'hành tây', 'gừng', 'riềng', 'củ nghệ', 'nghệ')) return 'garlic';
+  if (
+    has(
+      'dưa hấu',
+      'sầu riêng',
+      'quất',
+      'nam việt quất',
+      'táo',
+      'chuối',
+      'cam',
+      'chanh',
+      'quýt',
+      'bưởi',
+      'xoài',
+      'thơm',
+      'dứa',
+      'nho',
+      'dâu tây',
+      'ổi',
+      'thanh long',
+      'lê',
+    )
+  ) {
+    return 'fruit';
   }
   if (
-    grp === 'cu_khoai' ||
     has(
-      'ca rot',
-      'khoai tay',
+      'rau',
+      'mồng tơi',
+      'rau muống',
+      'rau ngót',
+      'rau cải',
+      'cải ngọt',
+      'cải xanh',
+      'cải thìa',
+      'cải chíp',
+      'cải bẹ',
+      'cải cúc',
+      'cải bó xôi',
+      'cải làn',
+      'cải xoong',
+      'rau chân vịt',
+      'rau dền',
+      'rau cần',
+      'giá đỗ',
+    )
+  ) {
+    return 'leafy';
+  }
+  if (
+    has(
+      'cà rốt',
+      'khoai tây',
       'khoai lang',
-      'khoai mon',
-      'cu cai',
-      'cu den',
-      'bi do',
-      'bi ngo',
-      'bi xanh',
-      'bi dao',
-      'muop',
-      'bau',
+      'khoai môn',
+      'củ cải',
+      'củ dền',
+      'bí đỏ',
+      'bí ngô',
+      'bí xanh',
+      'bí đao',
+      'mướp',
+      'bầu',
       'su su',
-      'dua chuot',
-      'dua leo',
-      'ca tim',
-      'mang tay',
-      'bap ngo',
-      'ngo ngot',
-      'dau bap',
-      'ot chuong',
-      'gia do',
+      'dưa chuột',
+      'dưa leo',
+      'cà tím',
+      'măng tây',
+      'đậu bắp',
+      'ớt chuông',
     )
   ) {
     return 'carrot';
   }
-  if (grp === 'gia_cam' || has('thit ga', 'ga', 'ga ta', 'uc ga', 'dui ga', 'canh ga', 'vit', 'thit vit', 'ngan', 'chim cut')) {
-    return 'poultry';
-  }
-  if (grp === 'hai_san' || has('tom', 'tom su', 'tom the', 'tom non', 'muc', 'bach tuoc', 'cua', 'ghe', 'ngheu', 'so', 'oc', 'hau', 'tep', 'hai san')) {
+  if (has('thịt gà', 'gà', 'ức gà', 'đùi gà', 'cánh gà', 'vịt', 'ngan', 'chim cút', 'bồ câu') && !has('đậu gà')) return 'poultry';
+  if (has('tôm', 'mực', 'bạch tuộc', 'cua', 'ghẹ', 'ngao', 'nghêu', 'sò', 'ốc', 'hàu', 'tép', 'hải sản') && !has('mì tôm')) {
     return 'seafood';
   }
-  if (grp === 'ca' || has('ca', 'ca hoi', 'ca thu', 'ca loc', 'ca chep', 'ca ro', 'ca basa', 'ca dieu hong', 'ca ngu', 'ca com', 'ca nuc', 'luon', 'ech')) {
-    return 'fish';
-  }
+  if (has('cá', 'lươn')) return 'fish';
   if (
-    grp === 'thit' ||
-    rawLower.includes('bò') ||
-    has('thit', 'thit lon', 'thit heo', 'thit bam', 'thit xay', 'ba chi', 'suon', 'nac vai', 'nac dam', 'chan gio', 'cha lua', 'gio lua', 'xuc xich', 'thit bo', 'bap bo', 'ba chi bo')
+    has(
+      'thịt',
+      'bò',
+      'bắp bò',
+      'gầu nạm',
+      'ba chỉ',
+      'sườn',
+      'nạc vai',
+      'nạc dăm',
+      'chân giò',
+      'chả lụa',
+      'giò lụa',
+      'xúc xích',
+      'lợn',
+      'heo',
+      'ếch',
+      'bầu dục',
+      'óc bò',
+      'óc lợn',
+    )
   ) {
     return 'pork';
   }
-  if (grp === 'rau_la' || grp === 'rau_thom' || has('rau', 'rau muong', 'rau ngot', 'rau cai', 'cai ngot', 'cai xanh', 'cai chip', 'cai thia', 'mong toi', 'rau den', 'rau can')) {
-    return 'leafy';
-  }
-  if (grp === 'rau_cu_qua') return 'carrot';
-  if (grp === 'trai_cay' || has('tao', 'chuoi', 'cam', 'chanh', 'quyt', 'buoi', 'xoai', 'dua hau', 'thom', 'nho', 'dau tay', 'oi', 'thanh long', 'le')) {
-    return 'fruit';
-  }
   if (
-    grp === 'sua' ||
-    has('sua', 'sua tuoi', 'sua chua', 'pho mai', 'phomai', 'kem', 'whipping') ||
-    (rawLower.includes('bơ') && !rawLower.includes('bò'))
-  ) {
-    return 'dairy';
-  }
-  if (
-    grp === 'ngu_coc' ||
-    grp === 'dau_do' ||
-    grp === 'hat' ||
-    has('gao', 'com', 'bun', 'pho', 'mien', 'mi', 'banh mi', 'banh trang', 'bot', 'bot mi', 'bot nang', 'yen mach', 'dau xanh', 'dau den', 'dau do', 'dau phong', 'lac', 'vung', 'me', 'hat dieu')
+    has(
+      'gạo',
+      'cơm',
+      'bún',
+      'phở',
+      'miến',
+      'mì',
+      'bánh mì',
+      'bánh tráng',
+      'bột mì',
+      'bột năng',
+      'yến mạch',
+      'đậu xanh',
+      'đậu đen',
+      'đậu đỏ',
+      'đậu trắng',
+      'đậu gà',
+      'đậu phộng',
+      'đậu tương',
+      'đậu nành',
+      'lạc',
+      'vừng',
+      'mè',
+      'hạt điều',
+    )
   ) {
     return 'grain';
-  }
-  if (grp === 'gia_vi' || grp === 'dau_mo' || grp === 'gia_vi_dong_vat' || grp === 'do_an_vat') {
-    return 'seasoning';
   }
   return 'seasoning';
 }

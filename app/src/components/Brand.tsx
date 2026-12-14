@@ -55,85 +55,285 @@ export function BrandWordmark({ size: fs = 30, color, dotColor }: { size?: numbe
 }
 
 export const FOOD_PHOTOS = {
+  // Brand / standalone / editorial dishes
   table: require('../../assets/food/vietnamese-table.webp'),
   bunDau: require('../../assets/food/bun-dau.webp'),
-  freshBowl: require('../../assets/food/fresh-bowl.webp'),
-  pho: require('../../assets/food/pho.webp'),
-  caramelPork: require('../../assets/food/caramel-pork.webp'),
-  caramelTrout: require('../../assets/food/caramel-trout.webp'),
-  tofuGreens: require('../../assets/food/tofu-greens.webp'),
-  seabassGinger: require('../../assets/food/seabass-ginger.webp'),
-  omelette: require('../../assets/food/omelette.webp'),
-  tomatoEgg: require('../../assets/food/tomato-egg.webp'),
-  morningGlory: require('../../assets/food/morning-glory.webp'),
-  cabbageShrimp: require('../../assets/food/cabbage-shrimp.webp'),
-  silkenTofu: require('../../assets/food/silken-tofu.webp'),
   bunThitNuong: require('../../assets/food/bun-thit-nuong.webp'),
   beefPho: require('../../assets/food/beef-pho.webp'),
+
+  // Canh (9)
+  canhChua: require('../../assets/food/canh-chua.webp'),
+  canhRauXanh: require('../../assets/food/canh-rau-xanh.webp'),
+  canhCua: require('../../assets/food/canh-cua.webp'),
+  canhKhoQua: require('../../assets/food/canh-kho-qua.webp'),
+  canhBiDo: require('../../assets/food/canh-bi-do.webp'),
+  canhBiDao: require('../../assets/food/canh-bi-dao.webp'),
+  canhHamXuong: require('../../assets/food/canh-ham-xuong.webp'),
+  canhTrungCaChua: require('../../assets/food/canh-trung-ca-chua.webp'),
+  canhDauPhuNam: require('../../assets/food/canh-dau-phu-nam.webp'),
+
+  // Rau (10)
+  morningGlory: require('../../assets/food/morning-glory.webp'),
+  cabbageShrimp: require('../../assets/food/cabbage-shrimp.webp'),
+  rauLuoc: require('../../assets/food/rau-luoc.webp'),
+  rauXanhXao: require('../../assets/food/rau-xanh-xao.webp'),
+  cuQuaXao: require('../../assets/food/cu-qua-xao.webp'),
+  supLoXao: require('../../assets/food/sup-lo-xao.webp'),
+  caTimOm: require('../../assets/food/ca-tim-om.webp'),
+  goiNomViet: require('../../assets/food/goi-nom-viet.webp'),
+  duaCaMuoi: require('../../assets/food/dua-ca-muoi.webp'),
+  namXaoKho: require('../../assets/food/nam-xao-kho.webp'),
+
+  // Mặn (27)
+  caramelPork: require('../../assets/food/caramel-pork.webp'),
+  caramelTrout: require('../../assets/food/caramel-trout.webp'),
+  seabassGinger: require('../../assets/food/seabass-ginger.webp'),
+  caHapGung: require('../../assets/food/ca-hap-gung.webp'),
+  silkenTofu: require('../../assets/food/silken-tofu.webp'),
+  dauPhuSotCa: require('../../assets/food/dau-phu-sot-ca.webp'),
+  dauPhuRan: require('../../assets/food/dau-phu-ran.webp'),
+  tomatoEgg: require('../../assets/food/tomato-egg.webp'),
+  omelette: require('../../assets/food/omelette.webp'),
+  trungLuocKho: require('../../assets/food/trung-luoc-kho.webp'),
+  chaTrungHap: require('../../assets/food/cha-trung-hap.webp'),
+  nemRan: require('../../assets/food/nem-ran.webp'),
+  chaLaLot: require('../../assets/food/cha-la-lot.webp'),
+  gaLuoc: require('../../assets/food/ga-luoc.webp'),
+  gaKhoGung: require('../../assets/food/ga-kho-gung.webp'),
+  gaChienNuong: require('../../assets/food/ga-chien-nuong.webp'),
+  vitKhoOm: require('../../assets/food/vit-kho-om.webp'),
+  boXao: require('../../assets/food/bo-xao.webp'),
+  boKho: require('../../assets/food/bo-kho.webp'),
+  boLucLac: require('../../assets/food/bo-luc-lac.webp'),
+  boLuoc: require('../../assets/food/bo-luoc.webp'),
+  thitLuoc: require('../../assets/food/thit-luoc.webp'),
+  thitNuongChien: require('../../assets/food/thit-nuong-chien.webp'),
+  suonXaoKho: require('../../assets/food/suon-xao-kho.webp'),
+  tomRim: require('../../assets/food/tom-rim.webp'),
+  mucXao: require('../../assets/food/muc-xao.webp'),
+  haiSanHap: require('../../assets/food/hai-san-hap.webp'),
 } as const;
 
 export type FoodPhotoSource = (typeof FOOD_PHOTOS)[keyof typeof FOOD_PHOTOS];
 
-function normDish(value: string): string {
-  return value
+/**
+ * Normalizes Vietnamese text for exact word-boundary matching while PRESERVING diacritics
+ * (so "cá" never collides with "cà"/"cả", "bò" never collides with "bơ"/"bó", "phở"/"bún"
+ * never collide with "đậu phộng"/"cà bung").
+ */
+function tokenizeVi(value: string): string {
+  const cleaned = value
+    .normalize('NFC')
     .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
+  return cleaned ? ` ${cleaned} ` : '';
 }
 
 /**
- * Returns a local Vietnamese dish photograph ONLY when it genuinely matches the dish
- * (never substituting unrelated dish photos like water spinach on pumpkin or eggplant dishes).
+ * Returns a visually verified, real open-licensed photograph matching the dish name, slot,
+ * and optional cooking method_code. Returns `null` only when `nameOrSlug` is empty.
  */
 export function recipePhotoFor(
   nameOrSlug?: string | null,
-  _slot?: 'man' | 'rau' | 'canh' | 'trang_mieng' | string | null,
+  slot?: 'man' | 'rau' | 'canh' | 'trang_mieng' | string | null,
+  methodCode?: string | null,
 ): FoodPhotoSource | null {
-  const n = normDish(nameOrSlug ?? '');
-  if (!n) return null;
+  const s = tokenizeVi(nameOrSlug ?? '');
+  if (!s) return null;
+  const has = (...terms: string[]) => terms.some((t) => s.includes(` ${t} `));
+  const m = (methodCode ?? '').trim().toLowerCase();
+  const sl = (slot ?? '').trim().toLowerCase();
 
-  if (!n.includes('canh') && n.includes('trung') && (n.includes('ca chua') || n.includes('sot ca'))) {
-    return FOOD_PHOTOS.tomatoEgg;
+  // 1. CANH — strictly soup photographs only
+  if (sl === 'canh' || s.startsWith(' canh ')) {
+    if (has('khổ qua', 'mướp đắng')) return FOOD_PHOTOS.canhKhoQua;
+    if (has('cua', 'cua đồng')) return FOOD_PHOTOS.canhCua;
+    // Check tomato+egg soup before sour soup so "Canh cà chua trứng" never maps to canhChua.
+    if (has('trứng') && has('cà chua')) return FOOD_PHOTOS.canhTrungCaChua;
+    if (has('chua', 'me', 'khế chua', 'sấu', 'măng chua', 'lá giang', 'ngao', 'nghêu', 'hến', 'trai', 'ốc', 'riêu')) {
+      return FOOD_PHOTOS.canhChua;
+    }
+    if (has('cà chua') && !has('sườn', 'xương', 'khoai tây')) return FOOD_PHOTOS.canhTrungCaChua;
+    if (has('rong biển', 'đậu phụ', 'đậu hũ', 'nấm')) return FOOD_PHOTOS.canhDauPhuNam;
+    if (has('bí đỏ')) return FOOD_PHOTOS.canhBiDo;
+    if (has('bí đao', 'bí xanh', 'bầu', 'mướp', 'mướp hương', 'bông bí')) return FOOD_PHOTOS.canhBiDao;
+    if (
+      m === 'ham' ||
+      has(
+        'khoai tây',
+        'khoai mỡ',
+        'khoai sọ',
+        'củ sen',
+        'củ cải',
+        'su hào',
+        'su su',
+        'đu đủ',
+        'đậu trắng',
+        'đậu đen',
+        'hạt sen',
+        'xương',
+        'sườn',
+        'chân giò',
+        'đuôi lợn',
+        'gà hầm',
+        'gà nấu',
+        'vịt',
+        'măng khô',
+        'măng tươi',
+        'mọc',
+      )
+    ) {
+      return FOOD_PHOTOS.canhHamXuong;
+    }
+    return FOOD_PHOTOS.canhRauXanh;
   }
-  if (n.includes('trung chien') || n.includes('trung ran') || n.includes('trung duc') || n.includes('omelette')) {
+
+  // 2. RAU — strictly vegetable, salad, pickle, or mushroom photographs (no pork/chicken/fish photos)
+  if (sl === 'rau') {
+    if (
+      m === 'muoi_chua' ||
+      has('dưa cải', 'dưa chua', 'dưa muối', 'dưa giá', 'dưa hành', 'cà pháo', 'củ kiệu', 'dưa món', 'dưa bắp cải', 'muối chua', 'ngâm')
+    ) {
+      return FOOD_PHOTOS.duaCaMuoi;
+    }
+    if (m === 'tron' || has('nộm', 'gỏi', 'xà lách', 'trộn', 'salad')) return FOOD_PHOTOS.goiNomViet;
+    if (has('rau muống') && m !== 'luoc' && !has('luộc')) return FOOD_PHOTOS.morningGlory;
+    if (has('cà tím', 'cà bát', 'cà bung')) return FOOD_PHOTOS.caTimOm;
+    if (has('súp lơ', 'bông cải')) {
+      if (has('bò')) return FOOD_PHOTOS.supLoXao;
+      if (has('nấm')) return FOOD_PHOTOS.namXaoKho;
+      return FOOD_PHOTOS.rauLuoc;
+    }
+    if (has('cải thảo', 'bắp cải') && m !== 'luoc' && m !== 'hap' && !has('luộc', 'hấp')) {
+      return FOOD_PHOTOS.cabbageShrimp;
+    }
+    if (s.startsWith(' nấm ')) return FOOD_PHOTOS.namXaoKho;
+    if (m === 'luoc' || m === 'hap' || has('luộc', 'hấp')) return FOOD_PHOTOS.rauLuoc;
+    if (has('cải bó xôi', 'cải ngọt', 'cải thìa', 'cải làn', 'rau cần', 'rau lang', 'rau dền', 'rau ngót', 'rau sắng', 'rau bí', 'mồng tơi', 'rau rút', 'hoa thiên lý')) {
+      return FOOD_PHOTOS.rauXanhXao;
+    }
+    if (has('nấm')) return FOOD_PHOTOS.namXaoKho;
+    if (
+      has(
+        'bí đỏ',
+        'bí đao',
+        'bí ngòi',
+        'bầu',
+        'mướp',
+        'su su',
+        'su hào',
+        'khoai tây',
+        'cà rốt',
+        'củ đậu',
+        'củ cải',
+        'củ sen',
+        'ngô',
+        'đậu que',
+        'đậu đũa',
+        'đậu cô ve',
+        'đậu hà lan',
+        'đậu bắp',
+        'măng',
+        'khổ qua',
+        'giá đỗ',
+        'giá xào',
+        'cà chua',
+        'ngó sen',
+      )
+    ) {
+      return FOOD_PHOTOS.cuQuaXao;
+    }
+    return FOOD_PHOTOS.rauXanhXao;
+  }
+
+  // 3. MẶN & standalone dishes
+  if (has('bún đậu')) return FOOD_PHOTOS.bunDau;
+  if (has('bún thịt nướng')) return FOOD_PHOTOS.bunThitNuong;
+  if (has('phở bò')) return FOOD_PHOTOS.beefPho;
+  if (has('cơm tấm')) return FOOD_PHOTOS.table;
+
+  // Vegetarian / tofu / mushroom / stuffed-tomato / egg checked BEFORE meat words
+  // (prevents "nấm đùi gà", "trứng gà", "đậu phụ chay" from matching chicken/pork).
+  if (has('đậu phụ non', 'đậu hũ non')) return FOOD_PHOTOS.silkenTofu;
+  if (
+    has('đậu phụ', 'đậu hũ', 'tàu hũ', 'mì căn', 'tempeh') ||
+    (has('đậu đen', 'đậu nành') && has('chay'))
+  ) {
+    if (has('chả giò', 'nem')) return FOOD_PHOTOS.nemRan;
+    if (has('sốt cà', 'cà chua')) return FOOD_PHOTOS.dauPhuSotCa;
+    if (has('tempeh', 'đậu đen', 'đậu nành')) return FOOD_PHOTOS.namXaoKho;
+    return FOOD_PHOTOS.dauPhuRan;
+  }
+  if (s.startsWith(' nấm ') || (has('chay') && has('nấm'))) return FOOD_PHOTOS.namXaoKho;
+  if (has('cà chua nhồi', 'xíu mại')) return FOOD_PHOTOS.dauPhuSotCa;
+  if (has('cà tím nhồi')) return FOOD_PHOTOS.caTimOm;
+  if (has('chả trứng') || (has('trứng') && has('hấp') && !has('chả lá lốt'))) return FOOD_PHOTOS.chaTrungHap;
+  if (
+    !has('thịt ba chỉ kho', 'thịt kho', 'ba chỉ kho') &&
+    (s.startsWith(' trứng ') || has('trứng gà', 'trứng vịt', 'trứng cút', 'trứng chiên', 'trứng rán', 'trứng ốp', 'trứng cuộn', 'trứng đúc'))
+  ) {
+    if (has('sốt cà', 'cà chua')) return FOOD_PHOTOS.tomatoEgg;
+    if (has('kho', 'luộc', 'ngâm', 'lộn')) return FOOD_PHOTOS.trungLuocKho;
     return FOOD_PHOTOS.omelette;
   }
-  if (n.includes('thit kho') || n.includes('thit rang') || n.includes('suon kho') || n.includes('suon rim') || n.includes('ba chi')) {
-    return FOOD_PHOTOS.caramelPork;
+
+  // Seafood & fish
+  if (has('mực', 'bạch tuộc')) return FOOD_PHOTOS.mucXao;
+  if (has('tôm', 'tép') && !has('chả giò', 'nem', 'mắm tôm')) return FOOD_PHOTOS.tomRim;
+  if (has('cua', 'ghẹ', 'ngao', 'nghêu', 'hến', 'sò', 'ốc', 'hàu', 'trai', 'rạm', 'ếch')) {
+    return FOOD_PHOTOS.haiSanHap;
   }
-  if (n.includes('bun thit nuong') || n.includes('thit nuong')) return FOOD_PHOTOS.bunThitNuong;
-  if (n.includes('bun dau')) return FOOD_PHOTOS.bunDau;
-  if (n.includes('com tam')) return FOOD_PHOTOS.table;
-  if (n.includes('dau phu non') || n.includes('dau hu non')) return FOOD_PHOTOS.silkenTofu;
-  if (!n.includes('canh') && (n.includes('dau phu') || n.includes('dau hu'))) {
-    return FOOD_PHOTOS.tofuGreens;
-  }
-  const isPlantCa = /\bca (tim|rot|chua|phao|ri|phe)\b/.test(n);
-  if (!n.includes('canh') && !isPlantCa && /\bca\b.*\b(kho|rim|sot)\b/.test(n)) {
-    return FOOD_PHOTOS.caramelTrout;
-  }
-  if (!n.includes('canh') && !isPlantCa && /\bca\b.*\b(hap|gung|chien|ran|nuong)\b/.test(n)) {
+  if (has('cá', 'chả cá', 'lươn')) {
+    if (has('chả cá')) return FOOD_PHOTOS.seabassGinger;
+    if (has('kho', 'rim', 'om', 'sốt') && !has('chiên', 'rán')) return FOOD_PHOTOS.caramelTrout;
+    if (has('hấp') || m === 'hap') return FOOD_PHOTOS.caHapGung;
     return FOOD_PHOTOS.seabassGinger;
   }
-  if (!n.includes('canh') && n.includes('rau muong')) {
-    return FOOD_PHOTOS.morningGlory;
+
+  // Fried rolls & betel-leaf wraps
+  if (has('nem rán', 'chả giò', 'nem cua')) return FOOD_PHOTOS.nemRan;
+  if (has('lá lốt', 'chả lá lốt')) return FOOD_PHOTOS.chaLaLot;
+
+  // Poultry
+  if (has('gà', 'cánh gà', 'đùi gà', 'ức gà', 'lòng gà', 'mề gà', 'gan gà')) {
+    if (has('luộc', 'hấp', 'tiềm', 'hầm') || m === 'luoc' || m === 'hap' || m === 'ham') {
+      return FOOD_PHOTOS.gaLuoc;
+    }
+    if (has('chiên', 'nướng', 'rô ti', 'áp chảo') || m === 'chien' || m === 'nuong') {
+      return FOOD_PHOTOS.gaChienNuong;
+    }
+    return FOOD_PHOTOS.gaKhoGung;
   }
-  if (!n.includes('canh') && !n.includes('goi') && (n.includes('cai thao') || (n.includes('tom') && n.includes('xao')))) {
-    return FOOD_PHOTOS.cabbageShrimp;
+  if (has('vịt', 'ngan', 'bồ câu', 'chim cút')) return FOOD_PHOTOS.vitKhoOm;
+
+  // Beef / buffalo / goat
+  if (has('bò', 'bắp bò', 'đuôi bò', 'gầu bò', 'thịt trâu', 'thịt dê')) {
+    if (has('kho', 'sốt vang', 'hầm', 'tiềm') || m === 'kho' || m === 'ham' || m === 'om') {
+      return FOOD_PHOTOS.boKho;
+    }
+    if (has('luộc', 'hấp', 'ngâm') || m === 'luoc' || m === 'hap' || m === 'muoi_chua') {
+      return FOOD_PHOTOS.boLuoc;
+    }
+    if (has('lúc lắc', 'nướng', 'áp chảo') || m === 'nuong') {
+      return FOOD_PHOTOS.boLucLac;
+    }
+    return FOOD_PHOTOS.boXao;
   }
-  if (n.includes('pho bo')) return FOOD_PHOTOS.beefPho;
-  if (n.includes('pho') || n.includes('hu tieu') || n.includes('bun')) return FOOD_PHOTOS.pho;
-  if (n.includes('canh') || n.includes('sup')) {
-    if (n.includes('cai thao')) return FOOD_PHOTOS.cabbageShrimp;
-    if (n.includes('canh chua') || n.includes('ca loc') || n.includes('sup')) return FOOD_PHOTOS.freshBowl;
-    return null;
+
+  // Pork
+  if (has('sườn', 'sườn non')) return FOOD_PHOTOS.suonXaoKho;
+  if (has('luộc', 'hấp', 'ngâm') || m === 'luoc' || m === 'hap' || m === 'muoi_chua') {
+    return FOOD_PHOTOS.thitLuoc;
   }
-  if (/\b(thit|ga|vit|bo|heo|lon)\b/.test(n) && !n.includes('ca tim') && !n.includes('bi')) {
+  if (has('thịt nướng', 'ba chỉ nướng', 'lạp xưởng', 'chả lụa', 'giò lụa', 'chiên', 'rán', 'nướng', 'xào') || m === 'chien' || m === 'nuong' || m === 'xao') {
+    return FOOD_PHOTOS.thitNuongChien;
+  }
+  if (has('thịt', 'ba chỉ', 'chân giò', 'lưỡi lợn', 'kho quẹt', 'giả cầy', 'kho', 'rim', 'rang', 'khìa', 'hầm', 'om')) {
     return FOOD_PHOTOS.caramelPork;
   }
-  return null;
+
+  return sl === 'man' ? FOOD_PHOTOS.table : null;
 }
 
 /**

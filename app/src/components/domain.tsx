@@ -322,29 +322,34 @@ export function capitalizeVi(text: string): string {
 
 /** Picks a matching culinary monoline icon for a Vietnamese pantry ingredient or food group. */
 export function ingredientIcon(name: string, foodGroupCode?: string | null): IconName {
-  const n = name
+  const cleaned = name
+    .normalize('NFC')
     .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd');
-  const fg = (foodGroupCode ?? '').toLowerCase();
-  if (n.includes('trung') || fg.includes('trung')) return 'egg';
-  if (/\b(ca|tom|cua|muc|ngao|so|oc|tep)\b/.test(n) || fg.includes('thuy_san') || fg.includes('hai_san')) return 'fish';
-  if (
-    /\b(thit|ga|vit|bo|heo|lon|suon|ba chi|gio|cha|dau phu|dau hu)\b/.test(n) ||
-    fg.includes('thit') ||
-    fg.includes('dam')
-  ) {
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+  const hay = cleaned ? ` ${cleaned} ` : '';
+  const has = (...terms: string[]) => terms.some((t) => hay.includes(` ${t} `));
+  const fg = (foodGroupCode ?? '').trim().toLowerCase();
+
+  if (fg === 'trung') return 'egg';
+  if (fg === 'ca' || fg === 'hai_san') return 'fish';
+  if (fg === 'thit' || fg === 'gia_cam') return 'meat';
+  if (fg === 'dau_do') return has('đậu phụ', 'đậu hũ', 'tàu hũ') ? 'meat' : 'pot';
+  if (fg === 'rau_la' || fg === 'rau_thom') return 'leaf';
+  if (fg === 'rau_cu_qua' || fg === 'cu_khoai' || fg === 'nam') return 'carrot';
+  if (fg === 'trai_cay' || fg === 'sua' || fg === 'ngu_coc' || fg === 'hat' || fg === 'gia_vi' || fg === 'dau_mo' || fg === 'gia_vi_dong_vat' || fg === 'do_an_vat') {
+    return 'pot';
+  }
+
+  if (has('trứng', 'trứng gà', 'trứng vịt', 'trứng cút') && !has('trứng cá', 'mì trứng', 'đậu trứng')) return 'egg';
+  if (has('cá', 'tôm', 'cua', 'mực', 'ngao', 'nghêu', 'sò', 'ốc', 'hàu', 'tép') && !has('mì tôm')) return 'fish';
+  if (has('thịt', 'gà', 'vịt', 'bò', 'heo', 'lợn', 'sườn', 'ba chỉ', 'giò', 'chả', 'đậu phụ', 'đậu hũ') && !has('đậu gà')) {
     return 'meat';
   }
-  if (
-    /\b(ca rot|khoai|bi|su hao|ca chua|dua|hanh tim|toi|gung|nam|ot|cu)\b/.test(n) ||
-    fg.includes('cu_qua') ||
-    fg.includes('nam')
-  ) {
+  if (has('cà rốt', 'khoai', 'bí', 'su hào', 'cà chua', 'dưa', 'hành tím', 'tỏi', 'gừng', 'nấm', 'ớt', 'củ') && !has('tỏi gà', 'sầu riêng')) {
     return 'carrot';
   }
-  if (/\b(rau|cai|hanh la|he|hung|ngo|xa lach|muong|ngot|mong toi|den)\b/.test(n) || fg.includes('rau')) {
+  if (has('rau', 'cải', 'hành lá', 'hẹ', 'húng', 'ngò', 'xà lách', 'muống', 'ngót', 'mồng tơi', 'dền')) {
     return 'leaf';
   }
   return 'pot';

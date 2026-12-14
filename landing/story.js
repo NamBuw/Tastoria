@@ -966,8 +966,8 @@
 
   var downloadBtn = document.getElementById('android-download');
   if (downloadBtn) {
-    var apkHref = downloadBtn.getAttribute('data-apk-href') || '/tai-ve/tastoria-0.1.7.apk';
-    var apkLabel = downloadBtn.getAttribute('data-apk-label') || 'Tải bản Android 0.1.7 (.apk)';
+    var apkHref = downloadBtn.getAttribute('data-apk-href') || '/tai-ve/tastoria-0.1.8.apk';
+    var apkLabel = downloadBtn.getAttribute('data-apk-label') || 'Tải bản Android 0.1.8 (.apk)';
     fetch(apkHref, { method: 'GET', headers: { Range: 'bytes=0-15' } })
       .then(function (resp) {
         if (resp.ok || resp.status === 206) {
