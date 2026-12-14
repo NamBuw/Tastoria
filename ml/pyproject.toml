@@ -19,6 +19,7 @@ dependencies = [
     "gensim>=4.4.0",
     "ortools>=9.12",
     "matplotlib>=3.9",
+    "scikit-learn>=1.5",
 ]
 
 [build-system]

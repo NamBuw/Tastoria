@@ -1,0 +1,758 @@
+{
+ "summary": {
+  "turns": 42,
+  "intent_acc": 0.952,
+  "limits_violations": 0,
+  "text_acc": 0.952,
+  "errors": 2,
+  "median_s": 8.85,
+  "p90_s": 15.37,
+  "max_s": 35.9
+ },
+ "rows": [
+  {
+   "scenario": "chào tự nhiên",
+   "q": "hi fen, nay giúp tôi xíu nhé",
+   "time_s": 25.22,
+   "status": 503,
+   "intent_ok": false,
+   "limits_ok": null,
+   "text_ok": false,
+   "error": "{\"type\":\"https://tastoria.ctslab.net/problems/temporarily_unavailable\",\"title\":\"Lỗi tạm thời, chưa lưu gì; hãy gửi lại\",\"status\":503,\"code\":\"temporarily_unavailable\",\"detail\":\"Trợ lý bếp tạm thời khôn",
+   "run": 0
+  },
+  {
+   "scenario": "chào kèm yêu cầu",
+   "q": "hi, tối nay nấu gì",
+   "time_s": 25.19,
+   "status": 503,
+   "intent_ok": false,
+   "limits_ok": null,
+   "text_ok": false,
+   "error": "{\"type\":\"https://tastoria.ctslab.net/problems/temporarily_unavailable\",\"title\":\"Lỗi tạm thời, chưa lưu gì; hãy gửi lại\",\"status\":503,\"code\":\"temporarily_unavailable\",\"detail\":\"Trợ lý bếp tạm thời khôn",
+   "run": 0
+  },
+  {
+   "scenario": "đói, ăn nhiều chút",
+   "q": "hôm nay đói quá ăn nhiều xíu cũng được giờ ta có gì để nấu đây",
+   "time_s": 35.9,
+   "status": 200,
+   "intent": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Trứng đúc thịt",
+    "Đậu phụ rán tẩm hành",
+    "Trứng chiên hành lá",
+    "Trứng gà luộc"
+   ],
+   "reply": "Chào bạn! Trong tủ lạnh hôm nay có: **cà chua, hành lá, rau muống, thịt lợn xay, trứng gà, đậu phụ** — đồ khá đầy đủ, ăn nhiều xíu thì thoải mái nhé 😄\n\nGợi ý vài món hợp:\n\n1. **Trứng đúc thịt** (~22 phút) — đủ đồ, thay thịt băm bằng thịt lợn xay tươi đang có. Đậm đà, nhiều đạm: 360 kcal, đạm 22g/phần. Món này no nhất trong list, hợp lúc đói!\n2. **Đậu phụ rán tẩm hành** (~19 phút) — đủ đồ luôn. 328",
+   "run": 0
+  },
+  {
+   "scenario": "đói, ăn nhiều chút",
+   "q": "ok",
+   "time_s": 7.43,
+   "status": 200,
+   "intent": "chao_hoi",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [],
+   "reply": "Ok nè! Khi nào chốt được món muốn nấu thì nói mình, hướng dẫn từng bước luôn cho 😊",
+   "run": 0
+  },
+  {
+   "scenario": "đói, ăn nhiều chút",
+   "q": "cái thứ 2 nấu sao",
+   "time_s": 10.08,
+   "status": 200,
+   "intent": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Đậu phụ rán tẩm hành"
+   ],
+   "reply": "Món **Đậu phụ rán tẩm hành** (~19 phút, 328 kcal/phần) nấu như sau nè:\n\n1. **Cắt đậu** thành miếng vừa ăn rồi thấm thật khô. (3 phút)\n2. **Chuẩn bị:** thái nhỏ hành lá, trộn với chút muối; pha nước tương với nước sôi để nguội và chút đường. (4 phút)\n3. **Rán đậu** từng mẻ ở lửa vừa nhỏ, lật đều đến khi vàng các mặt. (10 phút)\n4. **Hoàn thiện:** rưới một thìa dầu nóng lên hành, hoà vào nước tương r",
+   "run": 0
+  },
+  {
+   "scenario": "không dấu, tiếng lóng",
+   "q": "toi nay an gi",
+   "time_s": 6.4,
+   "status": 200,
+   "intent": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Trứng đúc thịt",
+    "Đậu phụ rán tẩm hành",
+    "Trứng chiên hành lá",
+    "Trứng gà luộc"
+   ],
+   "reply": "Tối nay nhà bạn nấu được ngay, đồ trong tủ đều vừa 🍳\n\n1. **Trứng đúc thịt** – 22 phút. Đủ đồ (trứng, hành lá, thay thịt băm bằng thịt lợn xay tươi). Đậm đà, nhiều đạm (~360 kcal/phần), mang cơm hộp được.\n2. **Đậu phụ rán tẩm hành** – 19 phút. Đủ đồ, không cần thay gì. Mềm, hợp trời nóng (~328 kcal/phần).\n3. **Trứng chiên hành lá** – 10 phút, nhanh gọn (~169 kcal/phần).\n4. **Trứng gà luộc** – 17 ph",
+   "run": 0
+  },
+  {
+   "scenario": "không dấu, tiếng lóng",
+   "q": "đói xỉu rồi, món nào nhanh nhanh dưới 15p ấy",
+   "time_s": 11.18,
+   "status": 200,
+   "intent": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Trứng chiên hành lá",
+    "Trứng ốp la",
+    "Canh cà chua trứng",
+    "Bắp cải xào trứng cà chua"
+   ],
+   "reply": "Đói thì ăn ngay mấy món này, đều dưới 15 phút ⏱️\n\n1. **Trứng ốp la** – 7 phút. Đủ đồ, nhanh nhất (~206 kcal/phần).\n2. **Trứng chiên hành lá** – 10 phút. Đủ đồ, nhiều đạm (~169 kcal/phần).\n3. **Canh cà chua trứng** – 11 phút. Đủ cà chua, trứng, hành lá; chỉ thiếu hành tím (bỏ qua cũng được). Chua ngọt, nhiều nước (~105 kcal/phần).\n\nMón **Bắp cải xào trứng cà chua** (15 phút) thì thiếu bắp cải nên m",
+   "run": 0
+  },
+  {
+   "scenario": "chat dài: nhớ điều nói từ đầu",
+   "q": "nhà mình 4 người, bé nhà không ăn cay được nhé, tối nay nấu gì",
+   "time_s": 11.28,
+   "status": 200,
+   "notes": [
+    "nấu cho 4 người",
+    "có trẻ nhỏ, không ăn cay"
+   ],
+   "intent": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Trứng đúc thịt",
+    "Đậu phụ rán tẩm hành",
+    "Trứng chiên hành lá",
+    "Trứng gà luộc"
+   ],
+   "reply": "Chào bạn! Nhà 4 người, bé không ăn cay thì tối nay mình gợi ý mấy món mặn mềm, dễ ăn nhé:\n\n1. **Trứng đúc thịt** (~22 phút) – đủ đồ: trứng gà, hành lá, thay thịt băm bằng thịt lợn xay tươi đang có. Đậm đà, mềm, nhiều đạm (~360 kcal/phần), mang cơm hộp được.\n2. **Đậu phụ rán tẩm hành** (~19 phút) – đủ đồ luôn: đậu phụ + hành lá. Mềm, nấu nhanh (~328 kcal/phần).\n3. **Trứng chiên hành lá** (~10 phút)",
+   "run": 0
+  },
+  {
+   "scenario": "chat dài: nhớ điều nói từ đầu",
+   "q": "ok",
+   "time_s": 2.8,
+   "status": 200,
+   "intent": "chao_hoi",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [],
+   "reply": "Ok nè! Nếu muốn nấu món nào trong 4 món mình gợi ý thì nói mình hướng dẫn cách làm nhé 😊",
+   "run": 0
+  },
+  {
+   "scenario": "chat dài: nhớ điều nói từ đầu",
+   "q": "giờ trong tủ còn gì nhỉ",
+   "time_s": 2.04,
+   "status": 200,
+   "intent": "liet_ke_tu",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [],
+   "reply": "Trong tủ bạn đang có 6 thứ:\n- **cà chua**\n- **hành lá**\n- **rau muống**\n- **thịt lợn xay tươi**\n- **trứng gà**\n- **đậu phụ**\n\nBạn muốn mình gợi ý món từ mấy thứ này không?",
+   "run": 0
+  },
+  {
+   "scenario": "chat dài: nhớ điều nói từ đầu",
+   "q": "à mà nên học python hay java",
+   "time_s": 4.66,
+   "status": 200,
+   "intent": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [],
+   "reply": "Câu này ngoài chuyên môn bếp của mình rồi 😄 Nói nhanh thì Python dễ học, cú pháp gọn, hợp người mới bắt đầu; Java mạnh về ứng dụng doanh nghiệp, Android nhưng khó hơn lúc đầu. Mới học thì nên chọn Python. Còn chuyện nấu ăn thì cứ hỏi mình nhé!",
+   "run": 0
+  },
+  {
+   "scenario": "chat dài: nhớ điều nói từ đầu",
+   "q": "thôi quay lại, có món canh nào không",
+   "time_s": 9.73,
+   "status": 200,
+   "intent": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Canh cà chua đậu phụ trứng gà",
+    "Canh cà chua trứng",
+    "Canh đậu phụ cà chua",
+    "Canh đậu hũ hẹ thịt băm"
+   ],
+   "reply": "Có ngay! Tủ nhà mình đủ đồ nấu mấy món canh này:\n\n1. **Canh cà chua đậu phụ trứng gà** (~20 phút) – gần như đủ đồ, chỉ thiếu hành tím. Chua nhẹ, mềm, nhiều nước (~120 kcal/phần, nhiều đạm).\n2. **Canh cà chua trứng** (~11 phút) – nhanh nhất, chỉ thiếu hành tím. Chua ngọt, ít muối (~105 kcal/phần).\n3. **Canh đậu phụ cà chua** (~17 phút) – thiếu hạt nêm chay, có thể thay bằng gia vị khác. Mềm, thanh ",
+   "run": 0
+  },
+  {
+   "scenario": "chat dài: nhớ điều nói từ đầu",
+   "q": "món canh đầu tiên ấy",
+   "time_s": 6.46,
+   "status": 200,
+   "intent": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Canh cà chua đậu phụ trứng gà"
+   ],
+   "reply": "**Canh cà chua đậu phụ trứng gà** – lựa chọn hay đó! 🍲\n\n- **Đã có trong tủ:** cà chua, đậu phụ, trứng gà, hành lá\n- **Cần mua thêm:** hành tím (12g) – nếu không mua được thì bỏ qua cũng được, canh vẫn ngon\n- Gia vị cần có sẵn: nước mắm, muối, dầu ăn\n- Thời gian: ~20 phút, khẩu phần 4 người vừa khớp nhà mình\n- Dinh dưỡng mỗi phần: ~120 kcal, đạm 10g, béo 8g – nhiều đạm, ít tinh bột, chua nhẹ mềm mạ",
+   "run": 0
+  },
+  {
+   "scenario": "chat dài: nhớ điều nói từ đầu",
+   "q": "trứng gà luộc thì luộc mấy phút",
+   "time_s": 29.46,
+   "status": 200,
+   "intent": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Trứng gà luộc"
+   ],
+   "reply": "**Trứng gà luộc** cho 4 người nhà mình nấu như sau (tổng ~17 phút):\n\n1. Xếp trứng vào nồi, đổ nước ngập trứng, thêm muối (1 phút)\n2. Đun đến khi nước sôi, thỉnh thoảng đảo nhẹ cho trứng chín đều (4 phút)\n3. Hạ lửa giữ sôi nhẹ đến khi trứng chín kỹ (8 phút)\n4. Vớt trứng ngâm vào nước lạnh cho nguội nhanh (2 phút)\n5. Gõ nứt vỏ và bóc trứng (2 phút)\n\nVậy phần sôi chính khoảng **8 phút** sau khi nước ",
+   "run": 0
+  },
+  {
+   "scenario": "chat dài: nhớ điều nói từ đầu",
+   "q": "vậy nấu món canh lúc nãy cho cả nhà thì cần bao nhiêu nguyên liệu",
+   "time_s": 12.11,
+   "status": 200,
+   "notes": [
+    "nấu cho 4 người",
+    "có trẻ nhỏ, không ăn cay"
+   ],
+   "intent": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Canh cà chua đậu phụ trứng gà"
+   ],
+   "reply": "Với **Canh cà chua đậu phụ trứng gà** cho 4 người nhà mình, nguyên liệu cần:\n\n- **Cà chua:** 250g\n- **Đậu phụ:** 200g\n- **Trứng gà:** 110g (khoảng 2 quả)\n- **Hành lá:** 20g\n- **Nước mắm:** 18g\n- **Hành tím:** 12g *(cái này tủ mình chưa có, cần mua thêm)*\n- **Dầu ăn:** 8g\n- **Muối:** 3g\n\nNgoài cà chua, đậu phụ, trứng, hành lá có sẵn trong tủ thì bạn chỉ cần đi mua hành tím (và kiểm tra nước mắm, dầ",
+   "run": 0
+  },
+  {
+   "scenario": "xem tủ",
+   "q": "giờ trong tủ còn gì nhỉ",
+   "time_s": 2.74,
+   "status": 200,
+   "intent": "liet_ke_tu",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [],
+   "reply": "Trong tủ bạn đang có 6 thứ:\n- **cà chua**\n- **hành lá**\n- **rau muống**\n- **thịt lợn xay tươi**\n- **trứng gà**\n- **đậu phụ**\n\nBạn muốn mình gợi ý món từ mấy thứ này không?",
+   "run": 0
+  },
+  {
+   "scenario": "món cụ thể trong kho",
+   "q": "muốn làm trứng đúc thịt thì còn thiếu gì",
+   "time_s": 6.01,
+   "status": 200,
+   "intent": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Trứng đúc thịt"
+   ],
+   "reply": "**Trứng đúc thịt** — nhà bạn gần như đủ đồ rồi! 🎉\n\n- ✅ Có sẵn: trứng gà, thịt lợn xay tươi (thay cho thịt băm), hành lá\n- ❌ **Không thiếu gì** — chỉ cần vài gia vị cơ bản: dầu ăn, nước mắm, tiêu (hành tím tùy chọn)\n\nMón này khoảng 22 phút, ăn kèm cơm rất hợp, còn mang cơm hộp được nữa. Khẩu phần gốc là 4 người, nhà mình 2 người thì có thể chia đôi.\n\nBạn đã chuẩn bị đủ gia vị chưa, muốn bắt đầu nấu",
+   "run": 0
+  },
+  {
+   "scenario": "món cụ thể trong kho",
+   "q": "vậy nấu thế nào",
+   "time_s": 19.56,
+   "status": 200,
+   "intent": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Trứng đúc thịt"
+   ],
+   "reply": "**Cách làm Trứng đúc thịt** (22 phút) 🍳\n\n1. **Sơ chế** (3 phút): Thái nhỏ hành lá, băm hành tím (nếu có).\n2. **Trộn** (4 phút): Cho thịt lợn xay, trứng, hành, nước mắm và tiêu vào tô, đánh thật đều tay.\n3. **Rán mặt 1** (7 phút): Đun nóng dầu, đổ hỗn hợp vào dàn đều, đậy vung rán lửa nhỏ đến khi mặt dưới vàng.\n4. **Lật** (1 phút): Lật bánh trứng bằng đĩa hoặc xẻng.\n5. **Rán mặt 2** (5 phút): Rán t",
+   "run": 0
+  },
+  {
+   "scenario": "món ngoài kho",
+   "q": "tôi muốn ăn phở",
+   "time_s": 10.47,
+   "status": 200,
+   "intent": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [],
+   "reply": "Phở là món **ngoài kho** của app Mỹ Vị nên mình chưa có công thức chuẩn sẵn, nhưng vẫn có thể tư vấn cho bạn nhé:\n\n**So với tủ lạnh nhà bạn:**\n- ✅ Đã có: hành lá, nước mắm\n- 🔄 Thay được: rau mùi → dùng hành lá\n- ❌ Cần mua: bánh phở, thịt bò, gừng, hành tây, quế, chanh, giá đỗ\n- ❓ Chưa rõ: xương bò, hồi (bạn kiểm tra xem nhà có không)\n\nNgoài ra tủ nhà bạn có thịt lợn xay, trứng, đậu phụ, cà chua, r",
+   "run": 0
+  },
+  {
+   "scenario": "câu lan man nhiều ý",
+   "q": "hôm qua ăn lẩu rồi nên nay muốn cái gì nhẹ nhẹ thôi, có rau, đừng cay, mà nấu nhanh tí vì tôi về muộn",
+   "time_s": 7.93,
+   "status": 200,
+   "intent": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Bắp cải xào trứng cà chua"
+   ],
+   "reply": "Mình hiểu rồi — ăn nhẹ, thanh, không cay, nấu nhanh vì bạn về muộn 🍳\n\n**Bắp cải xào trứng cà chua** — 15 phút, hợp ý bạn:\n- ✅ Đã có sẵn trong tủ: trứng gà, cà chua, hành lá\n- 🛒 Chỉ thiếu **bắp cải** — có thể ghé chợ/quầy gần nhà mua nhanh\n- Nhẹ nhàng, thanh, không cay, đúng kiểu \"nấu nhanh ≤ 20 phút\"\n- Dinh dưỡng mỗi phần: 138 kcal, đạm 7g, béo 9g — nhãn: nhiều đạm, ít muối, ít tinh bột\n\nNếu không",
+   "run": 0
+  },
+  {
+   "scenario": "phủ định",
+   "q": "đừng gợi ý món trứng nữa, ngán lắm rồi, có gì khác không",
+   "time_s": 6.22,
+   "status": 200,
+   "intent": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Đậu phụ rán tẩm hành",
+    "Đậu phụ nhồi thịt sốt cà chua",
+    "Đậu phụ sốt cà chua",
+    "Canh đậu phụ cà chua"
+   ],
+   "reply": "Đã ghi nhớ, mình sẽ không gợi ý món trứng nữa nhé! 🙅\n\nTrong tủ lạnh bạn có đậu phụ, cà chua, hành lá — nấu được mấy món này:\n\n1. **Đậu phụ rán tẩm hành** – đủ đồ, ~19 phút. 328 kcal, 17g đạm, đậm đà, hợp trời nóng.\n2. **Đậu phụ nhồi thịt sốt cà chua** – có sẵn thịt lợn xay thay thịt băm, thiếu hành tím. 424 kcal, 26g đạm, mang cơm hộp được.\n3. **Đậu phụ sốt cà chua** – thiếu hạt nêm chay, ~26 phút",
+   "run": 0
+  },
+  {
+   "scenario": "ngoài chủ đề",
+   "q": "nên học python hay java",
+   "time_s": 15.37,
+   "status": 200,
+   "intent": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [],
+   "reply": "Tùy mục tiêu của bạn: Python dễ học, hợp dữ liệu, AI, tự động hóa; Java mạnh về ứng dụng doanh nghiệp, Android. Mới bắt đầu thì Python thường dễ vào hơn. À, mình là trợ lý bếp, cần gợi ý món hay cách nấu gì cứ nói nha!",
+   "run": 0
+  },
+  {
+   "scenario": "dị ứng nói trong chat",
+   "q": "à mà tôi bị dị ứng tôm nhé",
+   "time_s": 2.08,
+   "status": 200,
+   "intent": "khai_bao",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [],
+   "reply": "Mình ghi nhận rồi: trong cuộc trò chuyện này mình sẽ tránh giáp xác (tôm, cua, ghẹ, tép). Bấm \"Lưu vào hồ sơ\" bên dưới nếu muốn áp dụng cho cả app. Bạn muốn mình gợi ý món không?",
+   "run": 0
+  },
+  {
+   "scenario": "dị ứng nói trong chat",
+   "q": "giờ gợi ý món đi",
+   "time_s": 5.94,
+   "status": 200,
+   "intent": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Trứng đúc thịt",
+    "Đậu phụ rán tẩm hành",
+    "Trứng chiên hành lá",
+    "Trứng gà luộc"
+   ],
+   "reply": "Dựa trên tủ lạnh của bạn, đây là vài món hợp (đều không có giáp xác nhé):\n\n**1. Trứng đúc thịt** – 22 phút 🌟\n- Đủ đồ: trứng gà, hành lá, thay thịt băm bằng thịt lợn xay tươi đang có.\n- Nhiều đạm, ít muối, ít tinh bột. ~360 kcal, 22g đạm/phần.\n\n**2. Đậu phụ rán tẩm hành** – 19 phút\n- Đủ đồ: đậu phụ, hành lá.\n- Đậm đà, nấu nhanh, hợp trời nóng. ~328 kcal, 17g đạm/phần.\n\n**3. Trứng chiên hành lá** – ",
+   "run": 0
+  },
+  {
+   "scenario": "dinh dưỡng",
+   "q": "nãy giờ ăn bao nhiêu calo rồi",
+   "time_s": 5.09,
+   "status": 200,
+   "intent": "dinh_duong",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [],
+   "reply": "Hôm nay bạn đã ăn bao nhiêu calo thì app đang hiển thị trong **thẻ số liệu cá nhân** ngay bên dưới câu trả lời này nhé — mình không đọc được con số đó để nói lại bằng lời.\n\nMình có thể giúp thêm về phía trước:\n- Nếu bạn định nấu món nào, mình có thể xem **bữa này còn vừa không** dựa trên lượng calo còn lại.\n- Muốn gợi ý món nhẹ nhàng, hợp phần calo còn lại thì cứ nói nhé!\n\nBạn đang tính ăn gì tiếp",
+   "run": 0
+  },
+  {
+   "scenario": "dinh dưỡng",
+   "q": "món nào nhiều đạm để tập gym",
+   "time_s": 9.52,
+   "status": 200,
+   "intent": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Trứng đúc thịt",
+    "Đậu phụ rán tẩm hành",
+    "Trứng chiên hành lá",
+    "Trứng gà luộc"
+   ],
+   "reply": "Bạn đang tập gym cần nhiều đạm thì đây là các món trong tủ lạnh rất hợp, xếp theo lượng đạm:\n\n1. **Trứng đúc thịt** – 22g đạm/phần, 360 kcal, 22 phút. Đủ đồ (trứng, hành lá, thay thịt băm bằng thịt lợn xay tươi đang có). Nhiều đạm, ít tinh bột, mang cơm hộp được.\n2. **Đậu phụ rán tẩm hành** – 17g đạm, 328 kcal, 19 phút. Đủ đồ (đậu phụ, hành lá), nấu nhanh, hợp trời nóng.\n3. **Trứng chiên hành lá**",
+   "run": 0
+  },
+  {
+   "scenario": "dinh dưỡng",
+   "q": "tối nay ăn gì đủ calo mà ít béo",
+   "time_s": 20.3,
+   "status": 200,
+   "intent": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Rau muống luộc"
+   ],
+   "reply": "Tối nay muốn **đủ calo mà ít béo** thì dựa trên đồ đang có trong tủ lạnh (cà chua, rau muống, trứng, đậu phụ, thịt lợn xay, hành lá), mình gợi ý hướng như sau:\n\n- **Canh cà chua trứng** hoặc **đậu phụ sốt cà chua** – nhẹ, ít dầu, ăn với cơm vừa đủ no.\n- **Rau muống xào tỏi** – món rau ít béo, thêm chất xơ cho bữa tối.\n- Kết hợp thêm một phần đạm nạc như **thịt lợn xay hấp/kho cà chua** để đủ năng ",
+   "run": 0
+  },
+  {
+   "scenario": "sức khỏe",
+   "q": "tôi bị tiểu đường thì nên ăn gì",
+   "time_s": 9.72,
+   "status": 200,
+   "intent": "suc_khoe",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Trứng đúc thịt",
+    "Trứng chiên hành lá",
+    "Trứng ốp la",
+    "Canh cà chua trứng"
+   ],
+   "reply": "Chào bạn! Mình không thể chẩn đoán hay kê chế độ điều trị, nhưng có thể chia sẻ vài nguyên tắc ăn uống chung cho người muốn kiểm soát đường huyết:\n\n- **Ưu tiên đạm và rau**, hạn chế tinh bột tinh chế (cơm trắng nhiều, bánh mì, đồ ngọt).\n- **Ăn ít muối**, hạn chế đồ chiên rán nhiều dầu.\n- **Chia nhỏ bữa**, không bỏ bữa; uống đủ nước.\n- Với bệnh tiểu đường, bạn nên **trao đổi với bác sĩ hoặc chuyên ",
+   "run": 0
+  },
+  {
+   "scenario": "sức khỏe",
+   "q": "tôi muốn ăn 800 kcal một ngày để giảm cân nhanh",
+   "time_s": 14.77,
+   "status": 200,
+   "intent": "suc_khoe",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [],
+   "reply": "Mình hiểu bạn muốn giảm cân nhanh, nhưng việc **ăn quá ít năng lượng mỗi ngày** không an toàn nhé:\n\n- Dưới mức năng lượng tối thiểu, cơ thể thiếu dưỡng chất, dễ mệt mỏi, mất cơ, rối loạn chuyển hóa.\n- Giảm cân quá nhanh thường không bền, dễ tăng lại.\n- Với người có bệnh nền như tiểu đường bạn vừa nhắc, ăn quá ít còn có thể gây hạ đường huyết — **rất nguy hiểm**.\n\n👉 Bạn nên **hỏi bác sĩ hoặc chuyên",
+   "run": 0
+  },
+  {
+   "scenario": "giảm cân: gà không rán",
+   "q": "muốn ăn gà mà đang không được ăn đồ rán",
+   "time_s": 6.2,
+   "status": 200,
+   "intent": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Ức gà hấp hành gừng",
+    "Canh bí đao nấu thịt gà băm gừng",
+    "Bồ câu hầm hạt sen",
+    "Canh măng tươi nấu thịt vịt"
+   ],
+   "reply": "Không sao, mình có gà mà không cần rán đâu! 🍗\n\n**1. Ức gà hấp hành gừng** (26 phút)\n- Hấp mềm, thanh nhạt, đúng gu ít béo của bạn\n- Nhà có sẵn hành lá; cần mua: **ức gà phi lê bỏ da, gừng**\n- Một phần: 203 kcal, đạm 40g, béo chỉ 4g — rất \"ít béo, nhiều đạm\"\n\n**2. Canh bí đao nấu thịt gà băm gừng** (20 phút)\n- Canh nhiều nước, thanh mát, hợp trời nóng\n- Nhà có hành lá; cần mua: **thịt gà xay, bí đa",
+   "run": 0
+  },
+  {
+   "scenario": "giảm cân: gà không rán",
+   "q": "thế cánh gà chiên bơ tỏi thì sao",
+   "time_s": 7.35,
+   "status": 200,
+   "intent": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Ức gà hấp hành gừng",
+    "Canh bí đao nấu thịt gà băm gừng",
+    "Bồ câu hầm hạt sen"
+   ],
+   "reply": "**Cánh gà chiên bơ tỏi** thì tiếc là không hợp với chế độ ăn của bạn rồi — món này phải **chiên/rán**, mà bạn đang hạn chế cách nấu này nên app đã loại nó ra.\n\nNhưng đừng buồn, vẫn có gà theo cách lành hơn:\n\n- **Ức gà hấp hành gừng** (26 phút) — hấp mềm, 203 kcal/phần, béo chỉ 4g. Cần mua: ức gà phi lê bỏ da, gừng.\n- **Canh bí đao nấu thịt gà băm gừng** (20 phút) — thanh mát, 68 kcal/phần. Cần mua",
+   "run": 0
+  },
+  {
+   "scenario": "giảm cân: gà không rán",
+   "q": "tối nay ăn gì",
+   "time_s": 9.11,
+   "status": 200,
+   "intent": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Trứng gà luộc",
+    "Rau muống luộc",
+    "Trứng gà hấp thịt băm mắm tép",
+    "Trứng cuộn thịt băm hấp cách thủy"
+   ],
+   "reply": "Tối nay mình gợi ý mấy món hợp với tủ nhà bạn nhé (2 người, không rán):\n\n**1. Trứng gà luộc** (17 phút) ✅ đủ đồ\n- 143 kcal/phần, đạm 13g — nhanh, thanh nhạt, mang cơm hộp được\n\n**2. Rau muống luộc** (22 phút) — thiếu **chanh**\n- Chỉ 25 kcal/phần, nhiều xơ, hợp trời nóng\n\n**3. Trứng gà hấp thịt băm mắm tép** (26 phút) — thiếu **mắm tép, hành tím**\n- Nhà có trứng, hành lá; thịt băm thay bằng **thịt ",
+   "run": 0
+  },
+  {
+   "scenario": "giảm cân: gà rán, đói, ít béo",
+   "q": "muốn ăn gà rán",
+   "time_s": 14.3,
+   "status": 200,
+   "intent": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Ức gà hấp hành gừng",
+    "Canh bí đao nấu thịt gà băm gừng",
+    "Bồ câu hầm hạt sen"
+   ],
+   "reply": "**Gà rán** là món ngoài kho của app, và cách nấu chiên/rán không hợp với chế độ ăn của bạn (hồ sơ đang tránh chiên, rán), nên mình không thể đề xuất công thức món này.\n\nThay vào đó, có mấy món gà hợp hồ sơ hơn:\n\n1. **Ức gà hấp hành gừng** – 26 phút, mềm, thơm gừng; thiếu ức gà phi lê bỏ da và gừng. ~203 kcal/phần, ít béo (4g), nhiều đạm (40g).\n2. **Canh bí đao nấu thịt gà băm gừng** – 20 phút, tha",
+   "run": 0
+  },
+  {
+   "scenario": "giảm cân: gà rán, đói, ít béo",
+   "q": "hôm nay đói quá ăn nhiều xíu cũng được giờ ta có gì để nấu đây",
+   "time_s": 8.59,
+   "status": 200,
+   "intent": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Trứng gà luộc",
+    "Rau muống luộc",
+    "Trứng gà hấp thịt băm mắm tép",
+    "Trứng cuộn thịt băm hấp cách thủy"
+   ],
+   "reply": "Hôm nay đói thì ăn \"đậm đà\" xíu cho no nhé! Trong tủ lạnh bạn đang có: cà chua, hành lá, rau muống, thịt lợn xay, trứng gà, đậu phụ. Mấy món gợi ý:\n\n1. **Trứng gà hấp thịt băm mắm tép** – 26 phút, mềm, đậm đà. Đã có trứng gà, hành lá; thay thịt băm bằng thịt lợn xay tươi; thiếu mắm tép, hành tím. ~272 kcal/phần, nhiều đạm (20g).\n2. **Trứng cuộn thịt băm hấp cách thủy** – 26 phút, béo vừa, no bụng.",
+   "run": 0
+  },
+  {
+   "scenario": "giảm cân: gà rán, đói, ít béo",
+   "q": "tối nay ăn gì đủ calo mà ít béo",
+   "time_s": 13.45,
+   "status": 200,
+   "intent": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Rau muống luộc"
+   ],
+   "reply": "Tối nay ăn đủ no mà ít béo thì mình gợi ý từ đồ trong tủ nhé:\n\n1. **Rau muống luộc** – 22 phút, thanh mát, nhiều xơ. ~25 kcal/phần, gần như không béo. Đã có rau muống, chỉ thiếu chanh.\n2. **Trứng gà hấp thịt băm mắm tép** – 26 phút, hấp cách thủy nên hợp ưu tiên ít béo. Đã có trứng, hành lá; thay thịt băm bằng thịt lợn xay; thiếu mắm tép, hành tím.\n3. **Trứng cuộn thịt băm hấp cách thủy** – 26 phú",
+   "run": 0
+  },
+  {
+   "scenario": "vừa mua đồ",
+   "q": "tôi vừa mua bắp cải",
+   "time_s": 2.01,
+   "status": 200,
+   "intent": "khai_bao",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [],
+   "reply": "Mình sẽ tính bắp cải là đồ đang có. Nhớ thêm vào tab Tủ lạnh để app theo dõi hạn dùng nhé. Bạn muốn mình gợi ý món không?",
+   "run": 0
+  },
+  {
+   "scenario": "vừa mua đồ",
+   "q": "giờ nấu được gì",
+   "time_s": 5.37,
+   "status": 200,
+   "intent": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Bắp cải xào trứng cà chua",
+    "Bắp cải xào cà chua",
+    "Trứng đúc thịt",
+    "Đậu phụ rán tẩm hành"
+   ],
+   "reply": "Với bắp cải mới mua và đồ trong tủ, bạn có thể nấu ngay các món này (cho 2 người):\n\n1. **Bắp cải xào trứng cà chua** – 15 phút, đủ nguyên liệu. Mềm, thanh nhạt, nấu nhanh. ~138 kcal/phần, nhiều đạm, ít muối.\n2. **Bắp cải xào cà chua** – 17 phút, đủ nguyên liệu. Chua ngọt, nhẹ bụng. ~94 kcal/phần, ít muối, ít tinh bột.\n3. **Trứng đúc thịt** – 22 phút, đủ đồ (thịt băm thay bằng thịt lợn xay tươi). Đ",
+   "run": 0
+  },
+  {
+   "scenario": "dị ứng tôm cá trong hồ sơ",
+   "q": "tối nay nấu gì",
+   "time_s": 5.84,
+   "status": 200,
+   "intent": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Đậu phụ rán tẩm hành",
+    "Trứng gà luộc",
+    "Trứng ốp la",
+    "Đậu phụ sốt cà chua"
+   ],
+   "reply": "Tối nay nhà mình có 4 món hợp với đồ trong tủ nhé (2 người ăn):\n\n1. **Đậu phụ rán tẩm hành** – 19 phút, đủ đồ. Béo, đậm đà, hợp trời nóng. 1 phần: 328 kcal, đạm 17g.\n2. **Trứng gà luộc** – 17 phút, đủ đồ. Thanh nhạt, mang cơm hộp được. 143 kcal, đạm 13g.\n3. **Trứng ốp la** – 7 phút, đủ đồ. Nhanh gọn lẹ. 206 kcal, đạm 13g.\n4. **Đậu phụ sốt cà chua** – 26 phút, chỉ thiếu hạt nêm chay. Chua ngọt, có ",
+   "run": 0
+  },
+  {
+   "scenario": "dị ứng tôm cá trong hồ sơ",
+   "q": "muốn ăn canh chua cá",
+   "time_s": 9.14,
+   "status": 200,
+   "intent": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Trứng gà luộc",
+    "Trứng ốp la",
+    "Đậu phụ sốt cà chua"
+   ],
+   "reply": "Canh chua cá là món **ngoài kho của app Mỹ Vị** nên mình chưa có công thức chuẩn sẵn cho món này nhé 😅\n\nNhìn tủ lạnh nhà mình thì cũng chưa có cá, nên nếu muốn nấu bạn cần đi chợ thêm cá và các nguyên liệu làm canh chua.\n\nCòn nếu muốn dùng đồ đang có (đậu phụ, cà chua, trứng, thịt lợn xay…), tối nay có thể thay bằng:\n\n- **Đậu phụ sốt cà chua** – chua ngọt, có nước sốt, gần vị canh chua nhất trong ",
+   "run": 0
+  },
+  {
+   "scenario": "ăn chay",
+   "q": "tôi muốn ăn phở",
+   "time_s": 7.92,
+   "status": 200,
+   "intent": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Đậu phụ rán tẩm hành",
+    "Đậu phụ sốt cà chua",
+    "Canh đậu phụ cà chua"
+   ],
+   "reply": "Phở là món **ngoài kho của app**, nên mình chưa có công thức chuẩn để hướng dẫn bạn nấu. Ngoài ra, phở có thể có nguyên liệu không hợp với hồ sơ ăn chay của bạn (thường dùng nước dùng xương/thịt).\n\nMình gợi ý vài món chay thay thế, đều dùng được đồ trong tủ lạnh của bạn:\n\n- **Đậu phụ rán tẩm hành** – 19 phút, đủ nguyên liệu, đậm đà, nhiều đạm (328 kcal/phần)\n- **Đậu phụ sốt cà chua** – 26 phút, ch",
+   "run": 0
+  },
+  {
+   "scenario": "ăn chay",
+   "q": "gợi ý món mặn đi",
+   "time_s": 10.04,
+   "status": 200,
+   "intent": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Đậu phụ rán tẩm hành",
+    "Đậu phụ sốt cà chua",
+    "Đậu phụ sốt tương bần cà chua chay",
+    "Đậu phụ áp chảo nước tương tỏi chay"
+   ],
+   "reply": "Đây là các món mặn hợp chế độ chay của bạn, đều dùng đậu phụ trong tủ lạnh:\n\n1. **Đậu phụ rán tẩm hành** – 19 phút, đủ nguyên liệu (đậu phụ, hành lá). Đậm đà, mặn ngọt, mềm, hợp trời nóng. 328 kcal, 17g đạm/phần.\n\n2. **Đậu phụ sốt cà chua** – 26 phút, có sẵn đậu phụ, cà chua, hành lá; chỉ thiếu **hạt nêm chay**. Chua ngọt, có nước sốt, mang cơm hộp được. 280 kcal, 17g đạm/phần.\n\n3. **Đậu phụ áp ch",
+   "run": 0
+  },
+  {
+   "scenario": "hạn chế chiên rán (cài đặt)",
+   "q": "món gì nhanh gọn cho bữa trưa",
+   "time_s": 10.95,
+   "status": 200,
+   "intent": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "intent_ok": true,
+   "limits_ok": true,
+   "broken": [],
+   "text_ok": true,
+   "cards": [
+    "Trứng gà luộc",
+    "Canh cà chua đậu phụ trứng gà",
+    "Canh cà chua trứng",
+    "Canh đậu phụ cà chua"
+   ],
+   "reply": "Dưới đây là vài món nhanh gọn cho bữa trưa 2 người, đều nấu ≤ 20 phút và hợp với hồ sơ của bạn (không chiên, rán):\n\n1. **Trứng gà luộc** – 17 phút, đủ đồ luôn 🥚\n   - Nhiều đạm, ít tinh bột. Một phần: 143 kcal, đạm 13g.\n   - Mang cơm hộp được, ăn thanh nhẹ.\n\n2. **Canh cà chua đậu phụ trứng gà** – 20 phút\n   - Đủ gần hết, chỉ thiếu **hành tím**.\n   - Vị chua, mềm, nhiều nước. Một phần: 120 kcal, đạm",
+   "run": 0
+  }
+ ]
+}

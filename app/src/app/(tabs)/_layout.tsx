@@ -6,7 +6,7 @@ import { TabMotionContext, useTabMotionValue } from '@/components/tabMotion';
 import { NavRailContext, showsRail, useTheme } from '@/theme';
 
 /**
- * Five tabs (Hôm nay · Nấu ăn · Quét · Tủ lạnh · Hồ sơ) under a plum app bar.
+ * Five tabs (Hôm nay · Nấu ăn (with Tủ lạnh inside) · Quét · Trợ lý · Hồ sơ) under a plum app bar.
  * Phones held upright get a bottom tab bar and pages slide in sideways; tablets, web and phones turned
  * sideways get the same items as a floating vertical rail on the left, pages slide in up/down, and
  * each screen keeps its content in one column beside the rail (two columns in landscape).
@@ -35,7 +35,7 @@ export default function TabsLayout() {
               <Tabs.Screen name="bep" options={{ title: 'Hôm nay' }} />
               <Tabs.Screen name="mam" options={{ title: 'Nấu ăn' }} />
               <Tabs.Screen name="quet-tab" options={{ title: 'Quét & Ghi' }} />
-              <Tabs.Screen name="kho" options={{ title: 'Tủ lạnh' }} />
+              <Tabs.Screen name="tro-ly" options={{ title: 'Trợ lý bếp' }} />
               <Tabs.Screen name="ho-so" options={{ title: 'Nhật ký' }} />
             </Tabs>
           </View>

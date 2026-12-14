@@ -46,7 +46,7 @@ from tastoria.modules.profile.schemas import (
 HEALTH = "health_profile"
 METRICS = ("sex", "birth_year", "height_cm", "weight_kg")
 FAVORITES_MAX = 5
-DEFAULT_SETTINGS = {"burners": 2, "default_persons": 2, "timezone": "Asia/Ho_Chi_Minh"}
+DEFAULT_SETTINGS = {"burners": 2, "default_persons": 2, "timezone": "Asia/Ho_Chi_Minh", "avoid_fried": False}
 
 
 @dataclass(frozen=True)
@@ -83,6 +83,8 @@ class MealConstraints:
     burners: int
     default_persons: int
     timezone: str
+    avoid_fried: bool = False  # user_settings.avoid_fried: "hạn chế đồ chiên rán", a hard filter like the diet
+    e_day_kcal: int | None = None  # the daily target, only with the health consent (like e_meal_kcal)
 
 
 # ---------------------------------------------------------------- rows
@@ -428,7 +430,11 @@ def get_settings(session: Session, user: AuthUser) -> UserSettingsOut:
     if s is None:
         return UserSettingsOut(**DEFAULT_SETTINGS, updated_at=None)  # FR-10-09
     return UserSettingsOut(
-        burners=s.burners, default_persons=s.default_persons, timezone=s.timezone, updated_at=s.updated_at
+        burners=s.burners,
+        default_persons=s.default_persons,
+        timezone=s.timezone,
+        avoid_fried=s.avoid_fried,
+        updated_at=s.updated_at,
     )
 
 
@@ -472,7 +478,9 @@ def get_meal_constraints(session: Session, user_id: uuid.UUID) -> MealConstraint
     """Read fresh on every call (FR-10-08). No decryption: E comes from the stored target, not from metrics."""
     p = session.get(Profile, user_id)
     e_meal = None
+    e_day = None
     if p is not None and p.kcal_target is not None and privacy.has_consent(session, user_id, HEALTH):
+        e_day = p.kcal_target
         e_meal = {
             "lunch": energy.meal_energy(p.kcal_target, "lunch"),
             "dinner": energy.meal_energy(p.kcal_target, "dinner"),
@@ -486,6 +494,8 @@ def get_meal_constraints(session: Session, user_id: uuid.UUID) -> MealConstraint
         burners=s.burners if s else DEFAULT_SETTINGS["burners"],
         default_persons=s.default_persons if s else DEFAULT_SETTINGS["default_persons"],
         timezone=s.timezone if s else DEFAULT_SETTINGS["timezone"],
+        avoid_fried=s.avoid_fried if s else False,
+        e_day_kcal=e_day,
     )
 
 
@@ -529,6 +539,7 @@ class ProfileSubjectData:
                     "burners": s.burners,
                     "default_persons": s.default_persons,
                     "timezone": s.timezone,
+                    "avoid_fried": s.avoid_fried,
                     "updated_at": s.updated_at.isoformat(),
                 }
             ]

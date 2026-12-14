@@ -58,6 +58,8 @@ export type Palette = {
   okSoft: string;
   focus: string;
   focusOnEditorial: string;
+  /** Warm orange light around the chat composer. */
+  glow: string;
   tray: string;
   trayGrain: string;
   trayRim: string;
@@ -117,6 +119,7 @@ export const light: Palette = {
   okSoft: '#E6F4EC',
   focus: '#B53827',
   focusOnEditorial: '#86EFAC',
+  glow: '#E0693F',
   tray: '#5A432B',
   trayGrain: '#4A3622',
   trayRim: '#D6CFC7',
@@ -175,6 +178,7 @@ export const dark: Palette = {
   okSoft: '#1C3224',
   focus: '#F0876F',
   focusOnEditorial: '#86EFAC',
+  glow: '#F0876F',
   tray: '#5A432B',
   trayGrain: '#4A3622',
   trayRim: '#8F8479',

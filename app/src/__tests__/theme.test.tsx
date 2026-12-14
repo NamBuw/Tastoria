@@ -132,8 +132,22 @@ describe('tokens & ThemeProvider (light, dark, follow the device)', () => {
     expect(screen.getByTestId('borderDashed').props.children).toBe('#9B9289');
   });
 
-  it('follows the device when it is dark and nothing was picked', async () => {
+  it('stays light on a dark device when nothing was picked', async () => {
     jest.spyOn(RN, 'useColorScheme').mockReturnValue('dark');
+    await render(
+      <ThemeProvider>
+        <ThemeProbe />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByTestId('mode').props.children).toBe('light');
+    expect(screen.getByTestId('scheme').props.children).toBe('light');
+    expect(screen.getByTestId('bg').props.children).toBe(light.bg);
+  });
+
+  it('follows the device when "Theo cài đặt của máy" was picked', async () => {
+    jest.spyOn(RN, 'useColorScheme').mockReturnValue('dark');
+    await AsyncStorage.setItem(THEME_MODE_KEY, 'system');
     await render(
       <ThemeProvider>
         <ThemeProbe />
@@ -180,6 +194,7 @@ describe('tokens & ThemeProvider (light, dark, follow the device)', () => {
     jest.spyOn(RN, 'useColorScheme').mockReturnValue(scheme);
     const origPlatform = RN.Platform.OS;
     const origDocument = (globalThis as unknown as { document?: unknown }).document;
+    const origStorage = (globalThis as unknown as { localStorage?: unknown }).localStorage;
     const metaEl = { name: '', content: '' };
     const appended: unknown[] = [];
     const fakeDoc = {
@@ -191,6 +206,11 @@ describe('tokens & ThemeProvider (light, dark, follow the device)', () => {
     };
     Object.defineProperty(RN.Platform, 'OS', { value: 'web', configurable: true });
     Object.defineProperty(globalThis, 'document', { value: fakeDoc, configurable: true });
+    // "Theo cài đặt của máy" saved, so the (mocked) browser scheme decides.
+    Object.defineProperty(globalThis, 'localStorage', {
+      value: { getItem: (k: string) => (k === THEME_MODE_KEY ? 'system' : null) },
+      configurable: true,
+    });
     try {
       await render(
         <ThemeProvider>
@@ -208,6 +228,7 @@ describe('tokens & ThemeProvider (light, dark, follow the device)', () => {
     } finally {
       Object.defineProperty(RN.Platform, 'OS', { value: origPlatform, configurable: true });
       Object.defineProperty(globalThis, 'document', { value: origDocument, configurable: true });
+      Object.defineProperty(globalThis, 'localStorage', { value: origStorage, configurable: true });
     }
   });
 });

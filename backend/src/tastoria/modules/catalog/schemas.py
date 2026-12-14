@@ -247,6 +247,7 @@ class RecipeView:
     carbs_g: float | None = None
     fat_g: float | None = None
     fiber_g: float | None = None
+    sodium_mg: float | None = None
 
     @property
     def allergen_codes(self) -> frozenset[str]:

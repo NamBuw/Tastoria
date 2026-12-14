@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useSession } from '@/auth/session';
 import { Icon, type IconName } from '@/components/domain';
+import { PANTRY_HREF } from '@/lib/nav';
 import { groupLotsByIngredient } from '@/lib/pantryDisplay';
 import { useLots } from '@/lib/queries';
 import { FONT, isCompactRail, RAIL, space, TABLET_MIN, uiScale, useScaled, useTheme, useUiScale } from '@/theme';
@@ -19,7 +20,7 @@ export const NAV_ITEMS: readonly { name: string; label: string; icon: IconName; 
   { name: 'bep', label: 'Hôm nay', icon: 'home', testID: 'nav-bep' },
   { name: 'mam', label: 'Nấu ăn', icon: 'pot', testID: 'nav-mam' },
   { name: 'quet-tab', label: 'Quét', icon: 'camera', testID: 'nav-quet', primary: true },
-  { name: 'kho', label: 'Tủ lạnh', icon: 'box', testID: 'nav-kho' },
+  { name: 'tro-ly', label: 'Trợ lý', icon: 'chat', testID: 'nav-tro-ly' },
   { name: 'ho-so', label: 'Nhật ký', icon: 'book', testID: 'nav-ho-so' },
 ];
 
@@ -98,7 +99,7 @@ export function TopBar() {
           label={soon ? `Nhắc nhở: ${soon} đồ sắp hỏng trong tủ lạnh` : 'Nhắc nhở: tủ lạnh'}
           testID="top-bell"
           badge={soon}
-          onPress={() => router.push('/kho')}
+          onPress={() => router.push(PANTRY_HREF)}
           size={pillSize}
         />
         <Pressable

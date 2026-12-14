@@ -10,6 +10,9 @@ export * from './tokens';
 
 /** What the person picked in Cài đặt → Giao diện. `system` follows the phone or browser. */
 export type ThemeMode = 'system' | 'light' | 'dark';
+
+/** Light until the person picks another mode in Cài đặt, even on a phone or browser set to dark. */
+export const DEFAULT_THEME_MODE: ThemeMode = 'light';
 export type Scheme = 'light' | 'dark';
 
 type Theme = {
@@ -41,13 +44,13 @@ function readModeSync(): ThemeMode | null {
 const ThemeCtx = createContext<Theme>({
   c: light,
   scheme: 'light',
-  mode: 'system',
+  mode: DEFAULT_THEME_MODE,
   setMode: () => {},
 });
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const os = useColorScheme();
-  const [mode, setModeState] = useState<ThemeMode>(() => readModeSync() ?? 'system');
+  const [mode, setModeState] = useState<ThemeMode>(() => readModeSync() ?? DEFAULT_THEME_MODE);
 
   useEffect(() => {
     if (Platform.OS === 'web') return;

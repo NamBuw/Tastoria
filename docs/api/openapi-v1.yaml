@@ -55,6 +55,8 @@ tags:
   description: M18 — Nhật ký bữa ăn đồng bộ server
 - name: meal_calorie
   description: M17 — Ước lượng calo và dinh dưỡng món ăn tách biệt (KB + ONNX Nutrition5k)
+- name: assistant
+  description: M19 — Trợ lý bếp (mô-đun học máy B), agent LLM qua NVIDIA NIM; không lưu hội thoại
 - name: survey
   description: M14 — Phiếu khảo sát khối không đầy đủ, người tham gia ẩn danh, điểm, món hay ăn
 - name: admin
@@ -2207,6 +2209,131 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '412':
           $ref: '#/components/responses/AppTooOld'
+  /assistant/messages:
+    post:
+      operationId: assistant_reply
+      tags:
+      - assistant
+      summary: Hỏi Trợ lý bếp
+      description: Gửi cả cuộc trò chuyện (lưu trên máy người dùng, máy chủ không lưu) và `memory` của câu trả lời
+        trước; tin cuối là của người dùng. Bước 1, LLM (NVIDIA NIM) đọc hiểu cả câu thành JSON ý định; câu chào được
+        trả lời ngay ở bước này. Bước 2, máy chủ làm việc không qua LLM — lọc theo hồ sơ (dị ứng, chế độ ăn, cách nấu
+        cần tránh, giới hạn nói trong chat), xếp hạng món bằng mô-đun A, đối chiếu tủ lạnh, gắn nhãn dinh dưỡng. Bước
+        3, LLM viết câu trả lời chỉ từ dữ liệu đó; máy chủ kiểm tra lại món, nguyên liệu và con số trước khi trả.
+        Gửi ra ngoài chỉ gồm hội thoại, tên món, tên nguyên liệu, cách nấu cần tránh và nhãn năng lượng; không gửi
+        tên, email, mã dị ứng, số đo cơ thể hay số calo mục tiêu (số calo cá nhân nằm trong `nutrition` cho app).
+        Cần share_with_external_ai = true (403 consent_required), máy chủ cần khoá TASTORIA_NIM_API_KEY (503
+        service_unavailable).
+      x-use-cases:
+      - UC15
+      - UC19
+      x-module: M19
+      x-idempotency: none
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/AppVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssistantMessageIn'
+      responses:
+        '200':
+          description: Câu trả lời của trợ lý
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssistantReplyOut'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '412':
+          $ref: '#/components/responses/AppTooOld'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /quick-cook:
+    get:
+      operationId: meal_quick_cook
+      tags:
+      - meal
+      summary: Nấu nhanh 1–2 món từ tủ lạnh
+      description: Mọi món published người dùng được ăn (lọc dị ứng, chế độ ăn — BR-ALG-01, BR-DIET-01), xếp theo
+        mức tủ lạnh đáp ứng (mô-đun học máy A, ml/src/tastoria_ml/pantry_match). Mỗi nguyên liệu bắt buộc (không phải
+        gia vị nền, không tùy chọn) là có, thay được (bảng thay thế, cùng nhóm thực phẩm, hợp ngữ cảnh món) hoặc thiếu.
+        Chỉ hiện món đủ đồ (kể cả nhờ đồ thay) hoặc tủ đáp ứng từ min_covered trở lên (mặc định 50%); món đủ đồ đứng
+        trước, rồi theo điểm mô hình.
+      x-use-cases:
+      - UC15
+      x-module: M11
+      x-idempotency: idempotent
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: slot
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - man
+          - rau
+          - canh
+      - name: max_minutes
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 600
+        description: Tổng thời gian nấu tối đa (phút)
+      - name: only_enough
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+        description: Chỉ món đủ đồ (kể cả nhờ đồ thay)
+      - name: min_covered
+        in: query
+        required: false
+        schema:
+          type: number
+          minimum: 0
+          maximum: 1
+          default: 0.5
+        description: Ẩn món tủ đáp ứng dưới mức này (covered_share), trừ món đủ đồ
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          default: 0
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/AppVersion'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuickCookPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '412':
+          $ref: '#/components/responses/AppTooOld'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /meal-plans:
     post:
       operationId: meal_create_plan
@@ -5820,6 +5947,10 @@ components:
           type: string
           default: Asia/Ho_Chi_Minh
           description: Tên múi giờ IANA
+        avoid_fried:
+          type: boolean
+          default: false
+          description: Hạn chế đồ chiên rán — món chiên không được gợi ý (Nấu nhanh, Mâm cơm, Trợ lý bếp)
         updated_at:
           type: string
           format: date-time
@@ -8435,6 +8566,253 @@ components:
       required:
       - items
       - next_cursor
+    AssistantChatTurn:
+      type: object
+      properties:
+        role:
+          type: string
+          enum:
+          - user
+          - assistant
+        content:
+          type: string
+          minLength: 1
+          maxLength: 4000
+      required:
+      - role
+      - content
+    AssistantMessageIn:
+      type: object
+      properties:
+        messages:
+          type: array
+          minItems: 1
+          maxItems: 40
+          items:
+            $ref: '#/components/schemas/AssistantChatTurn'
+        share_with_external_ai:
+          type: boolean
+          default: false
+          description: Người dùng đã đồng ý gửi hội thoại và đồ trong tủ tới dịch vụ AI bên ngoài
+        memory:
+          type:
+          - string
+          - 'null'
+          maxLength: 24000
+          description: Bộ nhớ cuộc chat (món đã tra, giới hạn đã nói) do máy chủ ký, lấy từ `memory` của câu trả lời trước; thiếu hoặc bị sửa thì bắt đầu lại
+      required:
+      - messages
+    AssistantToolUse:
+      type: object
+      properties:
+        name:
+          type: string
+        summary_vi:
+          type: string
+      required:
+      - name
+      - summary_vi
+    AssistantRecipe:
+      type: object
+      description: Món trong kho công thức mà câu trả lời nhắc tới
+      properties:
+        id:
+          type: string
+          format: uuid
+        name_vi:
+          type: string
+        covered_share:
+          type:
+          - number
+          - 'null'
+        fully_covered:
+          type:
+          - boolean
+          - 'null'
+      required:
+      - id
+      - name_vi
+    AssistantReplyOut:
+      type: object
+      properties:
+        reply:
+          type: string
+          description: Markdown đơn giản
+        tools_used:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssistantToolUse'
+        recipes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssistantRecipe'
+        model:
+          type: string
+        memory:
+          type:
+          - string
+          - 'null'
+          description: Bộ nhớ cuộc chat đã ký, app gửi lại cùng tin nhắn sau
+        intent:
+          type:
+          - string
+          - 'null'
+          description: Ý định bước hiểu câu hỏi đọc được (chao_hoi, goi_y_mon, mon_cu_the, hoi_tiep, cach_nau, dinh_duong, suc_khoe, liet_ke_tu, khai_bao, mon_ngoai, hoi_chat, khac; agent khi quay về vòng lặp cũ)
+        nutrition:
+          oneOf:
+          - $ref: '#/components/schemas/AssistantNutrition'
+          - type: 'null'
+        profile_suggestion:
+          oneOf:
+          - $ref: '#/components/schemas/AssistantProfileSuggestion'
+          - type: 'null'
+      required:
+      - reply
+      - tools_used
+      - recipes
+      - model
+    AssistantNutrition:
+      type: object
+      description: Năng lượng hôm nay của người dùng, app hiện dưới câu trả lời; không gửi tới dịch vụ AI bên ngoài
+      properties:
+        bua:
+          type: string
+          enum:
+          - trua
+          - toi
+        da_an_kcal:
+          type: integer
+        muc_tieu_ngay_kcal:
+          type:
+          - integer
+          - 'null'
+          description: Chỉ khi có đồng ý dữ liệu sức khoẻ
+        con_lai_ngay_kcal:
+          type:
+          - integer
+          - 'null'
+        bua_nay_kcal:
+          type:
+          - integer
+          - 'null'
+        da_an_macros:
+          type: object
+          additionalProperties:
+            type: integer
+          description: dam_g, beo_g, bot_g, xo_g
+      required:
+      - bua
+      - da_an_kcal
+    AssistantProfileSuggestion:
+      type: object
+      description: Giới hạn người dùng nói trong chat; app hiện nút "Lưu vào hồ sơ", không tự lưu
+      properties:
+        allergen_codes:
+          type: array
+          items:
+            type: string
+        avoid_fried:
+          type: boolean
+        text_vi:
+          type: string
+      required:
+      - allergen_codes
+      - avoid_fried
+      - text_vi
+    QuickIngredient:
+      type: object
+      properties:
+        ingredient_id:
+          type: string
+          format: uuid
+        name_vi:
+          type: string
+        role:
+          type: string
+          enum:
+          - main
+          - side
+          - seasoning
+      required:
+      - ingredient_id
+      - name_vi
+      - role
+    QuickSubstitution:
+      type: object
+      description: Nguyên liệu món cần, được thay bằng đồ đang có trong tủ
+      properties:
+        original:
+          $ref: '#/components/schemas/QuickIngredient'
+        substitute_id:
+          type: string
+          format: uuid
+        substitute_name_vi:
+          type: string
+        score:
+          type: number
+          description: Điểm của cặp thay thế (0..1)
+      required:
+      - original
+      - substitute_id
+      - substitute_name_vi
+      - score
+    QuickCookItem:
+      type: object
+      properties:
+        recipe:
+          $ref: '#/components/schemas/RecipeSummary'
+        score:
+          type: number
+          description: Điểm mô hình xếp hạng (càng cao càng nên nấu)
+        covered_share:
+          type: number
+          description: Phần nguyên liệu tủ đáp ứng (0..1), nguyên liệu hiếm nặng hơn, đồ thay tính theo điểm thay
+        fully_covered:
+          type: boolean
+        have:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuickIngredient'
+        substituted:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuickSubstitution'
+        missing:
+          type: array
+          description: Nguyên liệu còn thiếu, quan trọng trước (chính, phụ, gia vị; hiếm trước)
+          items:
+            $ref: '#/components/schemas/QuickIngredient'
+      required:
+      - recipe
+      - score
+      - covered_share
+      - fully_covered
+      - have
+      - substituted
+      - missing
+    QuickCookPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuickCookItem'
+        total:
+          type: integer
+        next_offset:
+          type:
+          - integer
+          - 'null'
+        model_version:
+          type:
+          - string
+          - 'null'
+          description: Phiên bản mô hình; null khi chưa có mô hình (xếp theo covered_share)
+      required:
+      - items
+      - total
+      - next_offset
+      - model_version
     MealPlanSummaryPage:
       type: object
       description: Một trang MealPlanSummary theo phân trang keyset (created_at, id)

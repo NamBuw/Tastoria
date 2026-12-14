@@ -38,6 +38,7 @@ from tastoria.modules.substitute.models import ShoppingItem, SubstitutionPair
 from tastoria.modules.substitute.schemas import (
     Candidate,
     CuratedPair,
+    PairView,
     ShoppingItemCreate,
     ShoppingItemOut,
     ShoppingItemPage,
@@ -68,6 +69,32 @@ def _context_rank(p: SubstitutionPair, slot: str, method: str) -> int | None:
     return {(True, True): 0, (True, False): 1, (False, True): 2, (False, False): 3}[
         (p.context_slot is not None, p.context_method_code is not None)
     ]
+
+
+def lookup_pairs(session: Session) -> dict[uuid.UUID, list[PairView]]:
+    """Every lookup-table pair by original ingredient, for ranking many recipes at once (meal.quick). The same-group,
+    active and allergen/diet checks are the caller's, as in `candidates`."""
+    out: dict[uuid.UUID, list[PairView]] = {}
+    rows = session.execute(
+        select(
+            SubstitutionPair.ingredient_id,
+            SubstitutionPair.substitute_id,
+            SubstitutionPair.context_slot,
+            SubstitutionPair.context_method_code,
+            SubstitutionPair.score,
+        )
+    )
+    for ing, sub, slot, method, score in rows:
+        out.setdefault(ing, []).append(PairView(ing, sub, slot, method, float(score)))
+    return out
+
+
+def context_rank(slot_ctx: str | None, method_ctx: str | None, slot: str, method: str) -> int | None:
+    """Rank of a pair's context for a dish: 0 exact, 1 slot only, 2 method only, 3 none; None = does not apply."""
+    if slot_ctx not in (None, slot) or method_ctx not in (None, method):
+        return None
+    ranks = {(True, True): 0, (True, False): 1, (False, True): 2, (False, False): 3}
+    return ranks[(slot_ctx is not None, method_ctx is not None)]
 
 
 def candidates(

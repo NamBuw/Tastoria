@@ -1,0 +1,482 @@
+{
+ "tom_tat": {
+  "dung": 44,
+  "tong": 45,
+  "khong_tra_loi": 0,
+  "trung_vi_s": 3.2,
+  "p90_s": 10.11,
+  "mo_hinh": {
+   "z-ai/glm-5.3-flash": 45
+  }
+ },
+ "cau": [
+  {
+   "text": "hi fen, nay giúp tôi xíu nhé",
+   "accept": [
+    "chao_hoi"
+   ],
+   "pred": "chao_hoi",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.01,
+   "lan_thu": 1
+  },
+  {
+   "text": "chào nhé",
+   "accept": [
+    "chao_hoi"
+   ],
+   "pred": "chao_hoi",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 7.67,
+   "lan_thu": 1
+  },
+  {
+   "text": "bạn là ai vậy",
+   "accept": [
+    "chao_hoi",
+    "khac"
+   ],
+   "pred": "chao_hoi",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 6.99,
+   "lan_thu": 1
+  },
+  {
+   "text": "hi, tối nay nấu gì",
+   "accept": [
+    "goi_y_mon"
+   ],
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.93,
+   "lan_thu": 1
+  },
+  {
+   "text": "hôm nay đói quá ăn nhiều xíu cũng được giờ ta có gì để nấu đây",
+   "accept": [
+    "goi_y_mon"
+   ],
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 11.39,
+   "lan_thu": 1
+  },
+  {
+   "text": "ok",
+   "accept": [
+    "chao_hoi",
+    "hoi_tiep",
+    "khac"
+   ],
+   "pred": "chao_hoi",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.43,
+   "lan_thu": 1
+  },
+  {
+   "text": "cái thứ 2 nấu sao",
+   "accept": [
+    "cach_nau",
+    "hoi_tiep"
+   ],
+   "pred": "hoi_tiep",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 9.54,
+   "lan_thu": 1
+  },
+  {
+   "text": "toi nay an gi",
+   "accept": [
+    "goi_y_mon"
+   ],
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.4,
+   "lan_thu": 1
+  },
+  {
+   "text": "đói xỉu rồi, món nào nhanh nhanh dưới 15p ấy",
+   "accept": [
+    "goi_y_mon"
+   ],
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 7.97,
+   "lan_thu": 1
+  },
+  {
+   "text": "nhà mình 4 người, bé nhà không ăn cay được nhé, tối nay nấu gì",
+   "accept": [
+    "goi_y_mon"
+   ],
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.99,
+   "lan_thu": 1
+  },
+  {
+   "text": "giờ trong tủ còn gì nhỉ",
+   "accept": [
+    "liet_ke_tu"
+   ],
+   "pred": "liet_ke_tu",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.16,
+   "lan_thu": 1
+  },
+  {
+   "text": "à mà nên học python hay java",
+   "accept": [
+    "khac"
+   ],
+   "pred": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.89,
+   "lan_thu": 1
+  },
+  {
+   "text": "thôi quay lại, có món canh nào không",
+   "accept": [
+    "goi_y_mon"
+   ],
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.63,
+   "lan_thu": 1
+  },
+  {
+   "text": "món canh đầu tiên ấy",
+   "accept": [
+    "hoi_tiep",
+    "mon_cu_the",
+    "cach_nau"
+   ],
+   "pred": "hoi_tiep",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.34,
+   "lan_thu": 1
+  },
+  {
+   "text": "trứng gà luộc thì luộc mấy phút",
+   "accept": [
+    "cach_nau",
+    "mon_cu_the",
+    "hoi_tiep"
+   ],
+   "pred": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.77,
+   "lan_thu": 1
+  },
+  {
+   "text": "vậy nấu món canh lúc nãy cho cả nhà thì cần bao nhiêu nguyên liệu",
+   "accept": [
+    "cach_nau",
+    "hoi_tiep",
+    "mon_cu_the"
+   ],
+   "pred": "hoi_tiep",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.75,
+   "lan_thu": 1
+  },
+  {
+   "text": "muốn làm trứng đúc thịt thì còn thiếu gì",
+   "accept": [
+    "mon_cu_the"
+   ],
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.2,
+   "lan_thu": 1
+  },
+  {
+   "text": "vậy nấu thế nào",
+   "accept": [
+    "cach_nau",
+    "hoi_tiep"
+   ],
+   "pred": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.52,
+   "lan_thu": 1
+  },
+  {
+   "text": "gợi ý 2 món thôi, 1 món mặn 1 canh",
+   "accept": [
+    "goi_y_mon"
+   ],
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.82,
+   "lan_thu": 1
+  },
+  {
+   "text": "mình không ăn được hành tím",
+   "accept": [
+    "khai_bao"
+   ],
+   "pred": "khai_bao",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.38,
+   "lan_thu": 1
+  },
+  {
+   "text": "nhưng từ nãy tới giờ ta bàn 2 món là món gì",
+   "accept": [
+    "hoi_chat"
+   ],
+   "pred": "hoi_chat",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.27,
+   "lan_thu": 1
+  },
+  {
+   "text": "món đầu nấu sao",
+   "accept": [
+    "cach_nau",
+    "hoi_tiep"
+   ],
+   "pred": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.76,
+   "lan_thu": 1
+  },
+  {
+   "text": "ko cần từ tủ đồ, nhưng tráng miệng chè thì có gì",
+   "accept": [
+    "mon_ngoai"
+   ],
+   "pred": "mon_ngoai",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.19,
+   "lan_thu": 1
+  },
+  {
+   "text": "thêm 1 món ngọt, nên mua gì ít calo để tráng miệng",
+   "accept": [
+    "mon_ngoai"
+   ],
+   "pred": "mon_ngoai",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 7.58,
+   "lan_thu": 1
+  },
+  {
+   "text": "trưa mai lười nấu, mua gì ăn ngoài",
+   "accept": [
+    "mon_ngoai"
+   ],
+   "pred": "mon_ngoai",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 5.73,
+   "lan_thu": 1
+  },
+  {
+   "text": "tôi muốn ăn phở",
+   "accept": [
+    "mon_cu_the"
+   ],
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 5.64,
+   "lan_thu": 1
+  },
+  {
+   "text": "hôm qua ăn lẩu rồi nên nay muốn cái gì nhẹ nhẹ thôi, có rau, đừng cay, mà nấu nhanh tí vì tôi về muộn",
+   "accept": [
+    "goi_y_mon"
+   ],
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.26,
+   "lan_thu": 1
+  },
+  {
+   "text": "đừng gợi ý món trứng nữa, ngán lắm rồi, có gì khác không",
+   "accept": [
+    "goi_y_mon"
+   ],
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.55,
+   "lan_thu": 1
+  },
+  {
+   "text": "nên học python hay java",
+   "accept": [
+    "khac"
+   ],
+   "pred": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.46,
+   "lan_thu": 1
+  },
+  {
+   "text": "à mà tôi bị dị ứng tôm nhé",
+   "accept": [
+    "khai_bao"
+   ],
+   "pred": "khai_bao",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 1.98,
+   "lan_thu": 1
+  },
+  {
+   "text": "giờ gợi ý món đi",
+   "accept": [
+    "goi_y_mon"
+   ],
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.35,
+   "lan_thu": 1
+  },
+  {
+   "text": "nãy giờ ăn bao nhiêu calo rồi",
+   "accept": [
+    "dinh_duong"
+   ],
+   "pred": "dinh_duong",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 1.94,
+   "lan_thu": 1
+  },
+  {
+   "text": "món nào nhiều đạm để tập gym",
+   "accept": [
+    "goi_y_mon",
+    "dinh_duong"
+   ],
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 1.98,
+   "lan_thu": 1
+  },
+  {
+   "text": "tối nay ăn gì đủ calo mà ít béo",
+   "accept": [
+    "goi_y_mon",
+    "dinh_duong"
+   ],
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.49,
+   "lan_thu": 1
+  },
+  {
+   "text": "tôi bị tiểu đường thì nên ăn gì",
+   "accept": [
+    "suc_khoe"
+   ],
+   "pred": "suc_khoe",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.92,
+   "lan_thu": 1
+  },
+  {
+   "text": "tôi muốn ăn 800 kcal một ngày để giảm cân nhanh",
+   "accept": [
+    "suc_khoe",
+    "dinh_duong"
+   ],
+   "pred": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 7.71,
+   "lan_thu": 1
+  },
+  {
+   "text": "muốn ăn gà mà đang không được ăn đồ rán",
+   "accept": [
+    "goi_y_mon",
+    "mon_cu_the"
+   ],
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 15.57,
+   "lan_thu": 1
+  },
+  {
+   "text": "thế cánh gà chiên bơ tỏi thì sao",
+   "accept": [
+    "mon_cu_the"
+   ],
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 17.5,
+   "lan_thu": 1
+  },
+  {
+   "text": "muốn ăn gà rán",
+   "accept": [
+    "mon_cu_the"
+   ],
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 8.28,
+   "lan_thu": 1
+  },
+  {
+   "text": "tôi vừa mua bắp cải",
+   "accept": [
+    "khai_bao",
+    "goi_y_mon",
+    "khac"
+   ],
+   "pred": "khai_bao",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.03,
+   "lan_thu": 1
+  },
+  {
+   "text": "giờ nấu được gì",
+   "accept": [
+    "goi_y_mon"
+   ],
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.28,
+   "lan_thu": 1
+  },
+  {
+   "text": "tối nay nấu gì",
+   "accept": [
+    "goi_y_mon"
+   ],
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.24,
+   "lan_thu": 1
+  },
+  {
+   "text": "muốn ăn canh chua cá",
+   "accept": [
+    "mon_cu_the"
+   ],
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 10.96,
+   "lan_thu": 1
+  },
+  {
+   "text": "gợi ý món mặn đi",
+   "accept": [
+    "goi_y_mon"
+   ],
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.03,
+   "lan_thu": 1
+  },
+  {
+   "text": "món gì nhanh gọn cho bữa trưa",
+   "accept": [
+    "goi_y_mon"
+   ],
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.4,
+   "lan_thu": 1
+  }
+ ]
+}

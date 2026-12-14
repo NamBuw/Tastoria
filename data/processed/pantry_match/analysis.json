@@ -1,0 +1,344 @@
+{
+  "ghi_chu": "mean ± std qua các seed; lựa chọn mô hình lấy từ results.json (đã chốt trên dev)",
+  "seeds": [
+    20261213,
+    20261214,
+    20261215,
+    20261216,
+    20261217
+  ],
+  "lua_chon": {
+    "logistic": [
+      "day_du",
+      0.01
+    ],
+    "gbdt": [
+      "day_du",
+      {
+        "max_iter": 100,
+        "max_leaf_nodes": 7,
+        "learning_rate": 0.1
+      }
+    ]
+  },
+  "phan_loai": {
+    "mo_ta": "cặp (tủ, món) của test: 1 dương + 15 âm khó + 15 âm ngẫu nhiên mỗi truy vấn; ngưỡng 0,5",
+    "S3_logistic": {
+      "roc_auc": [
+        0.8056,
+        0.0089
+      ],
+      "accuracy": [
+        0.6847,
+        0.0052
+      ],
+      "balanced_accuracy": [
+        0.6958,
+        0.0119
+      ],
+      "recall_lop_duong": [
+        0.7077,
+        0.02
+      ],
+      "dung_lop_am": [
+        0.684,
+        0.0049
+      ]
+    },
+    "S4_gradient_boosting": {
+      "roc_auc": [
+        0.8518,
+        0.0079
+      ],
+      "accuracy": [
+        0.9702,
+        0.0009
+      ],
+      "balanced_accuracy": [
+        0.5808,
+        0.0127
+      ],
+      "recall_lop_duong": [
+        0.1646,
+        0.026
+      ],
+      "dung_lop_am": [
+        0.997,
+        0.001
+      ]
+    },
+    "doan_tat_ca_am": {
+      "roc_auc": [
+        0.5,
+        0.0
+      ],
+      "accuracy": [
+        0.9677,
+        0.0
+      ],
+      "balanced_accuracy": [
+        0.5,
+        0.0
+      ],
+      "recall_lop_duong": [
+        0.0,
+        0.0
+      ],
+      "dung_lop_am": [
+        1.0,
+        0.0
+      ]
+    }
+  },
+  "duong_hoc": {
+    "mo_ta": "MRR test của S3 khi chỉ dùng một phần món đích của train",
+    "10%": [
+      0.4654,
+      0.0124
+    ],
+    "25%": [
+      0.474,
+      0.0096
+    ],
+    "50%": [
+      0.4924,
+      0.0101
+    ],
+    "75%": [
+      0.4804,
+      0.0122
+    ],
+    "100%": [
+      0.4825,
+      0.0112
+    ]
+  },
+  "theo_nhom": {
+    "S0_dem_phan_tram|bo_0_nguyen_lieu": {
+      "mrr": [
+        0.5408,
+        0.0324
+      ],
+      "recall@1": [
+        0.347,
+        0.0341
+      ],
+      "so_truy_van_moi_seed": 164.4
+    },
+    "S0_dem_phan_tram|bo_1_nguyen_lieu": {
+      "mrr": [
+        0.2402,
+        0.0177
+      ],
+      "recall@1": [
+        0.1066,
+        0.0185
+      ],
+      "so_truy_van_moi_seed": 270.0
+    },
+    "S0_dem_phan_tram|bo_2_nguyen_lieu": {
+      "mrr": [
+        0.077,
+        0.01
+      ],
+      "recall@1": [
+        0.0193,
+        0.0078
+      ],
+      "so_truy_van_moi_seed": 135.6
+    },
+    "S0_dem_phan_tram|co_doi_do_thay": {
+      "mrr": [
+        0.1607,
+        0.0096
+      ],
+      "recall@1": [
+        0.0652,
+        0.0133
+      ],
+      "so_truy_van_moi_seed": 193.8
+    },
+    "S0_dem_phan_tram|khong_doi_do_thay": {
+      "mrr": [
+        0.3524,
+        0.0182
+      ],
+      "recall@1": [
+        0.2001,
+        0.0201
+      ],
+      "so_truy_van_moi_seed": 376.2
+    },
+    "S0_dem_phan_tram|loai_canh": {
+      "mrr": [
+        0.287,
+        0.0179
+      ],
+      "recall@1": [
+        0.1557,
+        0.0151
+      ],
+      "so_truy_van_moi_seed": 130.0
+    },
+    "S0_dem_phan_tram|loai_man": {
+      "mrr": [
+        0.3022,
+        0.0148
+      ],
+      "recall@1": [
+        0.1621,
+        0.0148
+      ],
+      "so_truy_van_moi_seed": 300.0
+    },
+    "S0_dem_phan_tram|loai_rau": {
+      "mrr": [
+        0.2593,
+        0.0274
+      ],
+      "recall@1": [
+        0.1391,
+        0.0226
+      ],
+      "so_truy_van_moi_seed": 140.0
+    },
+    "S3_logistic|bo_0_nguyen_lieu": {
+      "mrr": [
+        0.811,
+        0.024
+      ],
+      "recall@1": [
+        0.7094,
+        0.0335
+      ],
+      "so_truy_van_moi_seed": 164.4
+    },
+    "S3_logistic|bo_1_nguyen_lieu": {
+      "mrr": [
+        0.4256,
+        0.0281
+      ],
+      "recall@1": [
+        0.29,
+        0.0294
+      ],
+      "so_truy_van_moi_seed": 270.0
+    },
+    "S3_logistic|bo_2_nguyen_lieu": {
+      "mrr": [
+        0.1993,
+        0.0295
+      ],
+      "recall@1": [
+        0.1087,
+        0.0305
+      ],
+      "so_truy_van_moi_seed": 135.6
+    },
+    "S3_logistic|co_doi_do_thay": {
+      "mrr": [
+        0.4446,
+        0.024
+      ],
+      "recall@1": [
+        0.3303,
+        0.0255
+      ],
+      "so_truy_van_moi_seed": 193.8
+    },
+    "S3_logistic|khong_doi_do_thay": {
+      "mrr": [
+        0.5017,
+        0.01
+      ],
+      "recall@1": [
+        0.3861,
+        0.0118
+      ],
+      "so_truy_van_moi_seed": 376.2
+    },
+    "S3_logistic|loai_canh": {
+      "mrr": [
+        0.5005,
+        0.0333
+      ],
+      "recall@1": [
+        0.3872,
+        0.0335
+      ],
+      "so_truy_van_moi_seed": 130.0
+    },
+    "S3_logistic|loai_man": {
+      "mrr": [
+        0.5112,
+        0.0179
+      ],
+      "recall@1": [
+        0.3899,
+        0.018
+      ],
+      "so_truy_van_moi_seed": 300.0
+    },
+    "S3_logistic|loai_rau": {
+      "mrr": [
+        0.4062,
+        0.0166
+      ],
+      "recall@1": [
+        0.2999,
+        0.0269
+      ],
+      "so_truy_van_moi_seed": 140.0
+    }
+  },
+  "hoan_vi": {
+    "mo_ta": "MRR test giảm khi xáo một đặc trưng giữa các món trong cùng truy vấn (lớn = mô hình dựa nhiều)",
+    "thieu_chinh": [
+      0.3759,
+      0.0184
+    ],
+    "so_nguyen_lieu": [
+      0.3514,
+      0.0248
+    ],
+    "thieu_gia_vi": [
+      0.3319,
+      0.0146
+    ],
+    "ti_le_co_idf_thay": [
+      0.1153,
+      0.0073
+    ],
+    "thieu_phu": [
+      0.0494,
+      0.0108
+    ],
+    "diem_thay_thap_nhat": [
+      0.0241,
+      0.0078
+    ],
+    "ti_le_chinh_co": [
+      0.0208,
+      0.0117
+    ],
+    "gio_nau": [
+      0.0007,
+      0.0038
+    ],
+    "so_thay": [
+      0.0007,
+      0.002
+    ]
+  },
+  "khac_dem": {
+    "ti_le_top1_khac_S0": [
+      0.7133,
+      0.02
+    ],
+    "do_trung_top10_voi_S0": [
+      0.5392,
+      0.012
+    ]
+  },
+  "ten_cau_hinh_gbdt": 0
+}

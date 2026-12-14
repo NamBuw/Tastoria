@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
-import { type Href, useRouter } from 'expo-router';
+import { type Href, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -9,6 +9,7 @@ import { errorText } from '@/api/errors';
 import { useSession } from '@/auth/session';
 import { recipePhotoFor } from '@/components/Brand';
 import { DetailModal, DetailRow } from '@/components/DetailModal';
+import { PantryPanel } from '@/components/PantryPanel';
 import { RecipePhoto } from '@/components/RecipePhoto';
 import { RecipeQuickView } from '@/components/RecipeQuickView';
 import { fmtBowls, FreshBadge, Icon, type IconName, KcalBar, SLOT_LABEL } from '@/components/domain';
@@ -33,6 +34,8 @@ import {
 } from '@/components/ui';
 import { useIdempotencyKey } from '@/lib/idempotency';
 import { addQuickMealLog, defaultMealSlot } from '@/lib/mealLog';
+import { quickBadge, quickHint } from '@/lib/quickCook';
+import { rememberRecipeSubs } from '@/lib/recipeNeeds';
 import { currentMeal, MEAL_LABEL, qk, useLatestPlan, useLots, useReference, useSettings } from '@/lib/queries';
 import { useRecipePhoto } from '@/lib/recipeMedia';
 import { FONT, gridColumns, radius, SHADOW, space, TYPE, useLayout, useScaled, useTheme } from '@/theme';
@@ -65,20 +68,40 @@ function useSlotVisual() {
   };
 }
 
-/** Nấu ăn (UC15–UC18): Nấu nhanh hoặc ghép mâm cơm 3 món cân đối. */
+type CookTab = 'pantry' | 'quick' | 'tray';
+type QuickItem = Schemas['QuickCookItem'];
+const TAB_PARAM: Record<string, CookTab> = { 'tu-lanh': 'pantry', 'nau-nhanh': 'quick', 'mam-com': 'tray' };
+const QUICK_PAGE = 24;
+
+/**
+ * Nấu ăn (UC14–UC18): ba tab — Tủ lạnh (đồ đang có, đi chợ), Nấu nhanh 1–2 món (mô-đun học máy A xếp hạng món
+ * từ tủ lạnh) và Mâm cơm 3 món cân đối. `?tab=tu-lanh|nau-nhanh|mam-com` mở thẳng một tab.
+ */
 export default function TrayScreen() {
   const router = useRouter();
   const { c, scheme } = useTheme();
   const k = useScaled();
+  const params = useLocalSearchParams<{ tab?: string }>();
   const [meal, setMeal] = useState<Meal>(currentMeal());
   const latest = useLatestPlan(meal);
-  const [modePick, setModePick] = useState<'quick' | 'tray' | null>(null);
+  const [modePick, setModePick] = useState<CookTab | null>(null);
   const [composing, setComposing] = useState(false);
   const plan = latest.data;
-  const cookMode: 'quick' | 'tray' = modePick ?? (plan ? 'tray' : 'quick');
+  const cookMode: CookTab = modePick ?? (plan ? 'tray' : 'quick');
 
-  return (
-    <Screen testID="screen-tray" scrollKey={`${cookMode}-${plan && !composing ? plan.id : meal}`}>
+  // A link to a tab (bell, "Mở Tủ lạnh"…) picks it once, then the param is cleared so the next link works again.
+  const [seenTab, setSeenTab] = useState<string | undefined>(undefined);
+  if (params.tab !== seenTab) {
+    setSeenTab(params.tab);
+    const t = params.tab ? TAB_PARAM[params.tab] : undefined;
+    if (t) setModePick(t);
+  }
+  useEffect(() => {
+    if (params.tab) router.setParams({ tab: undefined });
+  }, [params.tab, router]);
+
+  const top = (
+    <>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: k(12) }}>
         <T v="huge" accessibilityRole="header" style={{ flex: 1, minWidth: 0 }}>
           Nấu ăn
@@ -112,18 +135,37 @@ export default function TrayScreen() {
       </View>
 
       <PillTabs
-        label="Kiểu nấu ăn"
+        label="Nấu ăn"
         options={[
-          ['tray', 'Mâm cơm 3 món', 'cook-mode-tray'],
+          ['pantry', 'Tủ lạnh', 'cook-mode-pantry'],
+          ['tray', 'Mâm cơm', 'cook-mode-tray'],
           ['quick', 'Nấu nhanh', 'cook-mode-quick'],
         ]}
         value={cookMode}
         onChange={setModePick}
       />
+    </>
+  );
+
+  if (cookMode === 'pantry') {
+    return (
+      <Screen testID="screen-tray" scroll={false}>
+        <PantryPanel top={<View style={{ gap: space.xl }}>{top}</View>} />
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen testID="screen-tray" scrollKey={`${cookMode}-${plan && !composing ? plan.id : meal}`}>
+      {top}
 
       {cookMode === 'quick' ? (
         <Rise key="mode-quick">
-          <QuickCookPanel onOpenExplore={() => router.push('/kham-pha' as Href)} onSwitchTray={() => setModePick('tray')} />
+          <QuickCookPanel
+            onOpenExplore={() => router.push('/kham-pha' as Href)}
+            onSwitchTray={() => setModePick('tray')}
+            onOpenPantry={() => setModePick('pantry')}
+          />
         </Rise>
       ) : (
         <View style={{ gap: k(space.md) }}>
@@ -180,9 +222,11 @@ function TraySkeleton() {
 function QuickCookPanel({
   onOpenExplore,
   onSwitchTray,
+  onOpenPantry,
 }: {
   onOpenExplore: () => void;
   onSwitchTray: () => void;
+  onOpenPantry: () => void;
 }) {
   const router = useRouter();
   const qc = useQueryClient();
@@ -193,29 +237,38 @@ function QuickCookPanel({
   const [slot, setSlot] = useState<'all' | Slot>('all');
   const [maxMin, setMaxMin] = useState<number | undefined>(30);
   const [onlyEnough, setOnlyEnough] = useState(false);
+  const [limit, setLimit] = useState(QUICK_PAGE);
   const [loggedIds, setLoggedIds] = useState<Record<string, boolean>>({});
+  // The ranking depends on the fridge: any change there (thêm đồ, quét, dùng bớt, nấu xong…) re-ranks the dishes.
+  const lots = useLots();
+  const fridge = useMemo(
+    () =>
+      (lots.data?.items ?? [])
+        .map((l) => `${l.id}:${l.status}:${l.available ? 1 : 0}:${Math.round(l.balance_g_min)}`)
+        .sort()
+        .join('|'),
+    [lots.data],
+  );
 
-  const recipesQ = useQuery({
-    queryKey: ['quick-cook', slot, maxMin ?? 'any', onlyEnough],
+  const quickQ = useQuery({
+    queryKey: ['quick-cook', slot, maxMin ?? 'any', onlyEnough, limit, fridge],
+    enabled: lots.isSuccess || lots.isError,
+    placeholderData: (prev) => prev,
     queryFn: () =>
       call(
-        api.GET('/recipes', {
+        api.GET('/quick-cook', {
           params: {
             query: {
               slot: slot === 'all' ? undefined : slot,
               max_minutes: maxMin,
-              pantry_match: onlyEnough || undefined,
-              limit: 24,
+              only_enough: onlyEnough || undefined,
+              limit,
             },
           },
         }),
       ),
   });
-
-  const sortedRecipes = useMemo(() => {
-    const raw = recipesQ.data?.items ?? [];
-    return [...raw].sort((a, b) => (b.pantry_match_ratio ?? -1) - (a.pantry_match_ratio ?? -1));
-  }, [recipesQ.data]);
+  const items = quickQ.data?.items ?? [];
 
   const quickLogRecipe = async (r: RecipeSummary) => {
     await addQuickMealLog(
@@ -241,26 +294,39 @@ function QuickCookPanel({
     await Promise.all([qc.invalidateQueries({ queryKey: ['quick-logs'] }), qc.invalidateQueries({ queryKey: ['journal'] })]);
   };
 
-  const [open, setOpen] = useState<RecipeSummary | null>(null);
-  const openPhoto = useRecipePhoto(open?.name_vi, open?.slot, open?.method_code);
+  const [open, setOpen] = useState<QuickItem | null>(null);
+  const openPhoto = useRecipePhoto(open?.recipe.name_vi, open?.recipe.slot, open?.recipe.method_code);
   const [cookFor, setCookFor] = useState<number | null>(null);
   const k = useScaled();
   const gap = k(12);
   const cols = gridColumns(columnWidth, k(170), gap);
   const tileW = Math.floor((columnWidth - gap * (cols - 1)) / cols);
+  const resetLimit = <A,>(f: (a: A) => void) => (a: A) => {
+    setLimit(QUICK_PAGE);
+    f(a);
+  };
+  const pickTime = resetLimit(setMaxMin);
+  const pickEnough = resetLimit(setOnlyEnough);
+  const pickSlot = resetLimit(setSlot);
   const tapHaptic = () => {
     if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
   };
   const timeFilters: { key: string; label: string; on: boolean; press: () => void }[] = [
-    { key: 't15', label: '≤ 15 phút', on: maxMin === 15, press: () => { tapHaptic(); setMaxMin(15); } },
-    { key: 't30', label: '≤ 30 phút', on: maxMin === 30, press: () => { tapHaptic(); setMaxMin(30); } },
-    { key: 'tany', label: 'Mọi lúc', on: maxMin === undefined, press: () => { tapHaptic(); setMaxMin(undefined); } },
-    { key: 'enough', label: 'Đủ đồ', on: onlyEnough, press: () => { tapHaptic(); setOnlyEnough((v) => !v); } },
+    { key: 't15', label: '≤ 15 phút', on: maxMin === 15, press: () => { tapHaptic(); pickTime(15); } },
+    { key: 't30', label: '≤ 30 phút', on: maxMin === 30, press: () => { tapHaptic(); pickTime(30); } },
+    { key: 'tany', label: 'Mọi lúc', on: maxMin === undefined, press: () => { tapHaptic(); pickTime(undefined); } },
+    { key: 'enough', label: 'Đủ đồ', on: onlyEnough, press: () => { tapHaptic(); pickEnough(!onlyEnough); } },
   ];
   const hasCustomFilter = slot !== 'all' || onlyEnough || maxMin !== 30;
 
   return (
     <View testID="quick-cook-panel" style={{ gap: k(space.md) }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(8) }}>
+        <Icon name="sparkle" size={16} color={c.accent} />
+        <Text style={{ flex: 1, ...FONT.medium, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: c.muted }}>
+          Món tủ lạnh đáp ứng từ 50% trở lên (tính cả đồ thay thế), món đủ đồ lên trước.
+        </Text>
+      </View>
       <View
         accessibilityRole="tablist"
         accessibilityLabel="Nhóm món"
@@ -283,7 +349,7 @@ function QuickCookPanel({
               onPress={() => {
                 if (slot !== sl) {
                   tapHaptic();
-                  setSlot(sl);
+                  pickSlot(sl);
                 }
               }}
               hitSlop={4}
@@ -323,10 +389,10 @@ function QuickCookPanel({
         ))}
       </ScrollView>
 
-      {recipesQ.data ? (
+      {quickQ.data ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: -k(2) }}>
           <Text style={{ ...FONT.medium, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: c.muted, fontVariant: ['tabular-nums'] }}>
-            {sortedRecipes.length} món phù hợp
+            {quickQ.data.total} món phù hợp
           </Text>
           {hasCustomFilter ? (
             <Pressable
@@ -334,9 +400,9 @@ function QuickCookPanel({
               hitSlop={8}
               onPress={() => {
                 tapHaptic();
-                setOnlyEnough(false);
-                setMaxMin(30);
-                setSlot('all');
+                pickEnough(false);
+                pickTime(30);
+                pickSlot('all');
               }}>
               <Text style={{ ...FONT.semibold, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: c.accent }}>
                 Đặt lại
@@ -346,21 +412,27 @@ function QuickCookPanel({
         </View>
       ) : null}
 
-      {recipesQ.isLoading ? (
+      {quickQ.isPlaceholderData && quickQ.isFetching ? (
+        <Text testID="quick-cook-refreshing" style={{ ...FONT.medium, fontSize: k(12), color: c.muted }}>
+          Tủ lạnh vừa thay đổi, đang xếp lại món…
+        </Text>
+      ) : null}
+      {quickQ.isLoading ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
           {Array.from({ length: cols * 2 }, (_, i) => (
             <Skeleton key={i} width={tileW} height={Math.round(tileW * 1.2)} r={k(18)} />
           ))}
         </View>
       ) : null}
-      {recipesQ.error ? <ErrorBox message={errorText(recipesQ.error)} onRetry={() => recipesQ.refetch()} /> : null}
+      {quickQ.error ? <ErrorBox message={errorText(quickQ.error)} onRetry={() => quickQ.refetch()} /> : null}
 
-      {recipesQ.data && sortedRecipes.length === 0 ? (
+      {quickQ.data && items.length === 0 ? (
         <Empty
           title="Chưa có món khớp"
-          body="Bỏ bớt bộ lọc hoặc tìm thêm trong kho công thức."
+          body="Chưa có món nào tủ lạnh đáp ứng được từ 50% nguyên liệu. Thêm đồ vào tủ, bỏ bớt bộ lọc hoặc tìm trong kho công thức."
           action={
             <Row gap={space.sm}>
+              <Button label="Mở Tủ lạnh" kind="secondary" onPress={onOpenPantry} />
               <Button
                 label="Xem mọi món"
                 kind="secondary"
@@ -377,9 +449,10 @@ function QuickCookPanel({
       ) : null}
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
-        {sortedRecipes.map((r) => {
-          const ratio = r.pantry_match_ratio;
-          const full = ratio != null && ratio >= 1;
+        {items.map((it) => {
+          const r = it.recipe;
+          const full = it.fully_covered;
+          const hint = quickHint(it);
           const hasPhoto = Boolean(recipePhotoFor(r.name_vi, r.slot, r.method_code));
           const sv = slotVisual(r.slot);
           return (
@@ -387,8 +460,14 @@ function QuickCookPanel({
               key={r.id}
               testID="quick-cook-card"
               accessibilityRole="button"
-              accessibilityLabel={`${r.name_vi}, ${r.total_minutes} phút. Xem chi tiết`}
-              onPress={() => setOpen(r)}
+              accessibilityLabel={`${r.name_vi}, ${quickBadge(it)}, ${r.total_minutes} phút. Xem chi tiết`}
+              onPress={() => {
+                rememberRecipeSubs(
+                  r.id,
+                  Object.fromEntries(it.substituted.map((s) => [s.original.ingredient_id, { id: s.substitute_id, name: s.substitute_name_vi }])),
+                );
+                setOpen(it);
+              }}
               style={({ pressed }) => [
                 styles.tile,
                 {
@@ -428,32 +507,36 @@ function QuickCookPanel({
                     </Text>
                   </View>
                 )}
-                {ratio != null ? (
-                  <View
-                    style={[
-                      styles.badge,
-                      {
-                        top: k(8),
-                        left: k(8),
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        gap: 3,
-                        paddingHorizontal: k(8),
-                        paddingVertical: k(3),
-                        backgroundColor: full ? c.herb : 'rgba(27, 18, 13, 0.76)',
-                      },
-                    ]}>
-                    {full ? <Icon name="check" size={11} color={c.onLime} /> : null}
-                    <Text style={{ ...FONT.bold, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: full ? c.onLime : '#FFFFFF', fontVariant: ['tabular-nums'] }}>
-                      {full ? 'Đủ đồ' : `${Math.round(ratio * 100)}% đồ`}
-                    </Text>
-                  </View>
-                ) : null}
+                <View
+                  testID="quick-cook-badge"
+                  style={[
+                    styles.badge,
+                    {
+                      top: k(8),
+                      left: k(8),
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 3,
+                      paddingHorizontal: k(8),
+                      paddingVertical: k(3),
+                      backgroundColor: full ? c.herb : 'rgba(27, 18, 13, 0.76)',
+                    },
+                  ]}>
+                  {full && !it.substituted.length ? <Icon name="check" size={11} color={c.onLime} /> : null}
+                  <Text style={{ ...FONT.bold, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: full ? c.onLime : '#FFFFFF', fontVariant: ['tabular-nums'] }}>
+                    {quickBadge(it)}
+                  </Text>
+                </View>
               </View>
               <View style={{ padding: k(11), gap: k(8) }}>
                 <Text numberOfLines={2} style={{ ...FONT.semibold, fontSize: k(TYPE.body.fontSize), lineHeight: k(20), color: c.text, minHeight: k(40) }}>
                   {r.name_vi}
                 </Text>
+                {hint ? (
+                  <Text numberOfLines={1} style={{ ...FONT.medium, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: it.missing.length ? c.warn : c.herb }}>
+                    {hint}
+                  </Text>
+                ) : null}
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(5) }}>
                   <Icon name="clock" size={13} color={c.muted} />
                   <Text
@@ -476,6 +559,16 @@ function QuickCookPanel({
           );
         })}
       </View>
+
+      {quickQ.data?.next_offset != null ? (
+        <Button
+          label={`Xem thêm món (${quickQ.data.total - items.length} món nữa)`}
+          kind="secondary"
+          loading={quickQ.isFetching}
+          onPress={() => setLimit((n) => Math.min(n + QUICK_PAGE, 100))}
+          disabled={limit >= 100}
+        />
+      ) : null}
 
       <View style={{ flexDirection: 'row', gap: k(10) }}>
         <Button
@@ -503,8 +596,8 @@ function QuickCookPanel({
         onClose={() => setOpen(null)}
         photo={open ? openPhoto.source : null}
         fallbackPhoto={open ? openPhoto.fallback : null}
-        kicker={open ? `Món ${SLOT_LABEL[open.slot].toLowerCase()}, ${open.total_minutes} phút` : undefined}
-        title={open?.name_vi ?? ''}
+        kicker={open ? `Món ${SLOT_LABEL[open.recipe.slot].toLowerCase()}, ${open.recipe.total_minutes} phút, ${quickBadge(open)}` : undefined}
+        title={open?.recipe.name_vi ?? ''}
         testID="recipe-detail"
         maxWidth={560}
         actions={
@@ -515,22 +608,72 @@ function QuickCookPanel({
                 iconRight={<Icon name="arrow-right" size={18} color={c.onAccent} />}
                 testID="recipe-open-steps"
                 onPress={() => {
-                  const id = open.id;
+                  const id = open.recipe.id;
                   setOpen(null);
                   router.push({ pathname: '/mon/[id]', params: cookFor ? { id, persons: String(cookFor) } : { id } });
                 }}
               />
               <Button
-                label={loggedIds[open.id] ? 'Đã ghi Nhật ký' : 'Đã ăn, ghi Nhật ký'}
+                label={loggedIds[open.recipe.id] ? 'Đã ghi Nhật ký' : 'Đã ăn, ghi Nhật ký'}
                 kind="ghost"
-                disabled={Boolean(loggedIds[open.id])}
-                onPress={() => void quickLogRecipe(open)}
+                disabled={Boolean(loggedIds[open.recipe.id])}
+                onPress={() => void quickLogRecipe(open.recipe)}
               />
             </>
           ) : null
         }>
-        {open ? <RecipeQuickView key={open.id} recipeId={open.id} baseServings={open.servings} onPersonsChange={setCookFor} /> : null}
+        {open ? <QuickMatchDetail key={`m-${open.recipe.id}`} item={open} /> : null}
+        {open ? <RecipeQuickView key={open.recipe.id} recipeId={open.recipe.id} baseServings={open.recipe.servings} onPersonsChange={setCookFor} /> : null}
       </DetailModal>
+    </View>
+  );
+}
+
+/** What the fridge covers for one dish: có, dùng thay, còn thiếu (+ thêm vào Đi chợ). */
+function QuickMatchDetail({ item }: { item: QuickItem }) {
+  const { c } = useTheme();
+  const qc = useQueryClient();
+  const k = useScaled();
+  const addAll = useMutation({
+    mutationFn: async () => {
+      for (const m of item.missing) {
+        await call(api.POST('/shopping-items', { body: { ingredient_id: m.ingredient_id, note: `Cho món ${item.recipe.name_vi}` } }));
+      }
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.shopping }),
+  });
+  const line = (label: string, color: string, text: string, testID: string) => (
+    <View testID={testID} style={{ flexDirection: 'row', gap: k(8), alignItems: 'flex-start' }}>
+      <Text style={{ ...FONT.bold, fontSize: k(13), color, minWidth: k(72) }}>{label}</Text>
+      <Text style={{ flex: 1, ...FONT.regular, fontSize: k(14), lineHeight: k(20), color: c.text }}>{text}</Text>
+    </View>
+  );
+  return (
+    <View style={{ gap: k(8), paddingBottom: k(8) }} testID="quick-match-detail">
+      {item.have.length ? line('Tủ có', c.herb, item.have.map((x) => x.name_vi).join(', '), 'quick-have') : null}
+      {item.substituted.length
+        ? line('Dùng thay', c.info, item.substituted.map((s) => `${s.original.name_vi} → ${s.substitute_name_vi}`).join(', '), 'quick-subs')
+        : null}
+      {item.missing.length ? line('Còn thiếu', c.warn, item.missing.map((x) => x.name_vi).join(', '), 'quick-missing') : null}
+      {item.missing.length ? (
+        addAll.isSuccess ? (
+          <Row gap={space.xs}>
+            <Icon name="check" size={16} color={c.herb} />
+            <T v="label" tone="herb">
+              Đã thêm {item.missing.length} món vào Đi chợ
+            </T>
+          </Row>
+        ) : (
+          <Button
+            label={`Thêm ${item.missing.length} món thiếu vào Đi chợ`}
+            kind="secondary"
+            testID="quick-add-missing"
+            loading={addAll.isPending}
+            onPress={() => addAll.mutate()}
+          />
+        )
+      ) : null}
+      {addAll.error ? <ErrorBox message={errorText(addAll.error)} /> : null}
     </View>
   );
 }

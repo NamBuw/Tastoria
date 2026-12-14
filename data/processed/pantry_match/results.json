@@ -1,0 +1,348 @@
+{
+  "seeds": [
+    20261213,
+    20261214,
+    20261215,
+    20261216,
+    20261217
+  ],
+  "per_recipe": 5,
+  "n_recipes": 569,
+  "n_queries_per_seed": {
+    "train": 1705,
+    "dev": 570,
+    "test": 570
+  },
+  "dev_selection": {
+    "logistic": {
+      "day_du|C=0.003": 0.5135,
+      "day_du|C=0.01": 0.5156,
+      "day_du|C=0.03": 0.5104,
+      "day_du|C=0.1": 0.5087,
+      "day_du|C=0.3": 0.5068,
+      "day_du|C=1.0": 0.5067,
+      "bo_so_nguyen_lieu|C=0.003": 0.3857,
+      "bo_so_nguyen_lieu|C=0.01": 0.3891,
+      "bo_so_nguyen_lieu|C=0.03": 0.3912,
+      "bo_so_nguyen_lieu|C=0.1": 0.3913,
+      "bo_so_nguyen_lieu|C=0.3": 0.3916,
+      "bo_so_nguyen_lieu|C=1.0": 0.3916
+    },
+    "gbdt": {
+      "day_du|cfg=0": 0.4939,
+      "day_du|cfg=1": 0.4503,
+      "day_du|cfg=2": 0.4267,
+      "bo_so_nguyen_lieu|cfg=0": 0.4557,
+      "bo_so_nguyen_lieu|cfg=1": 0.4217,
+      "bo_so_nguyen_lieu|cfg=2": 0.3939
+    },
+    "picked_logistic": {
+      "variant": "day_du",
+      "C": 0.01
+    },
+    "picked_gbdt": {
+      "variant": "day_du",
+      "config": {
+        "max_iter": 100,
+        "max_leaf_nodes": 7,
+        "learning_rate": 0.1
+      }
+    }
+  },
+  "test_mean_std_over_seeds": {
+    "S0_dem_phan_tram": {
+      "recall@1": [
+        0.1544,
+        0.0116
+      ],
+      "recall@5": [
+        0.4391,
+        0.0178
+      ],
+      "recall@10": [
+        0.568,
+        0.0104
+      ],
+      "mrr": [
+        0.2872,
+        0.0121
+      ]
+    },
+    "S1_idf": {
+      "recall@1": [
+        0.1871,
+        0.0169
+      ],
+      "recall@5": [
+        0.5321,
+        0.027
+      ],
+      "recall@10": [
+        0.6901,
+        0.0161
+      ],
+      "mrr": [
+        0.3416,
+        0.0155
+      ]
+    },
+    "S2_idf_thay_the": {
+      "recall@1": [
+        0.1906,
+        0.0126
+      ],
+      "recall@5": [
+        0.547,
+        0.0251
+      ],
+      "recall@10": [
+        0.7126,
+        0.0236
+      ],
+      "mrr": [
+        0.3508,
+        0.0155
+      ]
+    },
+    "S3_logistic": {
+      "recall@1": [
+        0.3674,
+        0.0123
+      ],
+      "recall@5": [
+        0.6047,
+        0.0154
+      ],
+      "recall@10": [
+        0.7153,
+        0.0133
+      ],
+      "mrr": [
+        0.4825,
+        0.0112
+      ]
+    },
+    "S3_khong_thay": {
+      "recall@1": [
+        0.3347,
+        0.0184
+      ],
+      "recall@5": [
+        0.563,
+        0.0141
+      ],
+      "recall@10": [
+        0.6646,
+        0.0145
+      ],
+      "mrr": [
+        0.4432,
+        0.016
+      ]
+    },
+    "S3_uu_tien_du_do": {
+      "recall@1": [
+        0.2818,
+        0.0083
+      ],
+      "recall@5": [
+        0.5428,
+        0.0235
+      ],
+      "recall@10": [
+        0.6893,
+        0.0172
+      ],
+      "mrr": [
+        0.4049,
+        0.0102
+      ]
+    },
+    "S4_gradient_boosting": {
+      "recall@1": [
+        0.3454,
+        0.0234
+      ],
+      "recall@5": [
+        0.54,
+        0.0207
+      ],
+      "recall@10": [
+        0.6198,
+        0.02
+      ],
+      "mrr": [
+        0.4443,
+        0.0205
+      ]
+    },
+    "S0_nhieu_do_nhieu": {
+      "recall@1": [
+        0.0326,
+        0.0016
+      ],
+      "recall@5": [
+        0.1571,
+        0.0117
+      ],
+      "recall@10": [
+        0.2896,
+        0.0167
+      ],
+      "mrr": [
+        0.1073,
+        0.0045
+      ]
+    },
+    "S3_nhieu_do_nhieu": {
+      "recall@1": [
+        0.1628,
+        0.0211
+      ],
+      "recall@5": [
+        0.3422,
+        0.0246
+      ],
+      "recall@10": [
+        0.4481,
+        0.0242
+      ],
+      "mrr": [
+        0.2554,
+        0.019
+      ]
+    },
+    "S0_khong_bo_nguyen_lieu": {
+      "recall@1": [
+        0.3461,
+        0.0171
+      ],
+      "recall@5": [
+        0.8085,
+        0.0132
+      ],
+      "recall@10": [
+        0.9159,
+        0.0087
+      ],
+      "mrr": [
+        0.5381,
+        0.0119
+      ]
+    },
+    "S3_khong_bo_nguyen_lieu": {
+      "recall@1": [
+        0.7031,
+        0.012
+      ],
+      "recall@5": [
+        0.9565,
+        0.0081
+      ],
+      "recall@10": [
+        0.9884,
+        0.0024
+      ],
+      "mrr": [
+        0.8114,
+        0.0099
+      ]
+    }
+  },
+  "bootstrap_pooled_over_seeds": {
+    "S3_minus_S0": {
+      "mrr": {
+        "mean_diff": 0.1953,
+        "ci95_low": 0.1836,
+        "ci95_high": 0.207
+      },
+      "recall@10": {
+        "mean_diff": 0.1472,
+        "ci95_low": 0.1349,
+        "ci95_high": 0.1607
+      }
+    },
+    "S3_minus_S3_khong_thay": {
+      "mrr": {
+        "mean_diff": 0.0394,
+        "ci95_low": 0.032,
+        "ci95_high": 0.0472
+      }
+    },
+    "S3_minus_S4": {
+      "mrr": {
+        "mean_diff": 0.0382,
+        "ci95_low": 0.0274,
+        "ci95_high": 0.0493
+      }
+    }
+  },
+  "logistic_coef_per_seed": [
+    {
+      "ti_le_co_idf_thay": 0.2143,
+      "thieu_chinh": -1.0449,
+      "thieu_phu": -0.2708,
+      "thieu_gia_vi": -0.8453,
+      "so_thay": 0.0031,
+      "diem_thay_thap_nhat": 0.1853,
+      "ti_le_chinh_co": 0.16,
+      "so_nguyen_lieu": 0.7145,
+      "gio_nau": 0.0282
+    },
+    {
+      "ti_le_co_idf_thay": -0.038,
+      "thieu_chinh": -1.1318,
+      "thieu_phu": -0.3115,
+      "thieu_gia_vi": -1.037,
+      "so_thay": -0.0193,
+      "diem_thay_thap_nhat": 0.1859,
+      "ti_le_chinh_co": 0.2482,
+      "so_nguyen_lieu": 0.8142,
+      "gio_nau": 0.1358
+    },
+    {
+      "ti_le_co_idf_thay": 0.1498,
+      "thieu_chinh": -0.9901,
+      "thieu_phu": -0.2908,
+      "thieu_gia_vi": -0.8793,
+      "so_thay": 0.0168,
+      "diem_thay_thap_nhat": 0.2014,
+      "ti_le_chinh_co": 0.1953,
+      "so_nguyen_lieu": 0.7487,
+      "gio_nau": 0.0683
+    },
+    {
+      "ti_le_co_idf_thay": 0.0628,
+      "thieu_chinh": -1.046,
+      "thieu_phu": -0.3341,
+      "thieu_gia_vi": -1.01,
+      "so_thay": 0.0162,
+      "diem_thay_thap_nhat": 0.2371,
+      "ti_le_chinh_co": 0.2393,
+      "so_nguyen_lieu": 0.7719,
+      "gio_nau": 0.1188
+    },
+    {
+      "ti_le_co_idf_thay": 0.1127,
+      "thieu_chinh": -1.2238,
+      "thieu_phu": -0.3145,
+      "thieu_gia_vi": -1.0007,
+      "so_thay": -0.0256,
+      "diem_thay_thap_nhat": 0.1461,
+      "ti_le_chinh_co": 0.0334,
+      "so_nguyen_lieu": 0.7672,
+      "gio_nau": 0.0792
+    }
+  ],
+  "final_coef": {
+    "ti_le_co_idf_thay": 0.1187,
+    "thieu_chinh": -1.0894,
+    "thieu_phu": -0.3114,
+    "thieu_gia_vi": -0.9207,
+    "so_thay": -0.0194,
+    "diem_thay_thap_nhat": 0.1901,
+    "ti_le_chinh_co": 0.1938,
+    "so_nguyen_lieu": 0.7789,
+    "gio_nau": 0.038
+  }
+}

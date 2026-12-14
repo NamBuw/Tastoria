@@ -21,7 +21,7 @@ import {
   validateBodyDraft,
   type BodyDraft,
 } from '@/components/profileForms';
-import { Button, Card, Columns, ErrorBox, Field, Loading, Notice, Rise, Row, Screen, Segmented, Stepper, T } from '@/components/ui';
+import { Button, Card, Checkbox, Columns, ErrorBox, Field, Loading, Notice, Rise, Row, Screen, Segmented, Stepper, T } from '@/components/ui';
 import { qk, useConsents, useProfile, useSettings } from '@/lib/queries';
 import { FONT, radius, SHADOW, space, TOUCH, TYPE, useScaled, useTheme, type ThemeMode } from '@/theme';
 
@@ -476,42 +476,48 @@ function ProfileSection() {
   );
 }
 
-type AllergenDraft = { a: string[]; none: boolean; diet: string | null };
+type AllergenDraft = { a: string[]; none: boolean; diet: string | null; fried: boolean };
 
 function AllergenSection() {
   const qc = useQueryClient();
   const profile = useProfile();
+  const settings = useSettings();
   const [state, setState] = useState<{ base: number; val: AllergenDraft } | null>(null);
 
   const p = profile.data;
-  const cur: AllergenDraft | null =
-    state && state.base === profile.dataUpdatedAt
-      ? state.val
-      : p
-        ? { a: p.allergen_codes, none: p.allergen_codes.length === 0, diet: p.diet_code }
-        : null;
+  const st = settings.data;
+  const base = profile.dataUpdatedAt + settings.dataUpdatedAt;
+  const fromServer = (): AllergenDraft | null =>
+    p && st ? { a: p.allergen_codes, none: p.allergen_codes.length === 0, diet: p.diet_code, fried: st.avoid_fried ?? false } : null;
+  const cur: AllergenDraft | null = state && state.base === base ? state.val : fromServer();
 
   const update = (patch: Partial<AllergenDraft>) => {
-    if (!p) return;
-    setState((prev) => {
-      const baseVal =
-        prev && prev.base === profile.dataUpdatedAt
-          ? prev.val
-          : { a: p.allergen_codes, none: p.allergen_codes.length === 0, diet: p.diet_code };
-      return { base: profile.dataUpdatedAt, val: { ...baseVal, ...patch } };
-    });
+    const server = fromServer();
+    if (!server) return;
+    setState((prev) => ({ base, val: { ...(prev && prev.base === base ? prev.val : server), ...patch } }));
   };
 
   const save = useMutation({
     mutationFn: async () => {
       await call(api.PUT('/me/allergens', { body: { allergen_codes: cur?.none ? [] : cur?.a ?? [] } }));
       await call(api.PUT('/me/diet', { body: { diet_code: cur?.diet ?? null } }));
+      if (st && cur && cur.fried !== (st.avoid_fried ?? false)) {
+        await call(
+          api.PUT('/me/settings', {
+            body: { burners: st.burners, default_persons: st.default_persons, timezone: st.timezone, avoid_fried: cur.fried },
+          }),
+        );
+      }
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: qk.profile }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: qk.profile });
+      void qc.invalidateQueries({ queryKey: qk.settings });
+    },
   });
 
-  if (profile.isLoading) return <Loading />;
+  if (profile.isLoading || settings.isLoading) return <Loading />;
   if (profile.error) return <ErrorBox message={errorText(profile.error)} onRetry={() => profile.refetch()} />;
+  if (settings.error) return <ErrorBox message={errorText(settings.error)} onRetry={() => settings.refetch()} />;
   if (!cur) return <Loading />;
 
   return (
@@ -523,6 +529,17 @@ function AllergenSection() {
         onAllergens={(a) => update({ a })}
         onNone={(none) => update({ none })}
         onDiet={(diet) => update({ diet })}
+      />
+      <Checkbox
+        testID="settings-avoid-fried"
+        checked={cur.fried}
+        onChange={(fried) => update({ fried })}
+        label="Hạn chế đồ chiên rán"
+        sub={
+          <T v="small" tone="muted">
+            Không gợi ý món chiên, rán ở Nấu nhanh, Mâm cơm và Trợ lý bếp.
+          </T>
+        }
       />
       <SaveButton m={save} disabled={!cur.none && !cur.a.length} />
     </View>
@@ -569,7 +586,11 @@ function KitchenSection() {
 
   const save = useMutation({
     mutationFn: () =>
-      call(api.PUT('/me/settings', { body: { burners: s!.burners, default_persons: s!.default_persons, timezone: s!.timezone } })),
+      call(
+        api.PUT('/me/settings', {
+          body: { burners: s!.burners, default_persons: s!.default_persons, timezone: s!.timezone, avoid_fried: s!.avoid_fried ?? false },
+        }),
+      ),
     onSuccess: () => qc.invalidateQueries({ queryKey: qk.settings }),
   });
 

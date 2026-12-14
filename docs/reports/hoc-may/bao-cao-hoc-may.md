@@ -1,6 +1,5 @@
 # Báo cáo môn Học máy — Tastoria: gợi ý mâm cơm từ đồ trong tủ lạnh
-
-Tác giả: Nguyễn Xuân Nam. Ngày chạy thí nghiệm: 17–18/10/2026. Mã: `ml/src/tastoria_ml/{recsys,composer_eval,substitution}/`,
+Mã: `ml/src/tastoria_ml/{recsys,composer_eval,substitution}/`,
 bộ ghép mâm chạy thật ở `backend/src/tastoria/modules/meal/composer.py`, kiểm thử: `ml/tests/`. Kết quả máy đọc
 được: `data/processed/recsys/`, `data/processed/composer_eval/`, `data/processed/substitution/`. Mọi con số trong
 báo cáo đọc từ các tệp JSON đó (đường dẫn ghi cạnh từng bảng); không có số nào lấy từ bài báo hay ước lượng tay.

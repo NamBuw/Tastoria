@@ -67,7 +67,7 @@ def main() -> int:
             tid("step-done").click()
             tid("screen-home").wait_for()
             step = "pantry"
-            pg.goto(BASE + "/kho")
+            pg.goto(BASE + "/mam?tab=tu-lanh")
             tid("screen-pantry").wait_for()
             for name, mode, qty in LOTS:
                 tid("pantry-add").click()

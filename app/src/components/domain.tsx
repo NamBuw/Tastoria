@@ -283,6 +283,7 @@ export type IconName =
   | 'arrow-right'
   | 'arrow-left'
   | 'arrow-up-right'
+  | 'arrow-up'
   | 'chevron-left'
   | 'chevron-right'
   | 'compass'
@@ -311,7 +312,11 @@ export type IconName =
   | 'egg'
   | 'meat'
   | 'carrot'
-  | 'refresh';
+  | 'refresh'
+  | 'chat'
+  | 'sidebar'
+  | 'send'
+  | 'sparkle';
 
 /** Uppercases the first character cleanly for Vietnamese display labels. */
 export function capitalizeVi(text: string): string {
@@ -382,12 +387,17 @@ export function Icon({ name, color, size: base = 24 }: { name: IconName; color: 
       {name === 'minus' && <Path {...p} d="M5 12h14" />}
       {name === 'arrow-right' && <Path {...p} d="M5 12h14M13 6l6 6-6 6" />}
       {name === 'arrow-left' && <Path {...p} d="M19 12H5M11 6l-6 6 6 6" />}
+      {name === 'arrow-up' && <Path {...p} d="M12 19V5M6 11l6-6 6 6" />}
       {name === 'arrow-up-right' && <Path {...p} d="M7 17L17 7M9 7h8v8" />}
       {name === 'chevron-left' && <Path {...p} d="M15 6l-6 6 6 6" />}
       {name === 'chevron-right' && <Path {...p} d="M9 6l6 6-6 6" />}
       {name === 'chevron-down' && <Path {...p} d="M6 9l6 6 6-6" />}
       {name === 'chevron-up' && <Path {...p} d="M6 15l6-6 6 6" />}
       {name === 'note' && <Path {...p} d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5" />}
+      {name === 'chat' && <Path {...p} d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4.5 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" />}
+      {name === 'sidebar' && <Path {...p} d="M4.5 4.5h15a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zM9.5 4.5v15M6 8h1.5M6 11h1.5" />}
+      {name === 'send' && <Path {...p} d="M4 12l16-8-6 16-2.5-6.5zM11.5 13.5L20 4" />}
+      {name === 'sparkle' && <Path {...p} d="M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2L5 10.5l5.2-1.8zM18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" />}
       {name === 'list' && <Path {...p} d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />}
       {name === 'compass' && <Path {...p} d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5.5-5.5 2 2-5.5z" />}
       {name === 'shield' && <Path {...p} d="M12 3l7 3v5.5c0 4.5-3 7.8-7 9.5-4-1.7-7-5-7-9.5V6z" />}

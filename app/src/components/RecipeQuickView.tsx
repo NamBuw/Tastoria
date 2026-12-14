@@ -7,7 +7,7 @@ import { api, call } from '@/api/client';
 import { errorText } from '@/api/errors';
 import { useSession } from '@/auth/session';
 import { qk, useLots, useSettings } from '@/lib/queries';
-import { type NeedRow, recipeNeeds, useRecipeTicks } from '@/lib/recipeNeeds';
+import { type NeedRow, recipeNeeds, recipeSubs, useRecipeTicks } from '@/lib/recipeNeeds';
 import { FONT, TYPE, useScaled, useTheme } from '@/theme';
 
 import { Icon } from './domain';
@@ -56,7 +56,13 @@ export function RecipeQuickView({
   const servings = r?.servings ?? baseServings;
   const n = persons ?? settings.data?.default_persons ?? servings;
   const scale = n / Math.max(1, servings);
-  const { rows, missingMain, missingExtra, canCook } = recipeNeeds(r?.ingredients ?? [], scale, lots.data ? have : null, ticks);
+  const { rows, missingMain, missingExtra, canCook } = recipeNeeds(
+    r?.ingredients ?? [],
+    scale,
+    lots.data ? have : null,
+    ticks,
+    recipeSubs(recipeId),
+  );
   const missing = [...missingMain, ...missingExtra];
   useEffect(() => {
     onPersonsChange?.(n);
@@ -171,6 +177,11 @@ function Group({ title, rows, onToggle }: { title: string; rows: readonly NeedRo
               {i.name_vi}
               {i.is_optional ? <Text style={{ color: c.muted }}> (tuỳ chọn)</Text> : null}
             </Text>
+            {i.substitute ? (
+              <Text testID={`quick-sub-${i.ingredient_id}`} style={{ ...FONT.medium, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: c.info }}>
+                Dùng {i.substitute} trong tủ thay
+              </Text>
+            ) : null}
             {i.low ? <Text style={{ ...FONT.regular, fontSize: k(TYPE.caption.fontSize), lineHeight: k(TYPE.caption.lineHeight), color: c.muted }}>Tủ còn ít, nấu ít hơn cũng được</Text> : null}
           </View>
           <Text style={{ ...FONT.semibold, fontSize: k(TYPE.body.fontSize), lineHeight: k(21), color: c.muted, fontVariant: ['tabular-nums'] }}>

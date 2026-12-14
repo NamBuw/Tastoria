@@ -10,7 +10,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from tastoria.modules.catalog.schemas import RecipeView
+from tastoria.modules.catalog.schemas import RecipeSummary, RecipeView
 
 Meal = Literal["lunch", "dinner"]
 PlanStatus = Literal["proposed", "accepted", "cooked", "abandoned", "expired"]
@@ -162,3 +162,36 @@ class CookedMealDetail:
     fat_g: float
     fiber_g: float
     dishes: tuple[CookedDishInfo, ...]
+
+
+# ---------------------------------------------------------------- quick cook (Nấu nhanh 1–2 món, ML module A)
+
+
+class QuickIngredient(BaseModel):
+    ingredient_id: uuid.UUID
+    name_vi: str
+    role: Literal["main", "side", "seasoning"]
+
+
+class QuickSubstitution(BaseModel):
+    original: QuickIngredient
+    substitute_id: uuid.UUID
+    substitute_name_vi: str
+    score: float
+
+
+class QuickCookItem(BaseModel):
+    recipe: RecipeSummary
+    score: float
+    covered_share: float  # 0..1, rarer ingredients weigh more, substitutes count by their pair score
+    fully_covered: bool
+    have: list[QuickIngredient]
+    substituted: list[QuickSubstitution]
+    missing: list[QuickIngredient]  # most important first
+
+
+class QuickCookPage(BaseModel):
+    items: list[QuickCookItem]
+    total: int
+    next_offset: int | None
+    model_version: str | None  # None: no trained model deployed, ranked by covered_share

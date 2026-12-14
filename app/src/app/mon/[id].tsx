@@ -20,7 +20,7 @@ import { useCatalog } from '@/lib/catalog';
 import { addQuickMealLog, defaultMealSlot, MEAL_SLOT_LABEL, type QuickMealLogEntry, removeQuickMealLog } from '@/lib/mealLog';
 import { goTab } from '@/lib/nav';
 import { enqueueEvents } from '@/lib/outbox';
-import { recipeNeeds, useRecipeTicks } from '@/lib/recipeNeeds';
+import { recipeNeeds, recipeSubs, useRecipeTicks } from '@/lib/recipeNeeds';
 import { qk, useHasConsent, useLots, useReference } from '@/lib/queries';
 import { FONT, radius, SHADOW, space, TYPE, useLayout, useScaled, useTheme } from '@/theme';
 
@@ -148,7 +148,7 @@ export default function RecipeDetail() {
   );
 
   // Any amount at home counts as having it (cook a smaller batch); only main ingredients block the dish.
-  const needs = recipeNeeds(r.ingredients, scale, lots.data ? pantryTotals : null, ticks);
+  const needs = recipeNeeds(r.ingredients, scale, lots.data ? pantryTotals : null, ticks, recipeSubs(r.id));
   const missingToShop = [...needs.missingMain, ...needs.missingExtra]
     .map((x) => ({ ingredient_id: x.ingredient_id, qty_g: x.shortG }))
     .filter((x) => !shopAddedIds[x.ingredient_id]);
@@ -345,6 +345,9 @@ export default function RecipeDetail() {
                   {i.name_vi}
                   {i.is_optional ? <Text style={{ color: c.muted }}> (tuỳ chọn)</Text> : null}
                 </Text>
+                {i.substitute ? (
+                  <Text style={{ ...FONT.medium, fontSize: k(12), lineHeight: k(16), color: c.info }}>Dùng {i.substitute} trong tủ thay</Text>
+                ) : null}
                 {i.low ? <Text style={{ ...FONT.regular, fontSize: k(12), lineHeight: k(16), color: c.muted }}>Tủ còn ít, nấu ít hơn cũng được</Text> : null}
                 {lacking && i.need === 'extra' ? <Text style={{ ...FONT.regular, fontSize: k(12), lineHeight: k(16), color: c.muted }}>Thiếu vẫn nấu được</Text> : null}
               </View>

@@ -8,7 +8,7 @@ import { mockRouter } from '../../jest.setup';
 import { renderWithProviders } from './test-utils';
 
 function tabProps(current: string) {
-  const names = ['bep', 'mam', 'quet-tab', 'kho', 'ho-so', 'nhat-ky', 'di-cho'];
+  const names = ['bep', 'mam', 'quet-tab', 'tro-ly', 'ho-so', 'nhat-ky', 'di-cho'];
   const routes = names.map((name) => ({ key: `${name}-key`, name, params: undefined }));
   const emit = jest.fn(() => ({ defaultPrevented: false }));
   const navigateToTab = jest.fn();
@@ -24,7 +24,7 @@ function tabProps(current: string) {
 
 describe('AppNav', () => {
   it('has five tabs with Quét in the middle', () => {
-    expect(NAV_ITEMS.map((i) => i.label)).toEqual(['Hôm nay', 'Nấu ăn', 'Quét', 'Tủ lạnh', 'Nhật ký']);
+    expect(NAV_ITEMS.map((i) => i.label)).toEqual(['Hôm nay', 'Nấu ăn', 'Quét', 'Trợ lý', 'Nhật ký']);
     expect(NAV_ITEMS[2].primary).toBe(true);
   });
 
@@ -36,7 +36,7 @@ describe('AppNav', () => {
 
   it('lights up the owning tab for hidden routes', () => {
     expect(activeTab('nhat-ky')).toBe('ho-so');
-    expect(activeTab('di-cho')).toBe('kho');
+    expect(activeTab('di-cho')).toBe('mam'); // Đi chợ opens from the Tủ lạnh tab of Nấu ăn
     expect(activeTab('bep')).toBe('bep');
   });
 
@@ -53,9 +53,9 @@ describe('AppNav', () => {
     expect(screen.getByTestId('nav-ho-so').props.accessibilityState).toEqual({ selected: true });
     expect(screen.getByTestId('nav-bep').props.accessibilityState).toEqual({ selected: false });
 
-    fireEvent.press(screen.getByTestId('nav-kho'));
-    expect(emit).toHaveBeenCalledWith({ type: 'tabPress', target: 'kho-key', canPreventDefault: true });
-    expect(navigateToTab).toHaveBeenCalledWith('kho-key');
+    fireEvent.press(screen.getByTestId('nav-tro-ly'));
+    expect(emit).toHaveBeenCalledWith({ type: 'tabPress', target: 'tro-ly-key', canPreventDefault: true });
+    expect(navigateToTab).toHaveBeenCalledWith('tro-ly-key');
   });
 
   it('rail does not navigate when the pressed tab is already open', async () => {

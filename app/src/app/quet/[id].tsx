@@ -11,7 +11,7 @@ import { IngredientArt, ingredientStageTone, resolveIngredientKind } from '@/com
 import { IngredientSearch, LEVEL_LABEL } from '@/components/pantryForms';
 import { Button, Card, Chip, ErrorBox, Loading, Notice, Row, Screen, Section, Segmented, Sheet, Stepper, T } from '@/components/ui';
 import { useCatalog } from '@/lib/catalog';
-import { goTab } from '@/lib/nav';
+import { goTab, PANTRY_HREF } from '@/lib/nav';
 import { UNIT_LABEL } from '@/lib/pantryDisplay';
 import { useLots, useReference } from '@/lib/queries';
 import { FONT, radius, SHADOW, size, space, TOUCH, useLayout, useScaled, useTheme } from '@/theme';
@@ -309,7 +309,7 @@ export default function ConfirmScan() {
           </Notice>
         </Card>
         <Button label="Quét lại" onPress={() => router.replace({ pathname: '/quet', params: { mode: s.mode } })} />
-        <Button label="Nhập tay vào Tủ lạnh" kind="secondary" onPress={() => goTab('/kho')} />
+        <Button label="Nhập tay vào Tủ lạnh" kind="secondary" onPress={() => goTab(PANTRY_HREF)} />
       </Screen>
     );
   }
@@ -343,7 +343,7 @@ export default function ConfirmScan() {
           </T>
         </Card>
         <Button label="Quét lại" onPress={() => router.replace({ pathname: '/quet', params: { mode: s.mode } })} />
-        <Button label="Mở Tủ lạnh" kind="secondary" onPress={() => goTab('/kho')} />
+        <Button label="Mở Tủ lạnh" kind="secondary" onPress={() => goTab(PANTRY_HREF)} />
       </Screen>
     );
   }
@@ -383,7 +383,7 @@ export default function ConfirmScan() {
           </Notice>
         </Card>
         <Button label="Xem gợi ý nấu ăn" onPress={() => goTab('/mam')} />
-        <Button label="Mở Tủ lạnh" kind="secondary" onPress={() => goTab('/kho')} />
+        <Button label="Mở Tủ lạnh" kind="secondary" onPress={() => goTab(PANTRY_HREF)} />
       </Screen>
     );
   }

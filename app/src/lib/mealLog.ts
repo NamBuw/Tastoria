@@ -32,8 +32,9 @@ export function localDateString(d = new Date()): string {
   return `${y}-${m}-${day}`;
 }
 
+/** ISO week of the local calendar day, so it always contains localDateString(dt). */
 export function isoWeekKey(dt: Date): string {
-  const t = new Date(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate()));
+  const t = new Date(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate()));
   const day = t.getUTCDay() || 7;
   t.setUTCDate(t.getUTCDate() + 4 - day);
   const y = t.getUTCFullYear();
@@ -52,7 +53,8 @@ export function isoWeekBounds(week: string): { start: string; end: string } | nu
   const jan4Day = jan4.getUTCDay() || 7;
   const week1Monday = new Date(jan4.getTime() - (jan4Day - 1) * 86400_000);
   const start = new Date(week1Monday.getTime() + (w - 1) * 7 * 86400_000);
-  if (isoWeekKey(start) !== `${year}-W${String(w).padStart(2, '0')}`) return null;
+  const startLocal = new Date(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate());
+  if (isoWeekKey(startLocal) !== `${year}-W${String(w).padStart(2, '0')}`) return null;
   const end = new Date(start.getTime() + 6 * 86400_000);
   const fmt = (dt: Date) => dt.toISOString().slice(0, 10);
   return { start: fmt(start), end: fmt(end) };

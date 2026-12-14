@@ -17,6 +17,7 @@ import { RecipePhoto } from '@/components/RecipePhoto';
 import { Button, Chip, Columns, ErrorBox, Screen, Skeleton, T } from '@/components/ui';
 import { useCatalog } from '@/lib/catalog';
 import { isoWeekKey, localDateString, useQuickMealLogs } from '@/lib/mealLog';
+import { PANTRY_HREF } from '@/lib/nav';
 import { getProgress } from '@/lib/onboarding';
 import { formatFriendlyQty, type GroupedPantryItem, groupLotsByIngredient } from '@/lib/pantryDisplay';
 import { currentMeal, MEAL_LABEL, qk, useLatestPlan, useLots, useProfile, useShoppingItems } from '@/lib/queries';
@@ -492,7 +493,7 @@ export default function Home() {
           </Pressable>
           <Pressable
             accessibilityRole="link"
-            onPress={() => router.push('/kho')}
+            onPress={() => router.push(PANTRY_HREF)}
             hitSlop={7}
             style={({ pressed }) => ({
               minHeight: k(34),
@@ -522,7 +523,7 @@ export default function Home() {
       {lots.data && groupedLots.length > 0 && soon.length === 0 ? (
         <Pressable
           accessibilityRole="button"
-          onPress={() => router.push('/kho')}
+          onPress={() => router.push(PANTRY_HREF)}
           style={({ pressed }) => [
             styles.allFresh,
             {
@@ -649,7 +650,7 @@ export default function Home() {
             label="Mở Tủ lạnh"
             onPress={() => {
               setLotOpen(null);
-              router.push('/kho');
+              router.push(PANTRY_HREF);
             }}
           />
         }>

@@ -11,7 +11,7 @@ import { DetailModal, DetailRow } from '@/components/DetailModal';
 import { BADGE_LABEL, capitalizeVi, FreshBadge, Icon } from '@/components/domain';
 import { IngredientArt, ingredientStageTone, resolveIngredientKind } from '@/components/IngredientArt';
 import { AddLotSheet, daysAgoIso, PurchaseDate, QuantityEditor } from '@/components/pantryForms';
-import { Button, Chip, Empty, ErrorBox, Loading, Notice, PillTabs, Rise, Row, Screen, Section, Sheet, Skeleton, T } from '@/components/ui';
+import { Button, Chip, Empty, ErrorBox, Loading, Notice, PillTabs, Rise, Row, Section, Sheet, Skeleton, T } from '@/components/ui';
 import { useCatalog } from '@/lib/catalog';
 import { formatFriendlyQty, groupLotsByIngredient, type GroupedPantryItem, type Ingredient, type Lot } from '@/lib/pantryDisplay';
 import { useLots, useShoppingItems } from '@/lib/queries';
@@ -213,8 +213,12 @@ const GroupCard = memo(function GroupCard({
   );
 });
 
-/** Tủ lạnh & Đi chợ (UC14 + UC18): kho nguyên liệu theo lô và danh sách đi chợ cùng chỗ. */
-export default function Pantry() {
+/**
+ * Tủ lạnh & Đi chợ (UC14 + UC18): kho nguyên liệu theo lô và danh sách đi chợ cùng chỗ.
+ * Shown as the "Tủ lạnh" tab of Nấu ăn; `top` (page title and tabs) scrolls with the list. Fill a screen that does
+ * not scroll itself (the list scrolls).
+ */
+export function PantryPanel({ top }: { top?: ReactNode }) {
   const router = useRouter();
   const qc = useQueryClient();
   const catalog = useCatalog();
@@ -287,8 +291,9 @@ export default function Pantry() {
 
   const topShell = (
     <View style={{ gap: k(space.md) }}>
+      {top}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: k(10) }}>
-        <T v="huge" accessibilityRole="header" style={{ flex: 1, minWidth: 0 }}>
+        <T v="title" accessibilityRole="header" style={{ flex: 1, minWidth: 0 }}>
           Tủ lạnh
         </T>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: k(8), flexShrink: 0 }}>
@@ -595,10 +600,10 @@ export default function Pantry() {
   ) : null;
 
   return (
-    <Screen testID="screen-pantry" scroll={false}>
-      {topShell}
+    <View testID="screen-pantry" style={{ flex: 1 }}>
       {tab === 'shopping' ? (
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: k(space.lg), paddingBottom: space.xxl }}>
+          {topShell}
           <Rise key="tab-shopping">
             <ShoppingListBody />
           </Rise>
@@ -611,7 +616,12 @@ export default function Pantry() {
           keyExtractor={(l) => ('kind' in l ? l.id : l.ingredient_id)}
           windowSize={5}
           initialNumToRender={12}
-          ListHeaderComponent={lotsControls}
+          ListHeaderComponent={
+            <View style={{ gap: k(space.md) }}>
+              {topShell}
+              {lotsControls}
+            </View>
+          }
           ListEmptyComponent={emptyEl ?? undefined}
           columnWrapperStyle={cols > 1 ? { gap: k(12) } : undefined}
           contentContainerStyle={{ gap: k(12), paddingBottom: space.xxl }}
@@ -710,7 +720,7 @@ export default function Pantry() {
         </View>
       </DetailModal>
       {editing ? <EditGroupSheet group={editing} onClose={() => setEditing(null)} /> : null}
-    </Screen>
+    </View>
   );
 }
 
