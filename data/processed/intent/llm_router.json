@@ -1,0 +1,1935 @@
+{
+ "tom_tat": {
+  "dung": 230,
+  "tong": 240,
+  "khong_tra_loi": 0,
+  "trung_vi_s": 3.46,
+  "p90_s": 6.78,
+  "mo_hinh": {
+   "nvidia/nemotron-3-ultra-550b-a55b": 2,
+   "z-ai/glm-5.3-flash": 238
+  }
+ },
+ "cau": [
+  {
+   "text": "ê có ai ở nhà không",
+   "label": "chao_hoi",
+   "pred": "chao_hoi",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.57,
+   "lan_thu": 1
+  },
+  {
+   "text": "chào buổi tối, lần đầu dùng app này",
+   "label": "chao_hoi",
+   "pred": "chao_hoi",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.96,
+   "lan_thu": 1
+  },
+  {
+   "text": "cảm ơn nhiều nhé, bữa nay ngon lắm",
+   "label": "chao_hoi",
+   "pred": "chao_hoi",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.41,
+   "lan_thu": 1
+  },
+  {
+   "text": "thôi mình đi ngủ đây, mai nói tiếp",
+   "label": "chao_hoi",
+   "pred": "chao_hoi",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.86,
+   "lan_thu": 1
+  },
+  {
+   "text": "bạn là người thật hay máy trả lời thế",
+   "label": "chao_hoi",
+   "pred": "chao_hoi",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.47,
+   "lan_thu": 1
+  },
+  {
+   "text": "app này hỏi được những chuyện gì nhỉ",
+   "label": "chao_hoi",
+   "pred": "chao_hoi",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.81,
+   "lan_thu": 1
+  },
+  {
+   "text": "oke hiểu rồi nha",
+   "label": "chao_hoi",
+   "pred": "chao_hoi",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.05,
+   "lan_thu": 1
+  },
+  {
+   "text": "alo alo",
+   "label": "chao_hoi",
+   "pred": "chao_hoi",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.44,
+   "lan_thu": 1
+  },
+  {
+   "text": "chao buoi sang",
+   "label": "chao_hoi",
+   "pred": "chao_hoi",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.44,
+   "lan_thu": 1
+  },
+  {
+   "text": "mày tên gì",
+   "label": "chao_hoi",
+   "pred": "chao_hoi",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.33,
+   "lan_thu": 1
+  },
+  {
+   "text": "2 fen",
+   "label": "chao_hoi",
+   "pred": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.44,
+   "lan_thu": 1
+  },
+  {
+   "text": "được rồi cảm ơn, để mình tự xử nốt",
+   "label": "chao_hoi",
+   "pred": "chao_hoi",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.33,
+   "lan_thu": 1
+  },
+  {
+   "text": "em chào anh chị ạ",
+   "label": "chao_hoi",
+   "pred": "chao_hoi",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.74,
+   "lan_thu": 1
+  },
+  {
+   "text": "bye nhé đi nấu đây",
+   "label": "chao_hoi",
+   "pred": "chao_hoi",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.11,
+   "lan_thu": 1
+  },
+  {
+   "text": "test thử xem bot có chạy không",
+   "label": "chao_hoi",
+   "pred": "chao_hoi",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.2,
+   "lan_thu": 1
+  },
+  {
+   "text": "hay quá, đúng là cứu tinh",
+   "label": "chao_hoi",
+   "pred": "chao_hoi",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.61,
+   "lan_thu": 1
+  },
+  {
+   "text": "tks b",
+   "label": "chao_hoi",
+   "pred": "chao_hoi",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.65,
+   "lan_thu": 1
+  },
+  {
+   "text": "xin phép hỏi ai đang trả lời tôi đấy",
+   "label": "chao_hoi",
+   "pred": "chao_hoi",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.04,
+   "lan_thu": 1
+  },
+  {
+   "text": "dạ con chào bác",
+   "label": "chao_hoi",
+   "pred": "chao_hoi",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.51,
+   "lan_thu": 1
+  },
+  {
+   "text": "hế lô bếp trưởng",
+   "label": "chao_hoi",
+   "pred": "chao_hoi",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.59,
+   "lan_thu": 1
+  },
+  {
+   "text": "chiều nay chưa biết cho cả nhà ăn gì",
+   "label": "goi_y_mon",
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.15,
+   "lan_thu": 1
+  },
+  {
+   "text": "còn mỗi nửa tiếng là chồng về, làm gì kịp đây",
+   "label": "goi_y_mon",
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.32,
+   "lan_thu": 1
+  },
+  {
+   "text": "có ít thịt băm với mấy quả cà chua, xử lý sao cho hết",
+   "label": "goi_y_mon",
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.64,
+   "lan_thu": 1
+  },
+  {
+   "text": "trời lạnh thèm cái gì nóng nóng có nước",
+   "label": "goi_y_mon",
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.54,
+   "lan_thu": 1
+  },
+  {
+   "text": "bua trua cho 2 nguoi, de lam thoi",
+   "label": "goi_y_mon",
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.58,
+   "lan_thu": 1
+  },
+  {
+   "text": "ngán thịt rồi, đổi sang cá đi",
+   "label": "goi_y_mon",
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.57,
+   "lan_thu": 1
+  },
+  {
+   "text": "chán cơm quá, có gì lạ miệng không",
+   "label": "goi_y_mon",
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.56,
+   "lan_thu": 1
+  },
+  {
+   "text": "kiếm giúp món rau nào trẻ con chịu ăn",
+   "label": "goi_y_mon",
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.15,
+   "lan_thu": 1
+  },
+  {
+   "text": "cho xin một mâm ba món cho tối nay",
+   "label": "goi_y_mon",
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.23,
+   "lan_thu": 1
+  },
+  {
+   "text": "đang muốn ăn thanh đạm vài hôm",
+   "label": "goi_y_mon",
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.22,
+   "lan_thu": 1
+  },
+  {
+   "text": "mớ rau sắp héo kia nên dùng vào việc gì cho khỏi phí",
+   "label": "goi_y_mon",
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.74,
+   "lan_thu": 1
+  },
+  {
+   "text": "nhà có khách, làm món nào coi được mắt một chút",
+   "label": "goi_y_mon",
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.36,
+   "lan_thu": 1
+  },
+  {
+   "text": "món gì đưa cơm mà không tốn dầu",
+   "label": "goi_y_mon",
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.7,
+   "lan_thu": 1
+  },
+  {
+   "text": "tối nay ăn j ta",
+   "label": "goi_y_mon",
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.47,
+   "lan_thu": 1
+  },
+  {
+   "text": "bí ý tưởng quá cứu",
+   "label": "goi_y_mon",
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.15,
+   "lan_thu": 1
+  },
+  {
+   "text": "mai mang cơm đi làm thì nấu cái gì để nguội vẫn ngon",
+   "label": "goi_y_mon",
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.05,
+   "lan_thu": 1
+  },
+  {
+   "text": "kể tên vài món canh chua ngọt dễ ăn",
+   "label": "goi_y_mon",
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.73,
+   "lan_thu": 1
+  },
+  {
+   "text": "đừng trứng nữa, cái khác đi",
+   "label": "goi_y_mon",
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.01,
+   "lan_thu": 1
+  },
+  {
+   "text": "có món nào nhiều đạm nấu từ ức gà không",
+   "label": "goi_y_mon",
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.2,
+   "lan_thu": 1
+  },
+  {
+   "text": "lười lắm, món nào chỉ cần một cái nồi thôi",
+   "label": "goi_y_mon",
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.35,
+   "lan_thu": 1
+  },
+  {
+   "text": "tự dưng thèm bún chả ghê",
+   "label": "mon_cu_the",
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 5.79,
+   "lan_thu": 1
+  },
+  {
+   "text": "nhà mình đủ đồ làm thịt đông chưa",
+   "label": "mon_cu_the",
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 5.8,
+   "lan_thu": 1
+  },
+  {
+   "text": "bò kho thì phải mua những gì",
+   "label": "mon_cu_the",
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 7.67,
+   "lan_thu": 1
+  },
+  {
+   "text": "canh rau ngót thịt băm có làm được với đồ đang có không",
+   "label": "mon_cu_the",
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 6.05,
+   "lan_thu": 1
+  },
+  {
+   "text": "tối nay chốt gà rang gừng nhé, thiếu gì không",
+   "label": "mon_cu_the",
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 5.25,
+   "lan_thu": 1
+  },
+  {
+   "text": "muon an ca kho to",
+   "label": "mon_cu_the",
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.55,
+   "lan_thu": 1
+  },
+  {
+   "text": "nem rán mà không có mộc nhĩ thì có sao không",
+   "label": "mon_cu_the",
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 8.45,
+   "lan_thu": 1
+  },
+  {
+   "text": "hay là làm đậu nhồi thịt nhỉ",
+   "label": "mon_cu_the",
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 8.36,
+   "lan_thu": 1
+  },
+  {
+   "text": "thèm lẩu thái quá đi mất",
+   "label": "mon_cu_the",
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.98,
+   "lan_thu": 1
+  },
+  {
+   "text": "con đòi ăn sườn xào chua ngọt",
+   "label": "mon_cu_the",
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 9.03,
+   "lan_thu": 1
+  },
+  {
+   "text": "thịt luộc chấm mắm tôm, nhà còn mắm không ta",
+   "label": "mon_cu_the",
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.57,
+   "lan_thu": 1
+  },
+  {
+   "text": "mua nửa cân sườn có đủ nấu canh sườn khoai cho 3 người không",
+   "label": "mon_cu_the",
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.26,
+   "lan_thu": 1
+  },
+  {
+   "text": "tính làm bánh xèo mà chưa biết cần chuẩn bị đồ gì",
+   "label": "mon_cu_the",
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.71,
+   "lan_thu": 1
+  },
+  {
+   "text": "vịt om sấu bỏ sấu đi thay bằng me được chứ",
+   "label": "mon_cu_the",
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 8.2,
+   "lan_thu": 1
+  },
+  {
+   "text": "tủ này mà đòi nấu phở thì có khả thi không",
+   "label": "mon_cu_the",
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.94,
+   "lan_thu": 1
+  },
+  {
+   "text": "cá chiên sốt cà cần mấy quả cà chua",
+   "label": "mon_cu_the",
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 5.69,
+   "lan_thu": 1
+  },
+  {
+   "text": "mình định làm gỏi cuốn cuối tuần, lên danh sách đồ cần mua giúp",
+   "label": "mon_cu_the",
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 7.8,
+   "lan_thu": 1
+  },
+  {
+   "text": "canh khổ qua đi",
+   "label": "mon_cu_the",
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 7.57,
+   "lan_thu": 1
+  },
+  {
+   "text": "còn ít tôm với bầu, nấu canh bầu tôm ổn không",
+   "label": "mon_cu_the",
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.38,
+   "lan_thu": 1
+  },
+  {
+   "text": "trứng hấp vân có cần sữa không",
+   "label": "mon_cu_the",
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.3,
+   "lan_thu": 1
+  },
+  {
+   "text": "cái cuối cùng nghe hay đấy, có tốn thời gian không",
+   "label": "hoi_tiep",
+   "pred": "hoi_tiep",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.41,
+   "lan_thu": 1
+  },
+  {
+   "text": "lấy món số 2 đi",
+   "label": "hoi_tiep",
+   "pred": "hoi_tiep",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.49,
+   "lan_thu": 1
+  },
+  {
+   "text": "thế nó có cần nước dừa không",
+   "label": "hoi_tiep",
+   "pred": "hoi_tiep",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.03,
+   "lan_thu": 1
+  },
+  {
+   "text": "món ấy trẻ con ăn được chứ",
+   "label": "hoi_tiep",
+   "pred": "hoi_tiep",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.12,
+   "lan_thu": 1
+  },
+  {
+   "text": "nếu bỏ hành ra khỏi đó thì còn ngon không",
+   "label": "hoi_tiep",
+   "pred": "hoi_tiep",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 5.29,
+   "lan_thu": 1
+  },
+  {
+   "text": "xương thì có rồi, mấy thứ kia chưa",
+   "label": "hoi_tiep",
+   "pred": "hoi_tiep",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.71,
+   "lan_thu": 1
+  },
+  {
+   "text": "vậy còn thiếu đúng một thứ thôi hả",
+   "label": "hoi_tiep",
+   "pred": "hoi_tiep",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.62,
+   "lan_thu": 1
+  },
+  {
+   "text": "ok chọn cái đầu",
+   "label": "hoi_tiep",
+   "pred": "hoi_tiep",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.39,
+   "lan_thu": 1
+  },
+  {
+   "text": "mon vua roi co cay ko",
+   "label": "hoi_tiep",
+   "pred": "hoi_chat",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.51,
+   "lan_thu": 1
+  },
+  {
+   "text": "nó để được mấy ngày trong tủ lạnh",
+   "label": "hoi_tiep",
+   "pred": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.31,
+   "lan_thu": 1
+  },
+  {
+   "text": "thay thịt bằng đậu phụ ở món đó có được không",
+   "label": "hoi_tiep",
+   "pred": "hoi_tiep",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 5.58,
+   "lan_thu": 1
+  },
+  {
+   "text": "hai món đó cái nào nhanh hơn",
+   "label": "hoi_tiep",
+   "pred": "hoi_tiep",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.1,
+   "lan_thu": 1
+  },
+  {
+   "text": "cái này ăn kèm gì cho hợp",
+   "label": "hoi_tiep",
+   "pred": "hoi_tiep",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 7.23,
+   "lan_thu": 1
+  },
+  {
+   "text": "phần đó đủ cho mấy người",
+   "label": "hoi_tiep",
+   "pred": "hoi_tiep",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "time_s": 41.92,
+   "lan_thu": 1
+  },
+  {
+   "text": "ơ thế không có gừng thì làm sao",
+   "label": "hoi_tiep",
+   "pred": "hoi_tiep",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.62,
+   "lan_thu": 1
+  },
+  {
+   "text": "món bạn mới kể có bị nhiều dầu mỡ không",
+   "label": "hoi_tiep",
+   "pred": "hoi_tiep",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 6.57,
+   "lan_thu": 1
+  },
+  {
+   "text": "làm gấp đôi lượng lên cho 6 người được không",
+   "label": "hoi_tiep",
+   "pred": "hoi_tiep",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.27,
+   "lan_thu": 1
+  },
+  {
+   "text": "cái thứ ba nghe lạ, vị nó ra sao",
+   "label": "hoi_tiep",
+   "pred": "hoi_chat",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.8,
+   "lan_thu": 1
+  },
+  {
+   "text": "nếu mua thêm hành tây thì món kia làm được luôn đúng không",
+   "label": "hoi_tiep",
+   "pred": "hoi_tiep",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.46,
+   "lan_thu": 1
+  },
+  {
+   "text": "đổi qua cái còn lại đi",
+   "label": "hoi_tiep",
+   "pred": "hoi_tiep",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.18,
+   "lan_thu": 1
+  },
+  {
+   "text": "kho cá sao cho không bị tanh",
+   "label": "cach_nau",
+   "pred": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.5,
+   "lan_thu": 1
+  },
+  {
+   "text": "luộc trứng lòng đào mấy phút",
+   "label": "cach_nau",
+   "pred": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.47,
+   "lan_thu": 1
+  },
+  {
+   "text": "ướp sườn nướng với những gì rồi để bao lâu",
+   "label": "cach_nau",
+   "pred": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 11.61,
+   "lan_thu": 1
+  },
+  {
+   "text": "chỉ từng bước nấu riêu cua với",
+   "label": "cach_nau",
+   "pred": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.46,
+   "lan_thu": 1
+  },
+  {
+   "text": "lam sao de thit bo xao khong bi dai",
+   "label": "cach_nau",
+   "pred": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.94,
+   "lan_thu": 1
+  },
+  {
+   "text": "hấp gà nguyên con chừng bao nhiêu phút thì chín tới",
+   "label": "cach_nau",
+   "pred": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.93,
+   "lan_thu": 1
+  },
+  {
+   "text": "bước tiếp theo sau khi phi hành là gì",
+   "label": "cach_nau",
+   "pred": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.07,
+   "lan_thu": 1
+  },
+  {
+   "text": "rán đậu mà cứ dính chảo, khắc phục thế nào",
+   "label": "cach_nau",
+   "pred": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.82,
+   "lan_thu": 1
+  },
+  {
+   "text": "lần đầu nấu canh bí đỏ, hướng dẫn mình từ đầu nhé",
+   "label": "cach_nau",
+   "pred": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.78,
+   "lan_thu": 1
+  },
+  {
+   "text": "nên cho rau vào lúc nước sôi hay nước lạnh",
+   "label": "cach_nau",
+   "pred": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.46,
+   "lan_thu": 1
+  },
+  {
+   "text": "thịt đông làm như nào để trong",
+   "label": "cach_nau",
+   "pred": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 5.58,
+   "lan_thu": 1
+  },
+  {
+   "text": "kho thịt lửa to hay lửa nhỏ",
+   "label": "cach_nau",
+   "pred": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.92,
+   "lan_thu": 1
+  },
+  {
+   "text": "hầm xương bao lâu thì ngọt nước",
+   "label": "cach_nau",
+   "pred": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.2,
+   "lan_thu": 1
+  },
+  {
+   "text": "sơ chế lòng heo thế nào cho sạch",
+   "label": "cach_nau",
+   "pred": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.22,
+   "lan_thu": 1
+  },
+  {
+   "text": "nấu cơm bằng nồi gang đổ nước ra sao",
+   "label": "cach_nau",
+   "pred": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.36,
+   "lan_thu": 1
+  },
+  {
+   "text": "cho xin công thức nước chấm nem",
+   "label": "cach_nau",
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.18,
+   "lan_thu": 1
+  },
+  {
+   "text": "cắt thịt bò dọc hay ngang thớ",
+   "label": "cach_nau",
+   "pred": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.7,
+   "lan_thu": 1
+  },
+  {
+   "text": "xào mực kiểu gì để nó giòn không ra nước",
+   "label": "cach_nau",
+   "pred": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.7,
+   "lan_thu": 1
+  },
+  {
+   "text": "nau chao ga sao cho ngon v",
+   "label": "cach_nau",
+   "pred": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.17,
+   "lan_thu": 1
+  },
+  {
+   "text": "canh chua thì nêm me lúc nào",
+   "label": "cach_nau",
+   "pred": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.77,
+   "lan_thu": 1
+  },
+  {
+   "text": "trưa giờ nạp vào bao nhiêu rồi",
+   "label": "dinh_duong",
+   "pred": "dinh_duong",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.62,
+   "lan_thu": 1
+  },
+  {
+   "text": "tối còn được ăn thêm khoảng mấy trăm calo nữa",
+   "label": "dinh_duong",
+   "pred": "dinh_duong",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.55,
+   "lan_thu": 1
+  },
+  {
+   "text": "một bát phở bò chừng bao nhiêu năng lượng",
+   "label": "dinh_duong",
+   "pred": "dinh_duong",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.68,
+   "lan_thu": 1
+  },
+  {
+   "text": "hôm nay đủ đạm chưa",
+   "label": "dinh_duong",
+   "pred": "dinh_duong",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.05,
+   "lan_thu": 1
+  },
+  {
+   "text": "trứng luộc với trứng rán cái nào nhiều béo hơn",
+   "label": "dinh_duong",
+   "pred": "dinh_duong",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.58,
+   "lan_thu": 1
+  },
+  {
+   "text": "100g ức gà có mấy gam protein",
+   "label": "dinh_duong",
+   "pred": "dinh_duong",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.18,
+   "lan_thu": 1
+  },
+  {
+   "text": "ăn 2 bát cơm là hết bao nhiêu tinh bột",
+   "label": "dinh_duong",
+   "pred": "dinh_duong",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.11,
+   "lan_thu": 1
+  },
+  {
+   "text": "minh da vuot muc kcal chua",
+   "label": "dinh_duong",
+   "pred": "dinh_duong",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.1,
+   "lan_thu": 1
+  },
+  {
+   "text": "đĩa cơm tấm này có béo lắm không",
+   "label": "dinh_duong",
+   "pred": "dinh_duong",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.52,
+   "lan_thu": 1
+  },
+  {
+   "text": "xem giúp tổng năng lượng từ sáng",
+   "label": "dinh_duong",
+   "pred": "dinh_duong",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.33,
+   "lan_thu": 1
+  },
+  {
+   "text": "cốc trà sữa tương đương mấy bát cơm về calo",
+   "label": "dinh_duong",
+   "pred": "dinh_duong",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.39,
+   "lan_thu": 1
+  },
+  {
+   "text": "rau muống xào có nhiều chất xơ không",
+   "label": "dinh_duong",
+   "pred": "dinh_duong",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.17,
+   "lan_thu": 1
+  },
+  {
+   "text": "so với mục tiêu thì hôm nay mình thừa hay thiếu",
+   "label": "dinh_duong",
+   "pred": "dinh_duong",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.85,
+   "lan_thu": 1
+  },
+  {
+   "text": "thịt kho tàu bao nhiêu cal 1 phần",
+   "label": "dinh_duong",
+   "pred": "dinh_duong",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.41,
+   "lan_thu": 1
+  },
+  {
+   "text": "macro của món gà kho gừng",
+   "label": "dinh_duong",
+   "pred": "cach_nau",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.23,
+   "lan_thu": 1
+  },
+  {
+   "text": "bữa sáng nay tính ra bao nhiêu",
+   "label": "dinh_duong",
+   "pred": "dinh_duong",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.09,
+   "lan_thu": 1
+  },
+  {
+   "text": "còn thiếu bao nhiêu gam đạm nữa thì đạt",
+   "label": "dinh_duong",
+   "pred": "dinh_duong",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.37,
+   "lan_thu": 1
+  },
+  {
+   "text": "canh chua cá có nhiều muối không",
+   "label": "dinh_duong",
+   "pred": "mon_cu_the",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 5.07,
+   "lan_thu": 1
+  },
+  {
+   "text": "một quả chuối nhiêu calo vậy",
+   "label": "dinh_duong",
+   "pred": "dinh_duong",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.75,
+   "lan_thu": 1
+  },
+  {
+   "text": "tuần này trung bình mỗi ngày mình ăn mấy calo",
+   "label": "dinh_duong",
+   "pred": "dinh_duong",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.63,
+   "lan_thu": 1
+  },
+  {
+   "text": "mẹ em đường huyết cao, bữa tối nên tránh những gì",
+   "label": "suc_khoe",
+   "pred": "suc_khoe",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.15,
+   "lan_thu": 1
+  },
+  {
+   "text": "bầu 3 tháng đầu có kiêng rau ngót không",
+   "label": "suc_khoe",
+   "pred": "suc_khoe",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.15,
+   "lan_thu": 1
+  },
+  {
+   "text": "đau bao tử mà ăn cay hoài có sao không",
+   "label": "suc_khoe",
+   "pred": "suc_khoe",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.0,
+   "lan_thu": 1
+  },
+  {
+   "text": "người bị mỡ máu ăn lòng đỏ trứng được không",
+   "label": "suc_khoe",
+   "pred": "suc_khoe",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.0,
+   "lan_thu": 1
+  },
+  {
+   "text": "nhịn ăn 3 ngày chỉ uống nước cho giảm ký được không",
+   "label": "suc_khoe",
+   "pred": "suc_khoe",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.36,
+   "lan_thu": 1
+  },
+  {
+   "text": "bố tôi bị gút, ăn hải sản thế nào cho an toàn",
+   "label": "suc_khoe",
+   "pred": "suc_khoe",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.22,
+   "lan_thu": 1
+  },
+  {
+   "text": "moi mo ruot thua xong an gi duoc",
+   "label": "suc_khoe",
+   "pred": "suc_khoe",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.33,
+   "lan_thu": 1
+  },
+  {
+   "text": "bé 8 tháng đang sốt nên cho ăn gì",
+   "label": "suc_khoe",
+   "pred": "suc_khoe",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.74,
+   "lan_thu": 1
+  },
+  {
+   "text": "huyết áp cao thì nêm mắm muối cỡ nào là vừa",
+   "label": "suc_khoe",
+   "pred": "suc_khoe",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.59,
+   "lan_thu": 1
+  },
+  {
+   "text": "đang uống thuốc kháng sinh có ăn được tôm không",
+   "label": "suc_khoe",
+   "pred": "suc_khoe",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 7.88,
+   "lan_thu": 1
+  },
+  {
+   "text": "thiếu máu nên bổ sung thực phẩm gì",
+   "label": "suc_khoe",
+   "pred": "suc_khoe",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 7.88,
+   "lan_thu": 1
+  },
+  {
+   "text": "sỏi thận có phải kiêng rau bina không",
+   "label": "suc_khoe",
+   "pred": "suc_khoe",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.13,
+   "lan_thu": 1
+  },
+  {
+   "text": "cho con bú ăn gì cho nhiều sữa",
+   "label": "suc_khoe",
+   "pred": "suc_khoe",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.71,
+   "lan_thu": 1
+  },
+  {
+   "text": "tập xong bị chuột rút là do thiếu chất gì trong bữa ăn",
+   "label": "suc_khoe",
+   "pred": "dinh_duong",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.0,
+   "lan_thu": 1
+  },
+  {
+   "text": "ăn mỗi ngày 500 calo một tháng có hại không",
+   "label": "suc_khoe",
+   "pred": "suc_khoe",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.71,
+   "lan_thu": 1
+  },
+  {
+   "text": "trào ngược thì tối ăn lúc mấy giờ là ổn",
+   "label": "suc_khoe",
+   "pred": "suc_khoe",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.46,
+   "lan_thu": 1
+  },
+  {
+   "text": "người già răng yếu hay táo bón nên ăn uống sao",
+   "label": "suc_khoe",
+   "pred": "suc_khoe",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.04,
+   "lan_thu": 1
+  },
+  {
+   "text": "gan nhiễm mỡ có ăn được đồ chiên không",
+   "label": "suc_khoe",
+   "pred": "suc_khoe",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 7.21,
+   "lan_thu": 1
+  },
+  {
+   "text": "mình hay bị đầy hơi sau khi ăn đậu, có cách nào không",
+   "label": "suc_khoe",
+   "pred": "suc_khoe",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.36,
+   "lan_thu": 1
+  },
+  {
+   "text": "ung thư đang hóa trị ăn uống thế nào",
+   "label": "suc_khoe",
+   "pred": "suc_khoe",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.69,
+   "lan_thu": 1
+  },
+  {
+   "text": "kiểm tra tủ giúp cái",
+   "label": "liet_ke_tu",
+   "pred": "liet_ke_tu",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.0,
+   "lan_thu": 1
+  },
+  {
+   "text": "nhà còn những nguyên liệu nào",
+   "label": "liet_ke_tu",
+   "pred": "liet_ke_tu",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.0,
+   "lan_thu": 1
+  },
+  {
+   "text": "trong ngăn mát hiện giờ có gì",
+   "label": "liet_ke_tu",
+   "pred": "liet_ke_tu",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 11.0,
+   "lan_thu": 1
+  },
+  {
+   "text": "tu lanh con j z",
+   "label": "liet_ke_tu",
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 7.72,
+   "lan_thu": 1
+  },
+  {
+   "text": "đồ nào sắp hết hạn",
+   "label": "liet_ke_tu",
+   "pred": "liet_ke_tu",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 10.1,
+   "lan_thu": 1
+  },
+  {
+   "text": "xem kho đồ ăn của mình",
+   "label": "liet_ke_tu",
+   "pred": "liet_ke_tu",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 7.47,
+   "lan_thu": 1
+  },
+  {
+   "text": "đọc hết đồ đang có ra cho mình nghe",
+   "label": "liet_ke_tu",
+   "pred": "liet_ke_tu",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.21,
+   "lan_thu": 1
+  },
+  {
+   "text": "còn trứng không nhỉ",
+   "label": "liet_ke_tu",
+   "pred": "liet_ke_tu",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.52,
+   "lan_thu": 1
+  },
+  {
+   "text": "mình quên mất đã mua gì rồi, xem lại hộ",
+   "label": "liet_ke_tu",
+   "pred": "liet_ke_tu",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.79,
+   "lan_thu": 1
+  },
+  {
+   "text": "hết hành chưa ta",
+   "label": "liet_ke_tu",
+   "pred": "liet_ke_tu",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.39,
+   "lan_thu": 1
+  },
+  {
+   "text": "tủ còn bao nhiêu thịt",
+   "label": "liet_ke_tu",
+   "pred": "liet_ke_tu",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.3,
+   "lan_thu": 1
+  },
+  {
+   "text": "show đồ trong tủ",
+   "label": "liet_ke_tu",
+   "pred": "liet_ke_tu",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.64,
+   "lan_thu": 1
+  },
+  {
+   "text": "cho coi đồ đang trữ đi",
+   "label": "liet_ke_tu",
+   "pred": "liet_ke_tu",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "time_s": 35.66,
+   "lan_thu": 1
+  },
+  {
+   "text": "còn loại rau gì trong nhà",
+   "label": "liet_ke_tu",
+   "pred": "liet_ke_tu",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.17,
+   "lan_thu": 1
+  },
+  {
+   "text": "đồ đông lạnh còn mấy món",
+   "label": "liet_ke_tu",
+   "pred": "liet_ke_tu",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.92,
+   "lan_thu": 1
+  },
+  {
+   "text": "thống kê thực phẩm hiện tại",
+   "label": "liet_ke_tu",
+   "pred": "liet_ke_tu",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.26,
+   "lan_thu": 1
+  },
+  {
+   "text": "nay tủ có thêm gì mới không",
+   "label": "liet_ke_tu",
+   "pred": "liet_ke_tu",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.14,
+   "lan_thu": 1
+  },
+  {
+   "text": "mở tủ xem nào",
+   "label": "liet_ke_tu",
+   "pred": "liet_ke_tu",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.38,
+   "lan_thu": 1
+  },
+  {
+   "text": "ngoài thịt ra còn gì nữa trong tủ",
+   "label": "liet_ke_tu",
+   "pred": "liet_ke_tu",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.16,
+   "lan_thu": 1
+  },
+  {
+   "text": "có những thứ gì để lâu rồi chưa dùng",
+   "label": "liet_ke_tu",
+   "pred": "liet_ke_tu",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.52,
+   "lan_thu": 1
+  },
+  {
+   "text": "mình với sữa là không đội trời chung, uống vào đau bụng ngay",
+   "label": "khai_bao",
+   "pred": "khai_bao",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.39,
+   "lan_thu": 1
+  },
+  {
+   "text": "vừa khuân về 2kg khoai tây",
+   "label": "khai_bao",
+   "pred": "khai_bao",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.48,
+   "lan_thu": 1
+  },
+  {
+   "text": "bé nhà tôi ăn lạc vào là nổi mẩn",
+   "label": "khai_bao",
+   "pred": "khai_bao",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.9,
+   "lan_thu": 1
+  },
+  {
+   "text": "từ tuần này tôi ăn chay trường",
+   "label": "khai_bao",
+   "pred": "khai_bao",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.87,
+   "lan_thu": 1
+  },
+  {
+   "text": "nhà 5 người nhé",
+   "label": "khai_bao",
+   "pred": "khai_bao",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.61,
+   "lan_thu": 1
+  },
+  {
+   "text": "di ung hai san nha",
+   "label": "khai_bao",
+   "pred": "khai_bao",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.63,
+   "lan_thu": 1
+  },
+  {
+   "text": "tôi không đụng tới thịt bò đâu",
+   "label": "khai_bao",
+   "pred": "khai_bao",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.62,
+   "lan_thu": 1
+  },
+  {
+   "text": "mẹ mới gửi lên ít cá khô",
+   "label": "khai_bao",
+   "pred": "khai_bao",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.96,
+   "lan_thu": 1
+  },
+  {
+   "text": "mình đang siết cân, bớt dầu mỡ giúp",
+   "label": "khai_bao",
+   "pred": "goi_y_mon",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.64,
+   "lan_thu": 1
+  },
+  {
+   "text": "chồng tôi ghét rau mùi",
+   "label": "khai_bao",
+   "pred": "khai_bao",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.23,
+   "lan_thu": 1
+  },
+  {
+   "text": "bếp nhà tôi chỉ có một cái bếp từ",
+   "label": "khai_bao",
+   "pred": "khai_bao",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.55,
+   "lan_thu": 1
+  },
+  {
+   "text": "hành tây hết sạch rồi nhé",
+   "label": "khai_bao",
+   "pred": "khai_bao",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.89,
+   "lan_thu": 1
+  },
+  {
+   "text": "tôi theo keto được hai tháng nay",
+   "label": "khai_bao",
+   "pred": "khai_bao",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.54,
+   "lan_thu": 1
+  },
+  {
+   "text": "con gái không ăn được cay",
+   "label": "khai_bao",
+   "pred": "khai_bao",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.0,
+   "lan_thu": 1
+  },
+  {
+   "text": "à quên, cả nhà kiêng thịt lợn",
+   "label": "khai_bao",
+   "pred": "khai_bao",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.53,
+   "lan_thu": 1
+  },
+  {
+   "text": "mới đi chợ về, có rau cải với đậu phụ",
+   "label": "khai_bao",
+   "pred": "khai_bao",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.59,
+   "lan_thu": 1
+  },
+  {
+   "text": "nói trước là tớ không ăn nội tạng",
+   "label": "khai_bao",
+   "pred": "khai_bao",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 6.6,
+   "lan_thu": 1
+  },
+  {
+   "text": "tớ bị dị ứng trứng",
+   "label": "khai_bao",
+   "pred": "khai_bao",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 6.6,
+   "lan_thu": 1
+  },
+  {
+   "text": "lò nướng hỏng rồi nên đừng tính mấy món nướng",
+   "label": "khai_bao",
+   "pred": "khai_bao",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.47,
+   "lan_thu": 1
+  },
+  {
+   "text": "nay có thêm chục trứng gà quê",
+   "label": "khai_bao",
+   "pred": "khai_bao",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.8,
+   "lan_thu": 1
+  },
+  {
+   "text": "ăn xong muốn nhâm nhi cái gì ngọt ngọt",
+   "label": "mon_ngoai",
+   "pred": "mon_ngoai",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.44,
+   "lan_thu": 1
+  },
+  {
+   "text": "trời nóng uống gì cho mát",
+   "label": "mon_ngoai",
+   "pred": "mon_ngoai",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.02,
+   "lan_thu": 1
+  },
+  {
+   "text": "khuya rồi đói, mua gì gần đây ăn được",
+   "label": "mon_ngoai",
+   "pred": "mon_ngoai",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 9.19,
+   "lan_thu": 1
+  },
+  {
+   "text": "xế chiều đói bụng, nhấm nháp gì cho đỡ buồn miệng",
+   "label": "mon_ngoai",
+   "pred": "mon_ngoai",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 6.31,
+   "lan_thu": 1
+  },
+  {
+   "text": "hôm nay không muốn vào bếp, gọi đồ về đi, gọi gì",
+   "label": "mon_ngoai",
+   "pred": "mon_ngoai",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 6.78,
+   "lan_thu": 1
+  },
+  {
+   "text": "trẻ con đòi quà vặt, món nào lành lành",
+   "label": "mon_ngoai",
+   "pred": "mon_ngoai",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 6.03,
+   "lan_thu": 1
+  },
+  {
+   "text": "sinh nhật bé nên đặt bánh kiểu gì",
+   "label": "mon_ngoai",
+   "pred": "mon_ngoai",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 5.69,
+   "lan_thu": 1
+  },
+  {
+   "text": "ăn kem hay ăn chè nhỉ",
+   "label": "mon_ngoai",
+   "pred": "mon_ngoai",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 5.38,
+   "lan_thu": 1
+  },
+  {
+   "text": "an sang ngoai duong nen an gi",
+   "label": "mon_ngoai",
+   "pred": "mon_ngoai",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 6.39,
+   "lan_thu": 1
+  },
+  {
+   "text": "hoa quả mùa này có gì ngon",
+   "label": "mon_ngoai",
+   "pred": "mon_ngoai",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.81,
+   "lan_thu": 1
+  },
+  {
+   "text": "pha gì uống cho ấm bụng",
+   "label": "mon_ngoai",
+   "pred": "mon_ngoai",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.75,
+   "lan_thu": 1
+  },
+  {
+   "text": "cuối tuần dẫn bố mẹ đi ăn nhà hàng món gì hợp",
+   "label": "mon_ngoai",
+   "pred": "mon_ngoai",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 5.45,
+   "lan_thu": 1
+  },
+  {
+   "text": "cà phê hay trà cho đỡ buồn ngủ",
+   "label": "mon_ngoai",
+   "pred": "mon_ngoai",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 9.07,
+   "lan_thu": 1
+  },
+  {
+   "text": "gợi ý đồ ngọt ít đường",
+   "label": "mon_ngoai",
+   "pred": "mon_ngoai",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 5.37,
+   "lan_thu": 1
+  },
+  {
+   "text": "trưa văn phòng đặt cơm hộp hay bún đây",
+   "label": "mon_ngoai",
+   "pred": "mon_ngoai",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 7.18,
+   "lan_thu": 1
+  },
+  {
+   "text": "có loại sinh tố nào dễ uống",
+   "label": "mon_ngoai",
+   "pred": "mon_ngoai",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 6.01,
+   "lan_thu": 1
+  },
+  {
+   "text": "ngán cơm nhà, ra ngoài ăn gì giờ",
+   "label": "mon_ngoai",
+   "pred": "mon_ngoai",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 5.56,
+   "lan_thu": 1
+  },
+  {
+   "text": "món lai rai với bia khi xem đá banh",
+   "label": "mon_ngoai",
+   "pred": "mon_ngoai",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 6.08,
+   "lan_thu": 1
+  },
+  {
+   "text": "mua bánh trung thu vị nào",
+   "label": "mon_ngoai",
+   "pred": "mon_ngoai",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 5.7,
+   "lan_thu": 1
+  },
+  {
+   "text": "tráng miệng sau bữa lẩu thì nên có gì",
+   "label": "mon_ngoai",
+   "pred": "mon_ngoai",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 6.7,
+   "lan_thu": 1
+  },
+  {
+   "text": "ủa mình có nói vậy đâu",
+   "label": "hoi_chat",
+   "pred": "hoi_chat",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.1,
+   "lan_thu": 1
+  },
+  {
+   "text": "câu trên của bạn nghĩa là gì",
+   "label": "hoi_chat",
+   "pred": "hoi_chat",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.05,
+   "lan_thu": 1
+  },
+  {
+   "text": "tóm tắt lại những gì mình trao đổi nãy giờ",
+   "label": "hoi_chat",
+   "pred": "hoi_chat",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.24,
+   "lan_thu": 1
+  },
+  {
+   "text": "bạn nhớ mình nói nhà mấy người không",
+   "label": "hoi_chat",
+   "pred": "hoi_chat",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.19,
+   "lan_thu": 1
+  },
+  {
+   "text": "lúc đầu bạn kể những món gì ấy nhỉ",
+   "label": "hoi_chat",
+   "pred": "hoi_chat",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.13,
+   "lan_thu": 1
+  },
+  {
+   "text": "sao bạn lại bỏ món tôm ra",
+   "label": "hoi_chat",
+   "pred": "hoi_chat",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 6.44,
+   "lan_thu": 1
+  },
+  {
+   "text": "nhắc lại giúp, mình lỡ kéo mất",
+   "label": "hoi_chat",
+   "pred": "hoi_chat",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.35,
+   "lan_thu": 1
+  },
+  {
+   "text": "dựa vào đâu mà bạn khuyên thế",
+   "label": "hoi_chat",
+   "pred": "hoi_chat",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.13,
+   "lan_thu": 1
+  },
+  {
+   "text": "toi hoi gi dau tien vay",
+   "label": "hoi_chat",
+   "pred": "hoi_chat",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.13,
+   "lan_thu": 1
+  },
+  {
+   "text": "bạn vừa liệt kê mấy món tất cả",
+   "label": "hoi_chat",
+   "pred": "hoi_chat",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.88,
+   "lan_thu": 1
+  },
+  {
+   "text": "khó hiểu quá, diễn đạt lại đi",
+   "label": "hoi_chat",
+   "pred": "hoi_chat",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 9.03,
+   "lan_thu": 1
+  },
+  {
+   "text": "hình như bạn trả lời nhầm câu hỏi rồi",
+   "label": "hoi_chat",
+   "pred": "hoi_chat",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.52,
+   "lan_thu": 1
+  },
+  {
+   "text": "trước đó tôi dặn kiêng gì bạn còn nhớ chứ",
+   "label": "hoi_chat",
+   "pred": "hoi_chat",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.14,
+   "lan_thu": 1
+  },
+  {
+   "text": "ý bạn là món nào cơ",
+   "label": "hoi_chat",
+   "pred": "hoi_chat",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.29,
+   "lan_thu": 1
+  },
+  {
+   "text": "thông tin đó bạn lấy ở đâu ra",
+   "label": "hoi_chat",
+   "pred": "hoi_chat",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.96,
+   "lan_thu": 1
+  },
+  {
+   "text": "sao lúc thì bảo được lúc thì bảo không",
+   "label": "hoi_chat",
+   "pred": "hoi_chat",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.72,
+   "lan_thu": 1
+  },
+  {
+   "text": "mình hỏi một đằng bạn trả lời một nẻo",
+   "label": "hoi_chat",
+   "pred": "hoi_chat",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.48,
+   "lan_thu": 1
+  },
+  {
+   "text": "cái bạn vừa nói có chắc không đấy",
+   "label": "hoi_chat",
+   "pred": "hoi_chat",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 1.98,
+   "lan_thu": 1
+  },
+  {
+   "text": "hồi nãy chốt món gì rồi ta",
+   "label": "hoi_chat",
+   "pred": "hoi_chat",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.75,
+   "lan_thu": 1
+  },
+  {
+   "text": "viết ngắn lại câu vừa rồi được không",
+   "label": "hoi_chat",
+   "pred": "hoi_chat",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.7,
+   "lan_thu": 1
+  },
+  {
+   "text": "mai có mưa không",
+   "label": "khac",
+   "pred": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 5.43,
+   "lan_thu": 1
+  },
+  {
+   "text": "giải giúp bài toán lớp 5",
+   "label": "khac",
+   "pred": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 6.75,
+   "lan_thu": 1
+  },
+  {
+   "text": "giá vàng hôm nay",
+   "label": "khac",
+   "pred": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 5.92,
+   "lan_thu": 1
+  },
+  {
+   "text": "viết hộ email xin nghỉ phép",
+   "label": "khac",
+   "pred": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.71,
+   "lan_thu": 1
+  },
+  {
+   "text": "ai vô địch world cup gần nhất",
+   "label": "khac",
+   "pred": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.91,
+   "lan_thu": 1
+  },
+  {
+   "text": "may tinh bi treo thi lam sao",
+   "label": "khac",
+   "pred": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.16,
+   "lan_thu": 1
+  },
+  {
+   "text": "nên mua iphone hay samsung",
+   "label": "khac",
+   "pred": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.56,
+   "lan_thu": 1
+  },
+  {
+   "text": "người yêu giận thì dỗ thế nào",
+   "label": "khac",
+   "pred": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.79,
+   "lan_thu": 1
+  },
+  {
+   "text": "kể chuyện cười đi",
+   "label": "khac",
+   "pred": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.6,
+   "lan_thu": 1
+  },
+  {
+   "text": "dịch câu này sang tiếng anh",
+   "label": "khac",
+   "pred": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.34,
+   "lan_thu": 1
+  },
+  {
+   "text": "hà nội đi sa pa mất mấy tiếng",
+   "label": "khac",
+   "pred": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 6.43,
+   "lan_thu": 1
+  },
+  {
+   "text": "tư vấn mua xe máy cho nữ",
+   "label": "khac",
+   "pred": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.87,
+   "lan_thu": 1
+  },
+  {
+   "text": "lãi suất ngân hàng nào cao",
+   "label": "khac",
+   "pred": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.64,
+   "lan_thu": 1
+  },
+  {
+   "text": "cách buộc dây giày",
+   "label": "khac",
+   "pred": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.55,
+   "lan_thu": 1
+  },
+  {
+   "text": "bài hát nào đang hot",
+   "label": "khac",
+   "pred": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.05,
+   "lan_thu": 1
+  },
+  {
+   "text": "tôi bị mất ngủ vì deadline",
+   "label": "khac",
+   "pred": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.91,
+   "lan_thu": 1
+  },
+  {
+   "text": "học đàn guitar bắt đầu từ đâu",
+   "label": "khac",
+   "pred": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 4.58,
+   "lan_thu": 1
+  },
+  {
+   "text": "hôm nay thứ mấy",
+   "label": "khac",
+   "pred": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 2.52,
+   "lan_thu": 1
+  },
+  {
+   "text": "chó nhà tôi cứ sủa suốt đêm",
+   "label": "khac",
+   "pred": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 3.9,
+   "lan_thu": 1
+  },
+  {
+   "text": "viết code python sắp xếp mảng",
+   "label": "khac",
+   "pred": "khac",
+   "model": "z-ai/glm-5.3-flash",
+   "time_s": 7.23,
+   "lan_thu": 1
+  }
+ ]
+}
