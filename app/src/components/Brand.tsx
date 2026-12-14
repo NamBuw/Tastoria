@@ -280,7 +280,7 @@ export function recipePhotoFor(
 
   // Seafood & fish
   if (has('mực', 'bạch tuộc')) return FOOD_PHOTOS.mucXao;
-  if (has('tôm', 'tép') && !has('chả giò', 'nem', 'mắm tôm')) return FOOD_PHOTOS.tomRim;
+  if (has('tôm', 'tép') && !has('chả giò', 'nem', 'mắm tôm', 'mắm tép')) return FOOD_PHOTOS.tomRim;
   if (has('cua', 'ghẹ', 'ngao', 'nghêu', 'hến', 'sò', 'ốc', 'hàu', 'trai', 'rạm', 'ếch')) {
     return FOOD_PHOTOS.haiSanHap;
   }

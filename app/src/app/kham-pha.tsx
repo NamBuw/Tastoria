@@ -1,6 +1,5 @@
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { FlatList, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, type TextStyle, View } from 'react-native';
@@ -10,6 +9,7 @@ import { errorText } from '@/api/errors';
 import { useSession } from '@/auth/session';
 import { recipePhotoFor } from '@/components/Brand';
 import { Icon, SLOT_LABEL } from '@/components/domain';
+import { RecipePhoto } from '@/components/RecipePhoto';
 import { Button, Card, Chip, Empty, ErrorBox, Loading, Notice, Row, Screen, T } from '@/components/ui';
 import { useCatalog } from '@/lib/catalog';
 import { qk, useLots, useReference } from '@/lib/queries';
@@ -41,7 +41,7 @@ const RecipeCard = memo(function RecipeCard({
   const k = useScaled();
   const ratio = recipe.pantry_match_ratio;
   const fullMatch = ratio != null && ratio >= 1;
-  const photo = recipePhotoFor(recipe.name_vi, recipe.slot, recipe.method_code);
+  const hasPhoto = Boolean(recipePhotoFor(recipe.name_vi, recipe.slot, recipe.method_code));
   const slotIcon = recipe.slot === 'rau' ? 'leaf' : recipe.slot === 'canh' ? 'pot' : 'meat';
 
   const matchPill =
@@ -79,11 +79,12 @@ const RecipeCard = memo(function RecipeCard({
           justifyContent: 'space-between',
           boxShadow: scheme === 'light' ? SHADOW.card : 'none',
         }}>
-        {photo ? (
+        {hasPhoto ? (
           <View style={{ position: 'relative' }}>
-            <Image
-              source={photo}
-              contentFit="cover"
+            <RecipePhoto
+              name={recipe.name_vi}
+              slot={recipe.slot}
+              methodCode={recipe.method_code}
               style={{ width: '100%', height: k(148), backgroundColor: c.surfaceAlt }}
               accessibilityLabel={recipe.name_vi}
             />

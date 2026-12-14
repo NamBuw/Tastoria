@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
@@ -7,6 +6,7 @@ import { FONT, radius, space, TOUCH, useTheme, useUiScale } from '@/theme';
 
 import { SVG_HIDDEN } from './a11y';
 import { recipePhotoFor } from './Brand';
+import { RecipePhoto } from './RecipePhoto';
 import { T } from './ui';
 
 // ---- freshness ----------------------------------------------------------------------------------
@@ -130,7 +130,7 @@ export function Tray({
       </View>
 
       {sorted.map((it, idx) => {
-        const photo = recipePhotoFor(it.recipe_name_vi, it.slot);
+        const hasPhoto = Boolean(recipePhotoFor(it.recipe_name_vi, it.slot));
         const content = (
           <View
             style={{
@@ -143,10 +143,10 @@ export function Tray({
               borderTopColor: c.hairline,
               minHeight: TOUCH,
             }}>
-            {photo ? (
-              <Image
-                source={photo}
-                contentFit="cover"
+            {hasPhoto ? (
+              <RecipePhoto
+                name={it.recipe_name_vi}
+                slot={it.slot}
                 style={{ width: compact ? 44 : 52, height: compact ? 44 : 52, borderRadius: radius.sm, backgroundColor: c.surface }}
                 accessibilityLabel={it.recipe_name_vi}
               />

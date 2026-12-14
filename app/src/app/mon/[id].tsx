@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
-import { Image } from 'expo-image';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -15,6 +14,7 @@ import { DetailModal, DetailRow } from '@/components/DetailModal';
 import { Icon, SLOT_LABEL } from '@/components/domain';
 import { IngredientArt, ingredientStageTone, resolveIngredientKind } from '@/components/IngredientArt';
 import { MacroPieLedger } from '@/components/MacroPieLedger';
+import { RecipePhoto } from '@/components/RecipePhoto';
 import { Button, Columns, ErrorBox, Loading, Notice, Row, Screen, Stepper, T } from '@/components/ui';
 import { useCatalog } from '@/lib/catalog';
 import { addQuickMealLog, defaultMealSlot, MEAL_SLOT_LABEL, type QuickMealLogEntry, removeQuickMealLog } from '@/lib/mealLog';
@@ -495,7 +495,7 @@ export default function RecipeDetail() {
   );
 
   const methodName = ref.data?.cooking_methods?.find((m) => m.code === r.method_code)?.name_vi ?? r.method_code;
-  const heroPhoto = recipePhotoFor(r.name_vi, r.slot, r.method_code);
+  const hasHeroPhoto = Boolean(recipePhotoFor(r.name_vi, r.slot, r.method_code));
   const slotEmblem = r.slot === 'rau' ? 'leaf' : r.slot === 'canh' ? 'flame' : 'pot';
 
   return (
@@ -539,14 +539,20 @@ export default function RecipeDetail() {
         style={[
           styles.hero,
           {
-            height: k(heroPhoto ? (isDesktop ? 280 : 236) : 168),
+            height: k(hasHeroPhoto ? (isDesktop ? 280 : 236) : 168),
             borderRadius: k(24),
             backgroundColor: scheme === 'dark' ? c.surfaceAlt : c.espresso,
             boxShadow: scheme === 'light' ? SHADOW.hero : 'none',
           },
         ]}>
-        {heroPhoto ? (
-          <Image source={heroPhoto} contentFit="cover" style={StyleSheet.absoluteFill} accessibilityLabel={`Ảnh món ${r.name_vi}`} />
+        {hasHeroPhoto ? (
+          <RecipePhoto
+            name={r.name_vi}
+            slot={r.slot}
+            methodCode={r.method_code}
+            style={StyleSheet.absoluteFill}
+            accessibilityLabel={`Ảnh món ${r.name_vi}`}
+          />
         ) : (
           <View
             style={{

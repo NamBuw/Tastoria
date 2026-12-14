@@ -2,7 +2,7 @@
   "expo": {
     "name": "Mỹ Vị",
     "slug": "tastoria",
-    "version": "0.1.8",
+    "version": "0.1.9",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "tastoria",
@@ -10,7 +10,7 @@
     "backgroundColor": "#EFE5D8",
     "android": {
       "package": "net.ctslab.tastoria",
-      "versionCode": 9,
+      "versionCode": 10,
       "adaptiveIcon": {
         "backgroundColor": "#EFE5D8",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

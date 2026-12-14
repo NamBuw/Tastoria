@@ -18,6 +18,7 @@ export function DetailModal({
   title,
   kicker,
   photo,
+  fallbackPhoto,
   children,
   actions,
   testID,
@@ -29,6 +30,7 @@ export function DetailModal({
   /** Small coloured line above the title, e.g. "Món rau · 10 phút". */
   kicker?: string;
   photo?: ImageSource | number | null;
+  fallbackPhoto?: ImageSource | number | null;
   children?: ReactNode;
   /** Buttons at the foot of the card. */
   actions?: ReactNode;
@@ -40,6 +42,13 @@ export function DetailModal({
   const k = useScaled();
   const { width, height } = useWindowDimensions();
   const [v] = useState(() => new Animated.Value(0));
+  const [failedUri, setFailedUri] = useState<string | null>(null);
+  const remoteUri =
+    typeof photo === 'object' && photo !== null && 'uri' in photo && typeof photo.uri === 'string' && photo.uri.length > 0
+      ? photo.uri
+      : null;
+  const showRemote = Boolean(remoteUri && failedUri !== remoteUri);
+  const effectivePhoto = showRemote ? photo : remoteUri ? (fallbackPhoto ?? null) : (photo ?? fallbackPhoto ?? null);
   // Start from hidden before the frame is drawn, and park it hidden again on close, so a reopened card
   // never flashes at full size for one frame before its entrance.
   useLayoutEffect(() => {
@@ -83,11 +92,19 @@ export function DetailModal({
               },
             ]}>
             <ScrollView bounces={false} contentContainerStyle={{ paddingBottom: k(space.xl) }}>
-              {photo ? (
-                <Image source={photo} contentFit="cover" style={{ width: '100%', height: k(180), backgroundColor: c.surfaceAlt }} />
+              {effectivePhoto ? (
+                <Image
+                  source={effectivePhoto}
+                  placeholder={showRemote && fallbackPhoto ? fallbackPhoto : undefined}
+                  placeholderContentFit="cover"
+                  cachePolicy="disk"
+                  contentFit="cover"
+                  style={{ width: '100%', height: k(180), backgroundColor: c.surfaceAlt }}
+                  onError={showRemote && remoteUri ? () => setFailedUri(remoteUri) : undefined}
+                />
               ) : null}
-              <View style={{ paddingHorizontal: k(space.xl), paddingTop: k(photo ? space.lg : space.xl), gap: k(space.md) }}>
-                <View style={{ gap: 2, paddingRight: photo ? 0 : k(36) }}>
+              <View style={{ paddingHorizontal: k(space.xl), paddingTop: k(effectivePhoto ? space.lg : space.xl), gap: k(space.md) }}>
+                <View style={{ gap: 2, paddingRight: effectivePhoto ? 0 : k(36) }}>
                   {kicker ? (
                     <Text style={{ ...FONT.semibold, fontSize: k(13), lineHeight: k(18), color: c.accent }}>{kicker}</Text>
                   ) : null}
@@ -107,9 +124,9 @@ export function DetailModal({
               hitSlop={8}
               style={({ pressed }) => [
                 styles.close,
-                { width: k(36), height: k(36), backgroundColor: photo ? 'rgba(28, 20, 15, 0.55)' : c.surfaceAlt, opacity: pressed ? 0.7 : 1 },
+                { width: k(36), height: k(36), backgroundColor: effectivePhoto ? 'rgba(28, 20, 15, 0.55)' : c.surfaceAlt, opacity: pressed ? 0.7 : 1 },
               ]}>
-              <Icon name="close" size={18} color={photo ? '#FFFFFF' : c.text} />
+              <Icon name="close" size={18} color={effectivePhoto ? '#FFFFFF' : c.text} />
             </Pressable>
           </Animated.View>
         </View>

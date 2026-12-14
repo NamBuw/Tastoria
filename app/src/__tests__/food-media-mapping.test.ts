@@ -143,6 +143,14 @@ describe('Full KB media mapping invariants', () => {
     expect(wrongRau).toEqual([]);
     expect(badVegetarian).toEqual([]);
     expect(badCaramelPork).toEqual([]);
+
+    // Regression checks for mắm tép dishes (must map to pork photos, not shrimp tomRim)
+    expect(recipePhotoFor('Thịt ba chỉ xào mắm tép', 'man')).toBe(FOOD_PHOTOS.thitNuongChien);
+    expect(recipePhotoFor('Thịt ba chỉ xào mắm tép', 'man')).not.toBe(FOOD_PHOTOS.tomRim);
+    expect(recipePhotoFor('Chân giò luộc chấm mắm tép', 'man')).toBe(FOOD_PHOTOS.thitLuoc);
+    expect(recipePhotoFor('Chân giò luộc chấm mắm tép', 'man')).not.toBe(FOOD_PHOTOS.tomRim);
+    expect(recipePhotoFor('Mắm tép chưng thịt', 'man')).toBe(FOOD_PHOTOS.caramelPork);
+    expect(recipePhotoFor('Mắm tép chưng thịt', 'man')).not.toBe(FOOD_PHOTOS.tomRim);
   });
 
   it('keeps IngredientArt and ingredientIcon free of diacritic and cross-group mismatches', () => {

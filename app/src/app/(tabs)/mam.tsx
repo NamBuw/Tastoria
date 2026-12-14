@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
-import { Image } from 'expo-image';
 import { type Href, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -10,6 +9,7 @@ import { errorText } from '@/api/errors';
 import { useSession } from '@/auth/session';
 import { recipePhotoFor } from '@/components/Brand';
 import { DetailModal, DetailRow } from '@/components/DetailModal';
+import { RecipePhoto } from '@/components/RecipePhoto';
 import { RecipeQuickView } from '@/components/RecipeQuickView';
 import { fmtBowls, FreshBadge, Icon, type IconName, KcalBar, SLOT_LABEL } from '@/components/domain';
 import {
@@ -34,6 +34,7 @@ import {
 import { useIdempotencyKey } from '@/lib/idempotency';
 import { addQuickMealLog, defaultMealSlot } from '@/lib/mealLog';
 import { currentMeal, MEAL_LABEL, qk, useLatestPlan, useLots, useReference, useSettings } from '@/lib/queries';
+import { useRecipePhoto } from '@/lib/recipeMedia';
 import { FONT, gridColumns, radius, SHADOW, space, TYPE, useLayout, useScaled, useTheme } from '@/theme';
 
 type Plan = Schemas['MealPlan'];
@@ -241,6 +242,7 @@ function QuickCookPanel({
   };
 
   const [open, setOpen] = useState<RecipeSummary | null>(null);
+  const openPhoto = useRecipePhoto(open?.name_vi, open?.slot, open?.method_code);
   const [cookFor, setCookFor] = useState<number | null>(null);
   const k = useScaled();
   const gap = k(12);
@@ -378,7 +380,7 @@ function QuickCookPanel({
         {sortedRecipes.map((r) => {
           const ratio = r.pantry_match_ratio;
           const full = ratio != null && ratio >= 1;
-          const photo = recipePhotoFor(r.name_vi, r.slot, r.method_code);
+          const hasPhoto = Boolean(recipePhotoFor(r.name_vi, r.slot, r.method_code));
           const sv = slotVisual(r.slot);
           return (
             <Pressable
@@ -398,8 +400,15 @@ function QuickCookPanel({
                 },
               ]}>
               <View style={{ width: '100%', height: Math.round(tileW * 0.72), backgroundColor: sv.bg }}>
-                {photo ? (
-                  <Image source={photo} contentFit="cover" transition={200} style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+                {hasPhoto ? (
+                  <RecipePhoto
+                    name={r.name_vi}
+                    slot={r.slot}
+                    methodCode={r.method_code}
+                    transition={200}
+                    style={StyleSheet.absoluteFill}
+                    accessibilityIgnoresInvertColors
+                  />
                 ) : (
                   <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', gap: k(6) }]}>
                     <View
@@ -492,7 +501,8 @@ function QuickCookPanel({
       <DetailModal
         visible={open !== null}
         onClose={() => setOpen(null)}
-        photo={open ? recipePhotoFor(open.name_vi, open.slot, open.method_code) : null}
+        photo={open ? openPhoto.source : null}
+        fallbackPhoto={open ? openPhoto.fallback : null}
         kicker={open ? `Món ${SLOT_LABEL[open.slot].toLowerCase()}, ${open.total_minutes} phút` : undefined}
         title={open?.name_vi ?? ''}
         testID="recipe-detail"
@@ -1164,7 +1174,7 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
   const dishes = (
     <View style={{ gap: k(10) }}>
       {ordered.map((i) => {
-        const dishPhoto = recipePhotoFor(i.recipe_name_vi, i.slot);
+        const hasDishPhoto = Boolean(recipePhotoFor(i.recipe_name_vi, i.slot));
         const sv = slotVisual(i.slot);
         return (
           <Pressable
@@ -1197,8 +1207,14 @@ function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
                 alignItems: 'center',
                 justifyContent: 'center',
               }}>
-              {dishPhoto ? (
-                <Image source={dishPhoto} contentFit="cover" transition={200} style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+              {hasDishPhoto ? (
+                <RecipePhoto
+                  name={i.recipe_name_vi}
+                  slot={i.slot}
+                  transition={200}
+                  style={StyleSheet.absoluteFill}
+                  accessibilityIgnoresInvertColors
+                />
               ) : (
                 <View
                   style={{

@@ -9,10 +9,11 @@ import { api, call } from '@/api/client';
 import { errorText } from '@/api/errors';
 import { useSession } from '@/auth/session';
 import { SVG_HIDDEN } from '@/components/a11y';
-import { FOOD_PHOTOS, recipePhotoFor } from '@/components/Brand';
+import { FOOD_PHOTOS } from '@/components/Brand';
 import { DetailModal, DetailRow, StatGrid } from '@/components/DetailModal';
 import { BADGE_LABEL, capitalizeVi, Icon, ingredientIcon, SLOT_LABEL } from '@/components/domain';
 import { QUICK_STAPLES } from '@/components/pantryForms';
+import { RecipePhoto } from '@/components/RecipePhoto';
 import { Button, Chip, Columns, ErrorBox, Screen, Skeleton, T } from '@/components/ui';
 import { useCatalog } from '@/lib/catalog';
 import { isoWeekKey, localDateString, useQuickMealLogs } from '@/lib/mealLog';
@@ -126,7 +127,6 @@ export default function Home() {
   const [lotOpen, setLotOpen] = useState<GroupedPantryItem | null>(null);
   const goLog = () => router.push({ pathname: '/quet', params: { tab: 'calorie' } });
   const firstDish = ordered[0];
-  const heroPhoto = (firstDish ? recipePhotoFor(firstDish.recipe_name_vi, firstDish.slot) : null) ?? FOOD_PHOTOS.table;
   const avgKcal =
     plan.data && plan.data.kcal_low != null && plan.data.kcal_high != null
       ? Math.round((plan.data.kcal_low + plan.data.kcal_high) / 2)
@@ -204,7 +204,13 @@ export default function Home() {
           boxShadow: scheme === 'light' ? SHADOW.hero : 'none',
         }}>
         <View style={{ height: k(isTinyPhone ? 128 : 144), overflow: 'hidden' }}>
-          <Image source={heroPhoto} contentFit="cover" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+          <RecipePhoto
+            name={firstDish?.recipe_name_vi}
+            slot={firstDish?.slot}
+            fallbackOverride={FOOD_PHOTOS.table}
+            style={StyleSheet.absoluteFill}
+            accessibilityIgnoresInvertColors
+          />
           <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" {...SVG_HIDDEN}>
             <Defs>
               <LinearGradient id="heroShade" x1="0" y1="0" x2="0" y2="1">
