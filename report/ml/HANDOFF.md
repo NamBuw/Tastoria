@@ -1,6 +1,6 @@
 # Báo cáo ML tổng hợp (tiếng Anh): trạng thái 14/12/2026
 
-**Đã xong:** `report/Tastoria-ML-Report-Group1.docx` và `.pdf` (51 trang). Chưa commit.
+**Đã xong:** `report/Tastoria-ML-Report-Group1.docx` và `.pdf` (53 trang).
 
 ## Dựng lại sau khi sửa
 1. Sửa nội dung trong `report/ml/report_en.md` (không sửa thẳng docx, vì sẽ bị ghi đè).
@@ -20,5 +20,11 @@ Số của bảng luật tự đặt (Module B) lấy thẳng từ `data/process
 - Tên giảng viên: đã được Duy Anh xác nhận.
 
 ## Slide thuyết trình
-`report/Tastoria-ML-Slides-Group1.pptx` (và `.pdf`), 19 slide tiếng Việt (mỗi cụm 3 slide: bài toán + dữ liệu, phương pháp, kết quả), có lời thoại trong phần ghi chú. Sửa thẳng trong PowerPoint được.
+`report/Tastoria-ML-Slides-Group1.pptx` (và `.pdf`), 20 slide tiếng Việt (mỗi cụm 3 slide: bài toán + dữ liệu, phương pháp, kết quả), có lời thoại trong phần ghi chú. Sửa thẳng trong PowerPoint được.
 Dựng lại từ mã: `python report/ml/slides/prepare_images.py`, rồi `node report/ml/slides/build_slides.js` (cần `pptxgenjs`); dựng lại sẽ ghi đè bản sửa tay.
+
+## Cập nhật tối 14/12/2026: Module C có phần huấn luyện
+- Báo cáo mục 5.8 và slide 18: huấn luyện bộ phân loại 12 ý định rồi so với router LLM. Code `ml/src/tastoria_ml/intent/`, số liệu `data/processed/intent/*.json`; slide 18 (`slides/intent_slide.js`) và hình `c2` tự đọc số từ đó.
+- Sửa "18 kịch bản" thành 20, theo `assistant_eval.json`. Slide 17 ghi 12 ý định và nhiệt độ 0,3 / 0,6 theo app hiện tại; bài thử 44 câu chạy khi app còn 10 ý định và nhiệt độ 0,3.
+- 240 câu test do Claude viết, nhãn chưa có người thứ hai kiểm tra.
+- `build_slides.js` không tự gắn màu chủ đề nếu thiếu `APPLY_THEME`; lần này chép `ppt/theme/theme1.xml` và hai slide layout từ bản cũ.

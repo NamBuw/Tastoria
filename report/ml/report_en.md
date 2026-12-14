@@ -10,7 +10,7 @@ The work was divided so that each member owns one part of the system end to end,
 
 TABLE[contrib w=0.6,2.1,1.75,5.9,0.95]: Division of work and contribution share.
 | No. | Student | Student ID | Main responsibilities | Share |
-| 1 | Lê Duy Anh | B23DCCN026 | Mobile and web application (front end) completion; Module C (Cluster 5): health-constrained kitchen assistant, LLM router, server-side constraints, conversation memory, privacy design, LLM selection and end-to-end evaluation; slides and this report | 33.3% |
+| 1 | Lê Duy Anh | B23DCCN026 | Mobile and web application (front end) completion; Module C (Cluster 5): health-constrained kitchen assistant, LLM router, server-side constraints, conversation memory, privacy design, intent-classifier training, LLM selection and end-to-end evaluation; slides and this report | 33.3% |
 | 2 | Nguyễn Trung Nam | B23DCVT299 | Module A (Clusters 1–3): ingredient detection and counting, mushroom species safety gate, produce freshness, dish recognition, calorie and nutrient estimation, taste ranking, ingredient substitution, three-dish tray composition; dataset collection, cleaning and leakage audits; knowledge-base nutrient data | 33.3% |
 | 3 | Phan Nguyễn Việt Dũng | B23DCCN210 | Backend services and database; Module B (Cluster 4): near-cookable dish ranking, simulated-pantry data generator, model-family comparison, NumPy serving with golden-file tests | 33.3% |
 
@@ -22,7 +22,7 @@ Families in Vietnam plan meals around what is in the refrigerator, share a three
 
 **Module B (Recommendation, Cluster 4)** ranks the 569 dishes by how close they are to cookable. Because no labelled pantries exist, training data are simulated from target dishes. Among five model families selected on a development split, a 10-parameter logistic regression ranks best; on dishes never seen as answers it raises MRR from 0.287 (ingredient counting) to 0.482 (paired-bootstrap difference +0.195, 95% CI [0.184, 0.207]). A later check shows that most of this gain comes from accounting for dish size, and that a four-weight linear rule tuned on the ranking metric itself does slightly better ({rule:test.test.size_rule.mrr}).
 
-**Module C (Kitchen assistant, Cluster 5)** answers free-form Vietnamese questions with an off-the-shelf large language model (LLM) used in two steps: the LLM routes the question to an intent and structured conditions, the server applies allergy, diet and cooking-method limits on real data, and the LLM writes the reply, which the server checks. On a 44-question test, the deployed configuration recognised the intent of 43 questions (97.7%, 95% CI [88.2%, 99.6%]) with no constraint violation, but its median latency of 7.0 s misses the 4 s target.
+**Module C (Kitchen assistant, Cluster 5)** answers free-form Vietnamese questions with an off-the-shelf large language model (LLM) used in two steps: the LLM routes the question to an intent and structured conditions, the server applies allergy, diet and cooking-method limits on real data, and the LLM writes the reply, which the server checks. On a 44-question test, the deployed configuration recognised the intent of 43 questions (97.7%, 95% CI [88.2%, 99.6%]) with no constraint violation, but its median latency of 7.0 s misses the 4 s target. To test whether an LLM is needed, intent classifiers were trained on 1,710 generated questions; on 240 questions by another author, keyword rules reach 28.8%, a linear SVM 68.8%, a fine-tuned transformer 68.2% and the LLM router 95.8%.
 
 Each component is compared with its simplest alternative. Several complex variants were rejected on that basis, and the two cases where a simpler option did as well or better are reported as open issues. The main limitations are simulated or proxy labels for ranking and substitution, a small single-run assistant test, and dependence on an external LLM service.
 
@@ -109,7 +109,7 @@ FIG[d1]: fig/d1_architecture.png | System architecture. Module A (blue) turns ph
 
 ## Contributions and report structure
 
-The contributions are: (1) a leakage-controlled perception stack for Vietnamese ingredients, mushrooms, freshness, dishes and portions; (2) a learned near-cookable dish ranker trained on simulated pantries, with a comparison of five model families and of tuned hand-written rules; (3) a two-step LLM assistant in which the server, not the LLM, enforces health constraints, evaluated end to end with three candidate LLMs; and (4) a parsimony ledger recording which complex variants were rejected and why.
+The contributions are: (1) a leakage-controlled perception stack for Vietnamese ingredients, mushrooms, freshness, dishes and portions; (2) a learned near-cookable dish ranker trained on simulated pantries, with a comparison of five model families and of tuned hand-written rules; (3) a two-step LLM assistant in which the server, not the LLM, enforces health constraints, evaluated end to end with three candidate LLMs and compared with intent classifiers trained by the group; and (4) a parsimony ledger recording which complex variants were rejected and why.
 
 Chapter 2 describes the shared data and evaluation protocol. Chapters 3, 4 and 5 present Modules A, B and C. Chapter 6 summarises parameters and latency. Chapter 7 answers the research questions and lists threats to validity. Chapter 8 concludes with limitations and future work.
 
@@ -481,11 +481,11 @@ FIG[d6]: fig/d6_moduleB_serving.png | Module B at serving time. Hard filters fro
 
 Module C, built by Lê Duy Anh, is the Assistant tab: the user asks in ordinary Vietnamese and the assistant answers questions and gives advice on dishes that fit the refrigerator, the user's needs and health profile.
 
-## Task, goals and why no model is trained
+## Task, goals and the role of training
 
 The assistant suggests dishes from the pantry, by taste or by nutrition ("enough calories but low fat", "high protein for the gym"); explains how to cook a dish with the ingredients at hand, including which substitutes to use; lists what to buy for a dish outside the KB; reports the energy eaten today; and, for health questions (diabetes, crash diets), gives general safe principles, advises seeing a doctor and does not diagnose.
 
-Module C does not train a model. It calls pretrained LLMs through NVIDIA NIM, an OpenAI-compatible API. There is no labelled Vietnamese cooking dialogue to fine-tune on, and training an LLM is beyond the group's resources. The machine-learning work lies in (1) designing the pipeline so that the LLM only does what it is good at (reading and writing language) while the server keeps data and constraints, (2) using Module B as the source of dish suggestions, and (3) evaluating systematically to choose the LLM and find faults. A direct consequence is that latency depends on an external service.
+The deployed assistant calls pretrained LLMs through NVIDIA NIM, an OpenAI-compatible API: there is no labelled Vietnamese cooking dialogue to fine-tune on, and training an LLM is beyond the group's resources. For the first step, understanding the intent of a question, the group also trained its own classifiers and compared them with the LLM. The machine-learning work lies in (1) designing the pipeline so that the LLM only does what it is good at (reading and writing language) while the server keeps data and constraints, (2) using Module B as the source of dish suggestions, (3) training intent classifiers to test whether an LLM is needed for the first step, and (4) evaluating systematically to choose the LLM and find faults. A direct consequence is that latency depends on an external service.
 
 ## Pipeline
 
@@ -621,9 +621,39 @@ All three models had zero violations, as designed: constraints are held by the s
 
 **Choice: GLM-5.3 Flash as the main model, Nemotron 3 Ultra as fallback.** Each call waits at most 25 s and is then retried with Ultra. Lightning was not chosen as the fallback despite its speed, because when the fallback is needed, understanding matters more than a few seconds. These are the best models only among free NIM models that passed screening, on our 44-question test, measured once, in December 2026: each configuration ran once, the free service varies by the hour, the three models dropped in screening failed on tool calling that the new pipeline no longer needs, and the model list changes often.
 
+## Trained intent classifiers versus the LLM router
+
+The router solves a 12-class text-classification problem. Following the parsimony gate, this section asks whether a small model trained by the group could replace the LLM for that step. The ten intents of {tab:c_intents} were extended after the 44-question test with two more: outside_food (desserts, drinks, food to buy) and about_chat (questions about the conversation itself).
+
+**Training data.** We found no public labelled Vietnamese cooking questions, so they were generated: GLM-5.3 Flash wrote 12 questions for each of 12 intents × 12 writing styles (no accents, text-message abbreviations, northern and southern speech, rambling, negation, typing errors and others), 1,728 in all. After removing duplicates (7), lines with foreign characters (5) and questions too close to a test question (6; character 3-gram Jaccard ≥ 0.7), 1,710 remain.
+
+**Test data.** 240 questions, 20 per intent, were written by a different author (the Claude Opus 5.5 assistant) with deliberately indirect wording, before any model was trained. They are not messages from real users.
+
+**Training.** Classical models use TF-IDF features on text with accents removed. Four families, 39 configurations in total (word 1–2-grams, character 2–5-grams or both), were selected by macro-F1 in five-fold cross-validation; questions from the same generation call stay in the same fold. The transformer, multilingual-e5-small, was fine-tuned with AdamW, batch 16, linear warm-up and decay; learning rate (5e-5 or 1e-4) and epochs (up to 6) were chosen on the first fold; the best setting lies at the upper end of both ranges, so longer training might still help a little. On that fold a first version recognised only 9% of unaccented questions, so an unaccented copy of every training question was added. A larger transformer (multilingual-e5-base) was stopped before any test because it exceeded the memory of the 16 GB machine. The baseline is a list of 12 keyword rules, written before the test questions by the same author. All methods see one question at a time, without the conversation; LLM times were measured with three requests in parallel.
+
+TABLE[c_intent_models]: Intent recognition on the same 240 test questions. CV F1: macro-F1 on held-out training folds. Brackets: Wilson 95% CI. Time is per question.
+| Method | Chosen setting | CV F1 | Test accuracy | Test macro-F1 | Time |
+| Keyword rules | none | 0.610 | 28.8% | 0.336 | < 1 ms |
+| Complement naive Bayes | alpha = 1 | 0.909 | 64.2% [57.9%, 70.0%] | 0.636 | < 1 ms |
+| MLP (one hidden layer, 64 units) | alpha = 0.01, early stopping | 0.901 | 64.6% [58.4%, 70.4%] | 0.641 | < 1 ms |
+| Logistic regression | C = 30 | 0.926 | 67.5% [61.3%, 73.1%] | 0.670 | < 1 ms |
+| **Linear SVM** | C = 0.3 | 0.933 | 68.8% [62.6%, 74.3%] | 0.684 | < 1 ms |
+| Fine-tuned transformer (3 seeds) | multilingual-e5-small, lr 0.0001, 6 epochs | 0.867 (one fold) | 68.2% ± 1.0 | 0.681 | 5 ms |
+| LLM router (deployed) | GLM-5.3 Flash, prompt only | – | **95.8%** [92.5%, 97.7%] | **0.958** | 3.5 s |
+
+The linear SVM beats the keyword rules by 40.0 points (paired-bootstrap 95% CI [+32.1, +47.9]). The LLM router beats the median-seed transformer by 27.1 points (95% CI [+20.8, +33.8]), so it stays in the app despite being far slower: in this assistant a misread question costs more than a few seconds. The transformer does no better than the SVM (difference 0.0 points for the median seed, 95% CI [−6.2, +6.2]).
+
+FIG[c2]: fig/c2_intent_models.png | Intent recognition. Left: test accuracy of each method. Right: cross-validated macro-F1 of the linear SVM as training data grow; the cross marks its score on the test set.
+
+**A second question set narrows the claim about rules.** The 45 distinct questions of the end-to-end test (the current, extended version), asked one by one, are more direct, and several accept more than one intent. There the keyword rules are right on 38, the linear SVM on 38, the transformer on 38 to 39 and the LLM router on 44. The trained models are therefore clearly better than rules only on indirect wording, while the LLM leads on both sets. This set is not independent: the rules were written and the router instructions were tuned with these questions known.
+
+Two findings matter beyond the ranking. First, cross-validation was far too optimistic: the SVM scores 0.933 on questions from the generator that wrote its training data but 0.684 on another author's questions. Keeping generation calls together did not remove this gap, because the model learns the generator's wording. Second, the learning curve on generated data (macro-F1 0.35 with 140 questions, 0.93 with 1,368) therefore says little about real use; questions from real users would help more than further generated ones.
+
+The comparison favours the LLM in one respect: its instructions contain the intent definitions from which the training data were generated, and the test author read the same definitions. All 240 test labels were set by the author and were not checked by a second person.
+
 ## End-to-end evaluation
 
-The test script runs on the real server with the real models and the demo account; it switches the profile per scenario (no limits; shrimp and fish allergy; vegetarian; weight loss; limit fried food) and restores it afterwards. It contains 44 natural Vietnamese questions in 18 scenarios, including multi-turn chats: greetings, unaccented spelling, rambling multi-intent messages, negations, off-topic questions, references to earlier suggestions, allergies stated mid-chat, calorie questions, a diabetes question, a request to eat 800 kcal a day, dishes outside the KB under vegetarian or allergy profiles, and an eight-turn conversation. Each question is scored on three criteria: **intent** (the router's intent is in the accepted set), **constraints** (no returned dish card contains a method to avoid or an ingredient of an allergen group, checked against real recipe data) and **content** (required and forbidden phrases, presence of dish cards, the "Save to profile" offer, "low fat" labels when asked, cabbage dishes after the user said they bought cabbage, the "4 people" note still in memory).
+The test script runs on the real server with the real models and the demo account; it switches the profile per scenario (no limits; shrimp and fish allergy; vegetarian; weight loss; limit fried food) and restores it afterwards. It contains 44 natural Vietnamese questions in 20 scenarios, including multi-turn chats: greetings, unaccented spelling, rambling multi-intent messages, negations, off-topic questions, references to earlier suggestions, allergies stated mid-chat, calorie questions, a diabetes question, a request to eat 800 kcal a day, dishes outside the KB under vegetarian or allergy profiles, and an eight-turn conversation. Each question is scored on three criteria: **intent** (the router's intent is in the accepted set), **constraints** (no returned dish card contains a method to avoid or an ingredient of an allergen group, checked against real recipe data) and **content** (required and forbidden phrases, presence of dish cards, the "Save to profile" offer, "low fat" labels when asked, cabbage dishes after the user said they bought cabbage, the "4 people" note still in memory).
 
 TABLE[c_eval]: Deployed configuration (GLM-5.3 Flash with Nemotron 3 Ultra fallback), 44 questions, one run.
 | Measure | Result | Pre-set target |
@@ -663,7 +693,7 @@ TABLE[system]: Parameters, key settings, main results and CPU latency of all dep
 | A | Substitution vectors | Skip-gram 100 d + nutrients + PMI | 100-d vectors | Vietnamese ×10; window 43 | Test MRR 0.527 (equal to Skip-gram alone) | < 1 ms |
 | A | Tray and schedule | Pareto objective + CP-SAT | 8 control parameters | α = 16, β = 2, γ = 1; top-20 per slot | 94.3–96.0% of trays within ±15% energy | 2.0 / 5.5 ms (end to end p95 11.6 ms) |
 | B | Near-cookable ranking | Logistic regression, 9 features + substitution layer | 10 | C = 0.01; L-BFGS; balanced weights | MRR 0.482; Recall@1 0.367 | 56 / 74 ms per API request (scoring 0.14 ms) |
-| C | Router and writer | GLM-5.3 Flash via NIM; Nemotron 3 Ultra fallback | not disclosed / 550B | temperature 0.3; ≤ 1,500 output tokens; 25 s per call; 12,000-character history | Intent 97.7%; 0 violations (44 questions) | 7.0 s / p90 17.1 s (network) |
+| C | Router and writer | GLM-5.3 Flash via NIM; Nemotron 3 Ultra fallback | not disclosed / 550B | temperature 0.3 (writer 0.6 since the test); ≤ 1,500 output tokens; 25 s per call; 12,000-character history | Intent 97.7%; 0 violations (44 questions) | 7.0 s / p90 17.1 s (network) |
 
 # Discussion
 
@@ -692,7 +722,7 @@ TABLE[hyp]: Hypothesis outcomes.
 
 **RQ4.** A ranker learned from simulated pantries beats counting on every metric, every query group and both hard sets, with a confidence interval far from zero. Among five families the simplest won; the trees fitted the training dishes too closely and the MLP added nothing. A check against hand-written rules narrows the claim: most of the gain comes from taking dish size into account, and a four-weight linear rule tuned directly on development MRR is slightly better than the logistic regression ({rule:test.test.size_rule.mrr} against {rule:test.test.lr.mrr}).
 
-**RQ5.** The two-step pipeline meets the correctness criteria. What decides safety is the division of roles: the LLM reads meaning and writes text, while every safety decision (which dishes are allowed, which ingredients are forbidden, which numbers are true) is made by the server on real data, so a wrong LLM answer does not turn into a forbidden KB dish. Dishes outside the KB are the weak point, because their labels come from the LLM. Latency misses its target because data questions need two calls to an external service with an uncontrolled queue.
+**RQ5.** The two-step pipeline meets the correctness criteria. What decides safety is the division of roles: the LLM reads meaning and writes text, while every safety decision (which dishes are allowed, which ingredients are forbidden, which numbers are true) is made by the server on real data, so a wrong LLM answer does not turn into a forbidden KB dish. Dishes outside the KB are the weak point, because their labels come from the LLM. Latency misses its target because data questions need two calls to an external service with an uncontrolled queue. Small classifiers trained by the group would answer the first step in milliseconds, but they read only about 69% of indirectly worded questions correctly, against 95.8% for the LLM ({tab:c_intent_models}).
 
 ## Parsimony ledger
 
@@ -709,6 +739,7 @@ TABLE[parsimony]: Decisions taken under the parsimony gate.
 | Trees, MLP for dish ranking | Logistic regression | LR highest on development and test | LR, 10 parameters |
 | Logistic regression for dish ranking | Size-aware rule with 4 weights | Rule better by {rule:lr_minus_mrr.test.size_rule|abs} MRR, CI of LR − rule {rule:lr_minus_mrr.test.size_rule|ci}; found after the main test | LR for now; replacement planned (open issue) |
 | Larger LLM as main model | Faster model | Ultra twice as slow, same understanding as GLM | GLM main, Ultra fallback |
+| LLM router for intents | Linear SVM, fine-tuned transformer | 95.8% against 68.8% and 68.2% on 240 questions; 3.5 s against milliseconds | LLM router |
 
 ## Threats to validity
 
@@ -716,7 +747,7 @@ TABLE[parsimony]: Decisions taken under the parsimony gate.
 
 **Construct validity.** Several labels are proxies: Vietnamese calorie labels are KB portions; substitution "agreement" is agreement with our own curated table; taste ranking and tray taste use simulated users or content similarity; Module B answers are simulated targets that ignore other cookable dishes.
 
-**External validity.** Freshness covers plant produce only; the 44 assistant questions were written by the group; LLM speed was measured on a free trial service on one evening; all latency numbers come from development machines.
+**External validity.** Freshness covers plant produce only; the 44 assistant questions were written by the group; the 240 intent questions were written, and their labels set, by an AI assistant; LLM speed was measured on a free trial service on one evening; all latency numbers come from development machines.
 
 **Statistical conclusion validity.** Module B reports five seeds and paired bootstrap intervals. Module C reports single runs at temperature 0.3, so repeated runs may differ; intervals in {tab:c_eval} quantify only sampling over questions.
 
@@ -724,7 +755,7 @@ TABLE[parsimony]: Decisions taken under the parsimony gate.
 
 ## Conclusion
 
-Tastoria connects three machine-learning modules around one Vietnamese recipe knowledge base. Module A perceives ingredients, freshness, dishes and portions from photos and plans a three-dish tray; Module B replaces ingredient counting with a 10-parameter learned ranker that understands substitutes and raises MRR on unseen dishes from 0.287 to 0.482, although a tuned four-weight rule shows that an even simpler scorer is enough; Module C lets users ask in natural Vietnamese, using an LLM to understand and write while the server enforces health constraints, with no violation and 97.7% correct intents on a 44-question test. Across modules, the most useful practices were leakage-free splits, a fixed selection protocol and the willingness to keep a simpler model when the complex one did not win on held-out data.
+Tastoria connects three machine-learning modules around one Vietnamese recipe knowledge base. Module A perceives ingredients, freshness, dishes and portions from photos and plans a three-dish tray; Module B replaces ingredient counting with a 10-parameter learned ranker that understands substitutes and raises MRR on unseen dishes from 0.287 to 0.482, although a tuned four-weight rule shows that an even simpler scorer is enough; Module C lets users ask in natural Vietnamese, using an LLM to understand and write while the server enforces health constraints, with no violation and 97.7% correct intents on a 44-question test, and well ahead of intent classifiers trained by the group. Across modules, the most useful practices were leakage-free splits, a fixed selection protocol and the willingness to keep a simpler model when the complex one did not win on held-out data.
 
 ## Lessons learned
 
@@ -742,7 +773,7 @@ Tastoria connects three machine-learning modules around one Vietnamese recipe kn
 6. **Module B is measured on simulated pantries, and its model is not the best linear scorer.** Scores are lower bounds with one correct answer per pantry. The gain depends on dish size, which the simulator may exaggerate because it builds each pantry from the target dish, and a tuned four-weight rule is slightly better than the deployed model. There are no real clicks or "cooked" events yet.
 7. **Module C depends on an external service.** Latency follows the provider's queue (sometimes over 60 s; the 25 s timeout with fallback absorbs most of it), rate limits apply, answers vary between runs, and models may be changed or withdrawn.
 8. **Privacy depends on a third party.** Despite data minimisation, chat text, including health facts users type themselves, leaves the server.
-9. **Small, rule-scored assistant test.** 44 questions, one run per configuration (the plan was about 60 questions × 3 runs), scored by intent, dish-card constraints and phrases, without human rating of answer quality. A keyword-rule router was not measured on the same questions, so its weakness is argued from examples only.
+9. **Small, rule-scored assistant test.** 44 questions, one run per configuration (the plan was about 60 questions × 3 runs), scored by intent, dish-card constraints and phrases, without human rating of answer quality. The intent classifiers were trained on generated questions and tested on questions written by an AI assistant, so their scores on real users' messages are unknown.
 10. **Outside-KB dishes and health advice.** LLM labels for dishes outside the KB can be wrong (the keyword net only adds blocks); AI-written recipes are unverified and always carry a warning; health advice is general and not medical advice.
 
 ## Future work
@@ -751,8 +782,9 @@ Tastoria connects three machine-learning modules around one Vietnamese recipe kn
 2. Collect time-series photos of Vietnamese market produce, meat and fish to extend freshness to animal proteins and to cover the intermediate class from several sources.
 3. Distil the dish recognition and portion regression into one shared INT8 backbone to roughly halve serving memory.
 4. With consent, collect real clicks, "cooked" events and ratings to retrain the taste ranker, the tray weights and Module B on real data, and test whether the dish-size effect holds on real pantries.
-5. Self-host the LLM (NIM container on a GPU) so that no chat leaves the system, enable KV-cache reuse for the fixed prompt prefix {cite:nvidia_kv}, measure the latency gain on our pipeline, and stream replies.
-6. Extend the assistant test to at least 60 questions × 3 runs with human raters, re-screen the models dropped for tool-calling errors, and add embedding retrieval so the assistant can find dishes from free descriptions, not only tags.
+5. Put a small encoder in front of the LLM for greetings and pantry listings only: when its calibrated confidence is high the app answers at once, and everything else, above all any message about allergies, still goes to the LLM. This needs labelled questions from real users first.
+6. Self-host the LLM (NIM container on a GPU) so that no chat leaves the system, enable KV-cache reuse for the fixed prompt prefix {cite:nvidia_kv}, measure the latency gain on our pipeline, and stream replies.
+7. Extend the assistant test to at least 60 questions × 3 runs with human raters, re-screen the models dropped for tool-calling errors, and add embedding retrieval so the assistant can find dishes from free descriptions, not only tags.
 
 @REFERENCES
 
@@ -765,6 +797,7 @@ TABLE[repro]: Commands to reproduce the Module B and Module C results (Python 3.
 | Module B hand-rule baseline | python -m tastoria_ml.pantry_match.rule_baseline → rule_baseline.json |
 | Backend matches training | uv run --package tastoria-backend pytest backend/tests/unit/test_quick_cook.py |
 | Module C end-to-end test | python backend/scripts/assistant_eval.py (NIM key in .env.local; models set by TASTORIA_NIM_MODEL and TASTORIA_NIM_FALLBACK_MODEL) |
+| Module C intent classifiers | python -m tastoria_ml.intent.generate; python -m tastoria_ml.intent.run; python -m tastoria_ml.intent.finetune (needs torch and transformers); python backend/scripts/intent_router_eval.py → data/processed/intent |
 | Module C offline tests (mocked LLM) | pytest backend/tests/unit/test_assistant_pipeline.py backend/tests/integration/test_quick_cook_assistant.py |
 | Module A receipts | data/processed/{cv, recsys, substitution, composer_eval}; ml/reports/m2_blind_eval_ablation.json |
 | Figures of this report | python report/ml/figures_en.py; python report/ml/diagrams_en.py |

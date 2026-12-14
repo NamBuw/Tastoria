@@ -371,15 +371,16 @@ pres.addSection({ title: "Module B" });
 pres.addSection({ title: "Module C" });
 {
   const s = content("Module C", `MODULE C  ·  CỤM 5  ·  ${ANH}`, "Hỏi bằng lời tự nhiên, trả lời không phạm ràng buộc",
-    "(Duy Anh, khoảng 50 giây)\nNgười dùng hỏi bằng lời, trợ lý phải trả lời hợp tủ lạnh, dị ứng và chế độ ăn. Luật bắt từ khóa thì sai với câu phủ định, câu lóng. LLM một mình thì không biết tủ lạnh, có thể bịa món.\nEm không huấn luyện mô hình vì chưa có dữ liệu hội thoại nấu ăn tiếng Việt có nhãn. Vì vậy dữ liệu ở đây là dữ liệu để tra và bộ câu để kiểm thử: 44 câu trong 18 kịch bản, chạy với 5 hồ sơ khác nhau. Mỗi câu chấm ba tiêu chí.", [0, 1]);
+    "(Duy Anh, khoảng 50 giây)\nNgười dùng hỏi bằng lời, trợ lý phải trả lời hợp tủ lạnh, dị ứng và chế độ ăn. Luật bắt từ khóa thì sai với câu phủ định, câu lóng. LLM một mình thì không biết tủ lạnh, có thể bịa món.\nPhần học máy của em là hiểu ý định câu hỏi. Chưa có dữ liệu tiếng Việt có nhãn nên em cho LLM sinh 1.728 câu, lọc còn 1.710 câu để huấn luyện, và chấm trên 240 câu test do tác giả khác viết.\nNgoài ra có bộ thử toàn luồng: 44 câu trong 20 kịch bản, chạy với 5 hồ sơ khác nhau. Mỗi câu chấm ba tiêu chí.", [0, 1]);
   problem(s, "câu hỏi và hồ sơ người dùng", "câu trả lời và thẻ món được phép ăn", "Luật từ khóa sai với câu phủ định, câu lóng; LLM có thể bịa món, quên dị ứng", GREEN);
-  label(s, "Dữ liệu: không huấn luyện, chỉ tra cứu và kiểm thử", 0.55, 3.25, 9);
+  label(s, "Dữ liệu: huấn luyện, tra cứu và kiểm thử", 0.55, 3.25, 9);
   table(s, ["Dữ liệu", "Dùng để", "Quy mô"], [
+    ["Câu hỏi có nhãn ý định", "Huấn luyện và chấm bộ hiểu ý định, 12 loại câu", "1 710 câu train, 240 câu test"],
     ["Kho món, tủ lạnh, hồ sơ", "Máy chủ tra và lọc trước khi LLM trả lời", "569 món, 1 107 nguyên liệu"],
     ["Vòng sơ loại", "Chọn mô hình trên NVIDIA NIM", "33 mô hình, 8 kịch bản"],
-    ["Bộ thử hội thoại", "Đánh giá toàn luồng: câu không dấu, phủ định, nhiều lượt", "44 câu, 18 kịch bản"],
-    ["Hồ sơ thử", "Không hạn chế; dị ứng tôm, cá; ăn chay; giảm cân; hạn chế chiên", "5 hồ sơ"],
-  ], 0.55, 3.62, 9.55, [2.3, 4.75, 2.5], { rowH: 0.5, size: 14, name: "Dữ liệu module C" });
+    ["Bộ thử hội thoại", "Chấm cả luồng: không dấu, phủ định, nhiều lượt", "44 câu, 20 kịch bản"],
+    ["Hồ sơ thử", "Thường, dị ứng, ăn chay, giảm cân, hạn chế chiên", "5 hồ sơ"],
+  ], 0.55, 3.62, 9.55, [2.3, 4.45, 2.8], { rowH: 0.41, size: 14, name: "Dữ liệu module C" });
   txt(s, [{ text: "Chấm mỗi câu theo 3 tiêu chí: ", options: { bold: true } }, { text: "hiểu đúng ý định; không có món phạm dị ứng, chế độ ăn hay cách nấu; nội dung đủ ý, không có ý cấm." }], 0.55, 6.15, 9.55, 0.6, { fontSize: 14 });
   phone(s, "troly.png", 10.45, 1.75, 4.9, "Màn hình Trợ lý bếp trả lời sau khi người dùng nói bị dị ứng tôm");
 }
@@ -396,10 +397,11 @@ pres.addSection({ title: "Module C" });
   ], 0.55, 3.42, 7.3, [2.75, 1.1, 0.95, 2.5], { center: [2], boldCol: 1, rowH: 0.58, size: 14, name: "Ví dụ câu hỏi" });
   label(s, "Cấu hình", 8.25, 3.05);
   table(s, ["Thông số", "Giá trị"], [
-    ["Mô hình chính", "GLM-5.3 Flash"], ["Dự phòng", "Nemotron 3 Ultra 550B, khi quá 25 s"], ["Sinh văn bản", "nhiệt độ 0.3, tối đa 1 500 token"],
-    ["Bộ nhớ chat", "khoảng 12 000 ký tự, 15 ghi nhớ"], ["Số ý định", "10"], ["Kiểm tra cuối", "món, nguyên liệu, số calo"],
+    ["Mô hình chính", "GLM-5.3 Flash"], ["Dự phòng", "Nemotron 3 Ultra 550B, khi quá 25 s"], ["Sinh văn bản", "nhiệt độ 0.3 khi hiểu, 0.6 khi viết"],
+    ["Bộ nhớ chat", "khoảng 12 000 ký tự, 15 ghi nhớ"], ["Số ý định", "12"], ["Kiểm tra cuối", "món, nguyên liệu, số calo"],
   ], 8.25, 3.42, 4.53, [1.45, 3.08], { rowH: 0.45, size: 14, name: "Cấu hình module C" });
 }
+require("./intent_slide")({ content, flow, txt, bars, table, card, bullets, HEX, SAND, SOFT, INK, WHITE, GREEN, MAROON, ANH });
 {
   const s = content("Module C", `MODULE C  ·  CỤM 5  ·  ${ANH}`, "0 vi phạm, hiểu đúng 43/44 câu, nhưng trả lời còn chậm",
     "(Duy Anh, khoảng 50 giây)\nEm so ba mô hình trên cùng 44 câu: Lightning nhanh nhất nhưng hiểu sai 10 câu; Ultra hiểu đúng mọi câu nó trả lời nhưng chậm gấp đôi và 5 câu quá hạn; GLM cân bằng nhất. Bản chạy thật dùng GLM, quá 25 giây thì chuyển sang Ultra.\nCả ba đều 0 vi phạm vì ràng buộc nằm ở máy chủ. Tuy vậy 44 câu còn ít: tỉ lệ vi phạm thật vẫn có thể tới 6.6%. Thời gian trung vị 7 giây, chưa đạt mục tiêu 4 giây, do gọi dịch vụ ngoài.", [3]);

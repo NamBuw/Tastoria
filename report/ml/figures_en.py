@@ -328,6 +328,39 @@ def c1_llm_compare() -> None:
     save(fig, "c1_llm_compare.png")
 
 
+def c2_intent_models() -> None:
+    res, ft, llm = (load(f"intent/{f}.json") for f in ("results", "finetune", "llm_router"))
+    k, s = res["ket_qua"], llm["tom_tat"]
+    rows = [
+        ("Keyword rules", k["luat_tu_khoa"]["accuracy"]),
+        ("Naive Bayes", k["naive_bayes"]["accuracy"]),
+        ("MLP", k["mlp"]["accuracy"]),
+        ("Logistic regression", k["logistic_regression"]["accuracy"]),
+        ("Linear SVM", k["linear_svm"]["accuracy"]),
+        ("Fine-tuned transformer", statistics.mean(r["accuracy"] for r in ft["chay"])),
+        ("LLM router (deployed)", s["dung"] / s["tong"]),
+    ]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.2), gridspec_kw={"width_ratios": [1.25, 1]})
+    y = np.arange(len(rows))
+    axes[0].barh(y, [v for _, v in rows], color=[CMP] * (len(rows) - 1) + [MAIN], height=0.62)
+    for yy, (_, v) in zip(y, rows, strict=True):
+        axes[0].text(v + 0.01, yy, f"{v + 1e-9:.1%}", fontsize=8, color=INK2, va="center")
+    axes[0].set_yticks(y, [n for n, _ in rows])
+    axes[0].set_xlim(0, 1.12)
+    axes[0].set_xlabel(f"Test accuracy, {s['tong']} questions, 12 intents")
+    curve = res["duong_hoc"]
+    axes[1].plot([c["n_train"] for c in curve], [c["cv_macro_f1"] for c in curve], "-o", color=CMP, label="Cross-validation")
+    axes[1].plot(
+        res["du_lieu"]["train"]["con_lai"], k["linear_svm"]["macro_f1"], "X", color=MAIN, markersize=10, label="Test set"
+    )
+    axes[1].set_ylim(0, 1)
+    axes[1].set_xlabel("Training questions (linear SVM)")
+    axes[1].set_ylabel("Macro-F1")
+    axes[1].legend(loc="lower right", fontsize=8)
+    fig.tight_layout()
+    save(fig, "c2_intent_models.png")
+
+
 def main() -> None:
     a1_cluster1()
     a2_calorie()
@@ -340,6 +373,7 @@ def main() -> None:
     b3_learning_curve(res, an)
     b4_importance(res, an)
     c1_llm_compare()
+    c2_intent_models()
     print("figures →", OUT)
 
 
